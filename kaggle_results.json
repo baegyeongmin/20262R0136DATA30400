@@ -1,0 +1,12 @@
+{
+  "submissions": [
+    {
+      "version": "v1",
+      "file": "output/2025320605_final.csv",
+      "sha256": "a4acd29b7cefb32d453aecea2b03f1e98a3229cb459a464bf43ee3101844d907",
+      "public_recall_at_10": 0.58747,
+      "source": "User reported score on 2026-10-19; not independently fetched from Kaggle",
+      "private_score": null
+    }
+  ]
+}

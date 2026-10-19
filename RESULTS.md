@@ -26,7 +26,7 @@ The final selected recipe achieved **56.25% Recall@10 (1,125 of 2,000 queries)**
 
 ## Limits and reporting
 
-- No Kaggle submission or official leaderboard score has been obtained. Do not label these local numbers as Kaggle results.
+- The user reported a Kaggle public score of **0.58747** for the original final CSV on October 19. It has not been independently fetched. Local development/holdout values remain distinct from Kaggle scores. The improved candidate has not yet been submitted.
 - The English course report and remote GitHub/LMS submission remain separate work. The course requires actual Kaggle comparisons for BM25, dense retrieval and learning-to-rank fine-tuning.
 - Fine-tuning here trains residual retrieval heads with a contrastive ranking loss; the underlying pretrained transformer is frozen. Do not describe this as full transformer fine-tuning.
 - INT8 inference is not lossless. On the first 512 products, average cosine agreement with the partial FP32 reference is 0.9322. The chosen system was evaluated using its actual INT8 representations.
@@ -34,6 +34,26 @@ The final selected recipe achieved **56.25% Recall@10 (1,125 of 2,000 queries)**
 - Submitted code uses only the provided project data and the documented public pretrained model. Prior programming-assignment datasets were not used.
 
 Detailed numeric records are generated under `output/`. `final_config.json` records the selected recipe and development-model hashes; `model_provenance.json` pins the public model revision.
+
+## October 19 follow-up experiments
+
+The original submitted CSV received a **user-reported public Recall@10 of 0.58747**. The subsequent experiments used the existing development split, with no additional public-leaderboard feedback.
+
+| Method | Development Recall@10 | Previously inspected 2,000-query holdout |
+| --- | ---: | ---: |
+| Original final rank fusion | 58.30% | 56.25% |
+| Sparse-category stacking ablation, best fusion | 54.10% | Not evaluated |
+| New 88-feature ranker alone | 57.30% | Not evaluated alone |
+| New ranker + singleton retriever | 57.70% | 55.65% |
+| Selected original/new-ranker + singleton + review-presence ensemble | **59.25%** | **56.95%** |
+
+The selected ensemble gained 52 and lost 33 correct development queries relative to v1. On the previously inspected holdout it gained 51 and lost 37. All weights and the ranker configuration were frozen before that secondary evaluation. This set is not a fresh untouched holdout, and these small gains do not guarantee a higher Kaggle score.
+
+The new ranker adds rare-term/title matching, numeric-token coverage and per-review consensus statistics. The separate presence retriever limits a word to one count per review before combining the five reviews, reducing domination by repeated words in one long review. Full 200-item rankings are fused with weights 1 / 0.5 / 1 / 0.5 for the original ranker / rare retriever / new ranker / presence retriever and offset 30. The new ranker has 47 leaves and 36 boosting rounds, selected on development data and then refitted on all 20,000 labels.
+
+Sparse category stacking failed validation and was removed from the selected feature matrix. The cached ablation is retained for transparency. No new pretrained model, outside dataset, or external LLM call was used. The pretrained encoder remains frozen, so this run does not resolve the separate question of whether the course requires encoder-weight fine-tuning.
+
+The recommended new candidate is `output/improved/2025320605_final.csv`. The original 0.58747 submission and its bundle remain unchanged. The improved candidate has no measured Kaggle score yet.
 
 ## Delivery verification
 

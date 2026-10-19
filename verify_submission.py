@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 from common import load_data,save_json,OUT
 
-def verify(path):
+def verify(path, report_path=None):
     catalog,_,test=load_data();valid={r['item_id'] for r in catalog}
     with Path(path).open(encoding='utf-8-sig',newline='') as f:
         reader=csv.DictReader(f)
@@ -22,7 +22,7 @@ def verify(path):
     result={'file':str(Path(path).resolve()),'rows':len(rows),'distinct_products_per_query':10,
         'query_order':'matches test_queries.json','catalog_membership':'all valid',
         'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()}
-    save_json(OUT/(Path(path).stem+'_verification.json'),result)
+    save_json(report_path or OUT/(Path(path).stem+'_verification.json'),result)
     print(result)
     return result
 

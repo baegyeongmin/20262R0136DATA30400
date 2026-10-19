@@ -2,7 +2,19 @@
 
 Five reviews identify one unknown product among 50,000 catalog entries. The pipeline returns ten distinct product IDs per query. All review processing happens locally, with no external LLM inference calls.
 
-## Selected result
+## October 19 improvement run
+
+The user reported a Kaggle public Recall@10 of **0.58747** for the original `output/2025320605_final.csv`. The score was not fetched independently; `kaggle_results.json` records its source and the exact original file hash. Historical audit/configuration files predate that submission and remain unchanged.
+
+The new development-selected ensemble reaches **59.25%** on the same 2,000 development queries (original: 58.30%). It combines the original ranker (weight 1), singleton-aware retrieval (0.5), a new ranker (1), and review-presence retrieval (0.5), with reciprocal-rank offset 30. The new ranker adds 38 lexical features: rare-token and title similarities, individual-review statistics, repeated-review evidence, and numeric-title coverage. The review-presence retriever counts a term at most once in each review before combining the five reviews. Every component searches the same full catalog or reranks its documented candidates.
+
+The original CSV is preserved. The improved candidate is written to `output/improved/2025320605_final.csv`; it has no Kaggle score yet. `output/v2/2025320605_final.csv` is an intermediate ablation, not the recommended submission. Sparse category stacking was tried and rejected on development data; its five features are excluded from the final 88-feature ranker. The pretrained transformer remains frozen.
+
+After configuration freeze, the selected ensemble achieved **56.95%** on the previously inspected v1 holdout, compared with the original 56.25% (51 gains and 37 losses). This is secondary evidence, not a new untouched evaluation. Full saved-inference verification is recorded in `output/improvements_audit.json`. Run `python package_improvements.py` after that check to build the updated source/prediction archive under `output/improved/`; it excludes review datasets, models, feature caches and credentials.
+
+After the original pipeline has completed, run `bash run_improvements.sh`, or `./run_improvements.ps1` on Windows. The improvement run reuses v1 embeddings/features, selects only on development queries, freezes its configuration, refits the new ranker on all available training labels, generates predictions, and independently checks saved inference. All experiments use the provided data only. The old 2,000-query audit was already inspected during v1; subsequent results on it are labeled **previously inspected holdout**, not a new untouched audit.
+
+## Original v1 result
 
 The selected system combines the learned adapter/category reranker with a singleton-preserving unigram retriever by reciprocal-rank fusion (rare-term weight 0.5, rank offset 30). Development Recall@10 is **58.30%** on 2,000 queries. The previously untouched 2,000-query audit is **56.25%**. These are local scores, not Kaggle leaderboard scores. Selection was frozen before inspecting the audit, and no tuning was performed against its result.
 
@@ -76,7 +88,7 @@ python verify_submission.py output/2025320605_final.csv
 
 `finalize.py` selects the highest development Recall@10, freezes the selected model hash, evaluates it once on the untouched audit set, and refits the final ranker on all training labels with the selected iteration count. Reranker training uses one positive, 32 hard negatives and 31 sampled tail negatives per query; evaluation and inference retain all 200 candidates. Early stopping monitors Recall@10 directly. The retrieval adapter remains fitted on the 16,000 fit products. This choice must be stated in the report.
 
-Kaggle submissions and their official scores are pending. The report must compare BM25, dense retrieval, and learning-to-rank fine-tuning using actual Kaggle scores; do not substitute local validation numbers or invent leaderboard results. The English report (maximum eight pages), actual Kaggle submissions, and remote GitHub submission are separate deliverables.
+The original final CSV has a user-reported Kaggle public score of 0.58747. The improved candidate and comparison methods still need Kaggle scores. The report must compare BM25, dense retrieval, and learning-to-rank fine-tuning using actual Kaggle scores; do not substitute local validation numbers or invent leaderboard results. The English report (maximum eight pages), remaining Kaggle submissions, and remote GitHub submission are separate deliverables.
 
 ## Source files
 

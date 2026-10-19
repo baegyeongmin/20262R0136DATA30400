@@ -16,6 +16,9 @@ def encode(rows,kind,model,tokenizer,batch_size=32,max_length=192):
     progress=CACHE/f'dense_{kind}_progress.json'
     n=len(rows)
     done=json.loads(progress.read_text())['completed'] if progress.exists() else 0
+    if progress.exists():
+        saved=json.loads(progress.read_text())
+        assert saved['total']==n and saved['max_length']==max_length, 'Cache configuration mismatch'
     if done==n: return np.load(path,mmap_mode='r')
     embeddings=np.lib.format.open_memmap(path,mode='r+' if done else 'w+',dtype=np.float32,shape=(n,384))
     start=time.time(); initial=done
@@ -75,6 +78,9 @@ def main():
             encode(rows,kind,model,tok,args.batch_size)
         del model
     if args.mode in ('dev','all'):
+        for kind,expected in [('products',len(catalog)),('train',len(train))]:
+            status=json.loads((CACHE/f'dense_{kind}_progress.json').read_text())
+            assert status['completed']==expected,'Cannot evaluate incomplete embeddings'
         products=np.load(CACHE/'dense_products.npy',mmap_mode='r')
         queries=np.load(CACHE/'dense_train.npy',mmap_mode='r')
         _,dev,_=split_indices(train)

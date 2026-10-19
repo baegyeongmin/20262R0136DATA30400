@@ -86,5 +86,7 @@ def main():
     if args.mode in ('test','all'):
         pred=retrieve(state,test,'test')
         submit(catalog,test,pred['hybrid_idx'][:,:10],OUT/'2025320605_lexical.csv')
+        submit(catalog,test,pred['bm25_idx'][:,:10],OUT/'2025320605_bm25.csv')
+        submit(catalog,test,pred['tfidf_idx'][:,:10],OUT/'2025320605_tfidf.csv')
 
 if __name__=='__main__': main()

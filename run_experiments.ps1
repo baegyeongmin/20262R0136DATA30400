@@ -19,6 +19,7 @@ try {
     Invoke-ProjectStage -StageArguments @('rare.py', '--mode', 'dev')
     Invoke-ProjectStage -StageArguments @('finalize.py')
     Invoke-ProjectStage -StageArguments @('verify_submission.py', 'output/2025320605_final.csv')
+    Invoke-ProjectStage -StageArguments @('audit_delivery.py')
 } finally {
     Pop-Location
 }

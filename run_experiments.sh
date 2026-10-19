@@ -14,3 +14,4 @@ PYTHON="${PYTHON:-python}"
 "$PYTHON" rare.py --mode dev
 "$PYTHON" finalize.py
 "$PYTHON" verify_submission.py output/2025320605_final.csv
+"$PYTHON" audit_delivery.py

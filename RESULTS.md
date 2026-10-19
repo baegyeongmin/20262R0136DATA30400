@@ -30,7 +30,7 @@ The final selected recipe achieved **56.25% Recall@10 (1,125 of 2,000 queries)**
 - The English course report and remote GitHub/LMS submission remain separate work. The course requires actual Kaggle comparisons for BM25, dense retrieval and learning-to-rank fine-tuning.
 - Fine-tuning here trains residual retrieval heads with a contrastive ranking loss; the underlying pretrained transformer is frozen. Do not describe this as full transformer fine-tuning.
 - INT8 inference is not lossless. On the first 512 products, average cosine agreement with the partial FP32 reference is 0.9322. The chosen system was evaluated using its actual INT8 representations.
-- No review text, review summaries or rewritten reviews were submitted to external LLM services. The only model network operation downloaded public pretrained weights; model inference and all dataset processing ran locally.
+- No review text, review summaries or rewritten reviews from the project dataset were submitted to external LLM services. The only model network operation downloaded public pretrained weights; model inference and all dataset processing ran locally.
 - Submitted code uses only the provided project data and the documented public pretrained model. Prior programming-assignment datasets were not used.
 
 Detailed numeric records are generated under `output/`. `final_config.json` records the selected recipe and development-model hashes; `model_provenance.json` pins the public model revision.

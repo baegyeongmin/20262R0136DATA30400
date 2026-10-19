@@ -90,5 +90,6 @@ Kaggle submissions and their official scores are pending. The report must compar
 | `verify_submission.py` | Complete CSV contract checks |
 | `finalize.py` | Frozen method selection, held-out audit and final output |
 | `check_invariants.py` | Split, sparse scoring and ranking correctness checks |
+| `audit_delivery.py` | Input/model hashes, complete embedding checks and full final-prediction replay |
 
 Seed settings include Python, NumPy, and PyTorch. LightGBM uses a fixed seed and deterministic column-wise training. Very small platform-dependent floating-point differences can still occur.

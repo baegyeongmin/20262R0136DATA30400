@@ -1,6 +1,6 @@
 # Measured local results
 
-Every retrieval experiment searches the complete 50,000-product catalog. Product-disjoint splits use seed 42: 16,000 fitting products, 2,000 development products and 2,000 untouched final-audit products. Provided test reviews are used without labels for the permitted unsupervised IDF estimation.
+Every retrieval experiment searches the complete 50,000-product catalog. Product-disjoint splits use seed 42: 16,000 fitting products, 2,000 development products and 2,000 final-audit products. The audit was untouched for original v1 selection, and is explicitly a previously inspected holdout in follow-up experiments. Provided test reviews are used without labels for the permitted unsupervised IDF estimation.
 
 | Method | Development Recall@10 |
 | --- | ---: |
@@ -53,8 +53,34 @@ The new ranker adds rare-term/title matching, numeric-token coverage and per-rev
 
 Sparse category stacking failed validation and was removed from the selected feature matrix. The cached ablation is retained for transparency. No new pretrained model, outside dataset, or external LLM call was used. The pretrained encoder remains frozen, so this run does not resolve the separate question of whether the course requires encoder-weight fine-tuning.
 
-The recommended new candidate is `output/improved/2025320605_final.csv`. The original 0.58747 submission and its bundle remain unchanged. The improved candidate has no measured Kaggle score yet.
+The first improved candidate is `output/improved/2025320605_final.csv`. The original 0.58747 submission and its bundle remain unchanged. The improved candidate has no measured Kaggle score yet. The stronger candidate below supersedes it for the next submission.
 
 ## Delivery verification
 
 All 19,858 final predictions were independently replayed from the saved final model and cached test features, and matched the delivered CSV exactly. Every row has ten distinct catalog product IDs in the required query order. Dataset and selected-model hashes match the recorded versions; all dense/adapter vectors and final feature values are finite, and all embedding vectors have unit norm within tolerance. This verifies the saved inference path; it is not a claim of a second clean end-to-end retraining run.
+
+## Stronger-model methodology
+
+The next experiments train a separate word-vector encoder on the provided 16,000 fitting pairs. Paired-review/metadata SVD initializes 256-dimensional term vectors; a contrastive objective trains those vectors and query/document projection heads. Development early stopping selects epoch 1 (41.75% Recall@10 and 91.85% Recall@200); later epochs are worse. No external pretrained word model or additional dataset is introduced.
+
+Category classifiers are rebuilt using four-fold cross-fitting. In the earlier in-sample ablation, category accuracy on fitting reviews was 84.98%, versus 53.95% on development reviews. Out-of-fold review classification is approximately 53%, making training features more representative of inference. A 103-feature ranker with 31 leaves and 231 iterations reaches 60.65% development Recall@10. Its rank fusion with the word encoder reaches 62.60%, gaining 141 and losing 74 correct queries relative to the previous 59.25% ensemble.
+
+The expanded experiment keeps the original 200 candidates and adds 200 more from word-vector, rare-word and review-presence retrieval. The gold product is never inserted from labels. Candidate coverage increases to 97.20% on development queries. Word-encoder training features also use four-fold cross-fitting, with each fold rebuilding both the paired SVD initializer and contrastive encoder. The legacy encoder remains frozen and is used for negative mining and existing features; this experiment is not transformer-weight fine-tuning.
+
+Development selection compares the stronger rankers and reciprocal-rank fusion weights with offset 30. Only after recording the selected configuration and development-model hashes is the previously inspected holdout evaluated. Final rankers are then used with the fixed word encoder, which remains fitted on the original 16,000 fitting pairs. Repeated development selection can overfit that split; actual Kaggle performance remains unmeasured until submission.
+
+| Stronger experiment | Development Recall@10 |
+| --- | ---: |
+| Previous selected ensemble | 59.25% |
+| Locally trained word encoder alone | 41.75% |
+| Cross-fitted category ranker, 200 candidates | 60.65% |
+| Category ranker + word-encoder rank fusion | 62.60% |
+| Expanded ranker, 31 leaves / 165 iterations | 63.10% |
+| Expanded ranker, 63 leaves / 309 iterations | 63.60% |
+| Selected expanded ranker + review-presence fusion | **63.90%** |
+
+The selected ensemble gains 179 and loses 86 correct development queries relative to the previous ensemble: a net 93 additional correct queries out of 2,000, or **4.65 percentage points**. Its frozen weights are 1 for the expanded ranker and 0.25 for review-presence retrieval, with offset 30. The final ranker is refitted on all available training labels for 309 iterations. Both old CSV files are preserved; the new file is `output/strong/2025320605_final.csv`.
+
+After selection freeze, the previously inspected holdout reaches **61.60% Recall@10** and **30.45% Recall@1**. Recall@10 was 56.95% for the previous ensemble, so this is also a net gain of 93 correct queries out of 2,000. This evaluation was not used to select weights, features or stopping iterations, and no subsequent tuning was performed. The set had already been inspected in earlier experiments and is not a new untouched test. No Kaggle score has been measured for the new candidate.
+
+The stronger submission passed full replay of all 19,858 predictions. Saved word-model weights reproduce every test retrieval ranking; selected final-ranker predictions reproduce the cached rankings; independent dictionary-based fusion reproduces every CSV row. Category features on 31,200 sampled query/product pairs match the reference implementation exactly. All selected test feature values are finite, the input/model hashes are recorded, and both prior CSV hashes remain unchanged. The receipt is `output/strong_audit.json`; no second clean training run is claimed.

@@ -29,13 +29,17 @@ class SparsePairScorer:
             self.lookup[cols]=0
         return result
 
-def candidate_lists(tag, use_dense=False, use_adapter=False, enhanced=False):
+def candidate_lists(tag, use_dense=False, use_adapter=False, enhanced=False, provided=None):
     lex=dict(np.load(CACHE/f'lexical_{tag}.npz'))
     sources={name:lex[name+'_idx'] for name in ['bm25','field','tfidf']}
     if enhanced: sources['reviewtf']=np.load(CACHE/f'reviewaware_{tag}.npz')['idx']
     if use_dense: sources['dense']=np.load(CACHE/f'dense_retrieval_{tag}.npz')['idx']
     if use_adapter: sources['adapter']=np.load(CACHE/f'adapter_retrieval_{tag}.npz')['idx']
     n=len(next(iter(sources.values())))
+    if provided is not None:
+        candidates=np.asarray(provided,dtype=np.int32)
+        assert candidates.shape==(n,K)
+        return candidates,sources
     candidates=np.empty((n,K),dtype=np.int32)
     for j in range(n):
         # Reciprocal-rank fusion; always retain the first 20 from each independent method.
@@ -58,15 +62,16 @@ def build_char(catalog):
     joblib.dump((vec,matrix),path)
     return vec,matrix
 
-def features(catalog,rows,tag,variant='lexical'):
-    out=CACHE/f'features_{variant}_{tag}.npy'
-    cpath=CACHE/f'candidates_{variant}_{tag}.npy'
-    progress=CACHE/f'features_{variant}_{tag}_progress_v2.json'
+def features(catalog,rows,tag,variant='lexical',namespace=None,candidates_override=None):
+    cache_name=namespace or variant
+    out=CACHE/f'features_{cache_name}_{tag}.npy'
+    cpath=CACHE/f'candidates_{cache_name}_{tag}.npy'
+    progress=CACHE/f'features_{cache_name}_{tag}_progress_v2.json'
     done=json.loads(progress.read_text())['completed'] if progress.exists() else 0
     if done==len(rows):return np.load(out,mmap_mode='r'),np.load(cpath)
     has_dense=variant in ('dense','adapter')
     enhanced=variant!='lexical'
-    candidates,sources=candidate_lists(tag,has_dense,variant=='adapter',enhanced)
+    candidates,sources=candidate_lists(tag,has_dense,variant=='adapter',enhanced,provided=candidates_override)
     np.save(cpath,candidates)
     state=build(catalog);vec=state['vectorizer']
     keys=['bm25','title','tfidf']
@@ -86,7 +91,7 @@ def features(catalog,rows,tag,variant='lexical'):
     for name in sources:names += [name+'_rrank']
     if has_dense:names+=['dense_cosine','dense_centered','dense_title_lexical_interaction']
     if variant=='adapter':names+=['adapter_cosine','adapter_centered','category_similarity','query_category_support','product_category_support','category_agreement']
-    save_json(CACHE/f'feature_names_{variant}.json',names)
+    save_json(CACHE/f'feature_names_{cache_name}.json',names)
     n=len(rows)
     result=np.lib.format.open_memmap(out,mode='r+' if done else 'w+',dtype=np.float32,shape=(n,K,len(names)))
     lengths=np.array([[np.log1p(len(r['title'])),np.log1p(len(product_text(r)))] for r in catalog],np.float32)

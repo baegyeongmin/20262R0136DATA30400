@@ -2,7 +2,23 @@
 
 Five reviews identify one unknown product among 50,000 catalog entries. The pipeline returns ten distinct product IDs per query. All review processing happens locally, with no external LLM inference calls.
 
-## October 19 improvement run
+## Stronger retrieval experiments
+
+The selected new ensemble reaches **63.90% development Recall@10**, compared with the previous candidate's 59.25%. It uses the 400-candidate ranker (weight 1) and review-presence retrieval (weight 0.25), with reciprocal-rank offset 30. The ranker has 63 leaves and 309 boosting iterations; it reaches 63.60% alone. Selection is frozen in `output/strong_selection.json`. The selected output location is `output/strong/2025320605_final.csv`; its actual Kaggle score is still unknown.
+
+After freezing selection, the same recipe reaches **61.60% on the previously inspected holdout**, versus 56.95% for the previous candidate. Both comparisons improve by 4.65 percentage points. This holdout is secondary evidence, not a fresh untouched test; no further tuning follows its evaluation.
+
+The new CSV passed complete verification: all 19,858 predictions match replayed saved-model inference and independently reconstructed rank fusion; every row has ten distinct catalog IDs in the required order. The word encoder was re-encoded from saved weights and local inputs, and cached category features matched the reference exactly on 31,200 query/product pairs. Original CSV hashes are unchanged. See `output/strong_audit.json`; this verifies saved inference, not a second clean end-to-end retraining run.
+
+`learned_words.py` trains a 256-dimensional word-vector dual encoder from the supplied data. Its SVD initializer aligns fitting reviews with their product metadata; contrastive learning then updates the word embeddings and query/document projection heads. The selected one-epoch encoder reaches 41.75% development Recall@10. This is a locally trained word encoder, not pretrained-transformer fine-tuning.
+
+`crossfit_rank.py` replaces in-sample category features with four-fold out-of-fold classifier predictions. Each fitting query and its paired positive product are excluded from the classifiers that generate its training features. This corrects the large train/inference mismatch in the earlier category ablation. The resulting 103-feature ranker reaches 60.65% development Recall@10; fusion with the word encoder reaches 62.60% before candidate expansion.
+
+`word_crossfit.py` also constructs out-of-fold word features and retrieval candidates. `expanded_rank.py` preserves the original 200 candidates and adds 200 from learned-word, rare-word and review-presence retrieval, without inserting the gold product. The expanded pool contains the correct product for 97.20% of development queries. Its 114-feature ranker is compared with the simpler ensemble using development data only.
+
+After the original and first improvement pipelines, run `bash run_strong.sh` or `./run_strong.ps1`. `strong_select.py` freezes development selection before checking the previously inspected holdout. `strong_validate.py` re-encodes test queries with the saved word model, replays selected rankers from cached features, and checks every final CSV row. `package_strong.py` packages source, numeric experiment receipts and the selected prediction file without review datasets or model caches. Large CPU stages should run sequentially on a 16 GB machine.
+
+## October 19 first improvement run
 
 The user reported a Kaggle public Recall@10 of **0.58747** for the original `output/2025320605_final.csv`. The score was not fetched independently; `kaggle_results.json` records its source and the exact original file hash. Historical audit/configuration files predate that submission and remain unchanged.
 
@@ -36,7 +52,7 @@ Extract the supplied `project_release.zip`. By default the scripts read `../proj
 
 No previous-assignment datasets are used. No extra product/review data is downloaded. The public pretrained model's revision and documented training source are recorded in `model_provenance.json`; its publisher documents training on MS MARCO Passages. Model downloads are separated from local, offline review processing.
 
-Training products are split deterministically with seed 42 into 16,000 fit, 2,000 development, and 2,000 final audit products. All 50,000 products remain in the retrieval catalog. Development/audit reviews and labels are excluded from supervised fitting. The audit set is reserved until final method selection. `output/data_manifest.json` records file hashes and split IDs. Local scores are **not Kaggle scores**.
+Training products are split deterministically with seed 42 into 16,000 fit, 2,000 development, and 2,000 final audit products. All 50,000 products remain in the retrieval catalog. Development/audit reviews and labels are excluded from supervised fitting during method selection. The audit set was reserved until original v1 selection; it is a previously inspected holdout for subsequent experiments. Final submission rankers are refitted on all 20,000 labels after selection. `output/data_manifest.json` records file hashes and split IDs. Local scores are **not Kaggle scores**.
 
 ## Setup
 
@@ -76,7 +92,7 @@ CPU execution takes substantial time. Run large stages sequentially on a 16 GB m
 
 `output/` contains local evaluation JSON files and CSV predictions. Model weights, caches, virtual environments, and provided datasets are excluded from Git. The scripts currently use student ID `2025320605`, matching the existing assignment filenames; verify the ID before submission.
 
-The delivery file is `output/2025320605_final.csv`. All 19,858 predictions were independently replayed from the saved final model and cached test features, and matched the CSV exactly. Input/model hashes, all embedding norms, feature finiteness, CSV order and product IDs passed verification. The audit receipt is `output/delivery_audit.json`.
+The original v1 delivery file is `output/2025320605_final.csv`. All 19,858 original predictions were independently replayed from the saved final model and cached test features, and matched the CSV exactly. Input/model hashes, all embedding norms, feature finiteness, CSV order and product IDs passed verification. The original audit receipt is `output/delivery_audit.json`; the stronger candidate uses the separate `output/strong/` directory and `output/strong_audit.json` receipt.
 
 Run `python package_submission.py` after verification to create `output/2025320605_project_bundle.zip`. It contains source code and four comparison submissions (BM25, dense retrieval, retrieval-head fine-tuning and the final method), each named `2025320605_final.csv` in its own method folder. Review datasets, cached models, virtual environments and credentials are excluded. The archive is checked for integrity and every member is hash-verified.
 

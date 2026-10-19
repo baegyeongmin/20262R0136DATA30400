@@ -46,12 +46,13 @@ def category_features(catalog, train, test, state):
     print('Sparse category models fitted on', len(fit), 'queries; classes',len(qm.classes_),flush=True)
 
 
-def extra_features(catalog, rows, tag, state):
-    path = CACHE/f'v2_extra_{tag}.npy'
-    progress = CACHE/f'v2_extra_{tag}_progress.json'
+def extra_features(catalog, rows, tag, state, prefix='v2_extra', candidates_override=None):
+    path = CACHE/f'{prefix}_{tag}.npy'
+    progress = CACHE/f'{prefix}_{tag}_progress.json'
     done = json.loads(progress.read_text())['completed'] if progress.exists() else 0
     if done == len(rows): return np.load(path, mmap_mode='r')
-    candidates = np.load(CACHE/f'candidates_adapter_{tag}.npy')
+    candidates = np.load(CACHE/f'candidates_adapter_{tag}.npy') if candidates_override is None else candidates_override
+    assert candidates.shape==(len(rows),K)
     vec, idf = state['vectorizer'], state['idf']
     titles = vec.transform([r['title']+' '+r['store'] for r in catalog])
     docs = vec.transform([product_text(r) for r in catalog])

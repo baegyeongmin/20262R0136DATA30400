@@ -18,10 +18,14 @@ def main():
                  'strong_audit.json','strong_delivery.json']:
         files['experiments/'+name]=OUT/name
     files['kaggle/strong/2025320605_final.csv']=OUT/'strong'/'2025320605_final.csv'
+    csv_hash=hashlib.sha256(files['kaggle/strong/2025320605_final.csv'].read_bytes()).hexdigest()
+    submissions=json.loads((ROOT/'kaggle_results.json').read_text())['submissions']
+    reported=next((row for row in reversed(submissions) if row['sha256']==csv_hash),{})
     manifest={'git_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
               'files':{name:hashlib.sha256(path.read_bytes()).hexdigest() for name,path in files.items()},
               'excluded':['review text or summaries','datasets','models','feature caches','credentials'],
-              'public_kaggle_score':None,'prior_public_score_user_reported':.58747}
+              'public_kaggle_score':reported.get('public_recall_at_10'),
+              'public_score_source':reported.get('source'),'prior_public_score_user_reported':.58747}
     destination=OUT/'strong'/'2025320605_project_bundle.zip'
     with ZipFile(destination,'w',ZIP_DEFLATED,compresslevel=6) as z:
         for name,path in files.items():z.write(path,name)

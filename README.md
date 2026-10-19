@@ -4,7 +4,7 @@ Five reviews identify one unknown product among 50,000 catalog entries. The pipe
 
 ## Stronger retrieval experiments
 
-The selected new ensemble reaches **63.90% development Recall@10**, compared with the previous candidate's 59.25%. It uses the 400-candidate ranker (weight 1) and review-presence retrieval (weight 0.25), with reciprocal-rank offset 30. The ranker has 63 leaves and 309 boosting iterations; it reaches 63.60% alone. Selection is frozen in `output/strong_selection.json`. The selected output location is `output/strong/2025320605_final.csv`; its actual Kaggle score is still unknown.
+The selected new ensemble reaches **63.90% development Recall@10**, compared with the previous candidate's 59.25%. It uses the 400-candidate ranker (weight 1) and review-presence retrieval (weight 0.25), with reciprocal-rank offset 30. The ranker has 63 leaves and 309 boosting iterations; it reaches 63.60% alone. Selection is frozen in `output/strong_selection.json`. The selected output location is `output/strong/2025320605_final.csv`; the user subsequently reported a Kaggle public score of **0.63128**, up **0.04381** (4.381 percentage points) from 0.58747. This score was not independently fetched; its provenance and file hash are recorded in `kaggle_results.json`.
 
 After freezing selection, the same recipe reaches **61.60% on the previously inspected holdout**, versus 56.95% for the previous candidate. Both comparisons improve by 4.65 percentage points. This holdout is secondary evidence, not a fresh untouched test; no further tuning follows its evaluation.
 
@@ -104,7 +104,7 @@ python verify_submission.py output/2025320605_final.csv
 
 `finalize.py` selects the highest development Recall@10, freezes the selected model hash, evaluates it once on the untouched audit set, and refits the final ranker on all training labels with the selected iteration count. Reranker training uses one positive, 32 hard negatives and 31 sampled tail negatives per query; evaluation and inference retain all 200 candidates. Early stopping monitors Recall@10 directly. The retrieval adapter remains fitted on the 16,000 fit products. This choice must be stated in the report.
 
-The original final CSV has a user-reported Kaggle public score of 0.58747. The improved candidate and comparison methods still need Kaggle scores. The report must compare BM25, dense retrieval, and learning-to-rank fine-tuning using actual Kaggle scores; do not substitute local validation numbers or invent leaderboard results. The English report (maximum eight pages), remaining Kaggle submissions, and remote GitHub submission are separate deliverables.
+The original final CSV has a user-reported Kaggle public score of 0.58747, and the stronger final CSV has a user-reported score of **0.63128**. The first improved candidate and comparison methods still have no reported Kaggle scores. The report must compare BM25, dense retrieval, and learning-to-rank fine-tuning using actual Kaggle scores; do not substitute local validation numbers or invent leaderboard results. The English report (maximum eight pages), remaining Kaggle submissions, and remote GitHub submission are separate deliverables.
 
 ## Source files
 

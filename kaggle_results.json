@@ -7,6 +7,15 @@
       "public_recall_at_10": 0.58747,
       "source": "User reported score on 2026-10-19; not independently fetched from Kaggle",
       "private_score": null
+    },
+    {
+      "version": "strong",
+      "file": "output/strong/2025320605_final.csv",
+      "sha256": "970e76b1832249b3963ee04db46f3cc6e0e97c8b814275f2018728c8bf16d264",
+      "public_recall_at_10": 0.63128,
+      "source": "User reported score with Kaggle submissions link; not independently fetched from Kaggle",
+      "source_url": "https://www.kaggle.com/competitions/big-data-analysis-final-project-1/submissions",
+      "private_score": null
     }
   ]
 }

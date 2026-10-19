@@ -166,7 +166,7 @@ def recall_metric(y_true,y_pred):
     return 'recall_at_10',score,True
 
 def train_ranker(variant='lexical',final=False,audit=False):
-    catalog,train,test=load_data();fit,dev,audit_idx=split_indices(train)
+    catalog,train,_=load_data(include_test=False);fit,dev,audit_idx=split_indices(train)
     x,candidates=features(catalog,train,'train',variant)
     labels=gold_indices(catalog,train)
     y=(candidates==labels[:,None]).astype(np.int32)
@@ -202,6 +202,7 @@ def train_ranker(variant='lexical',final=False,audit=False):
         model.fit(train_x,train_y,group=groups)
         del train_x,train_y
         joblib.dump(model,CACHE/f'ranker_{variant}_final.joblib')
+        test=json.loads((DATA/'test_queries.json').read_text(encoding='utf-8'))
         xt,ct=features(catalog,test,'test',variant)
         chunks=[]
         for a in range(0,len(test),256):

@@ -2,6 +2,7 @@
 import argparse
 import time
 import os
+import gc
 os.environ['HF_HUB_OFFLINE']='1'
 os.environ['TRANSFORMERS_OFFLINE']='1'
 import numpy as np
@@ -72,17 +73,22 @@ def main():
     p.add_argument('--batch-size',type=int,default=32);p.add_argument('--threads',type=int,default=4)
     p.add_argument('--precision',choices=['fp32','int8'],default='int8')
     args=p.parse_args();seed_all();torch.set_num_threads(args.threads)
-    catalog,train,test=load_data()
     if args.mode in ('encode','all'):
         tok=AutoTokenizer.from_pretrained(MODEL_DIR,local_files_only=True)
         model=AutoModel.from_pretrained(MODEL_DIR,local_files_only=True).eval()
         if args.precision=='int8':
             # CPU-only dynamic quantization; outputs remain float32 normalized vectors.
             model=torch.ao.quantization.quantize_dynamic(model,{torch.nn.Linear},dtype=torch.qint8).eval()
-        for kind,rows in [('products',catalog),('train',train),('test',test)]:
+        for kind,filename,count in [('products','catalog.json',50000),('train','train_gold.json',20000),('test','test_queries.json',19858)]:
+            rows=json.loads((DATA/filename).read_text(encoding='utf-8'))
+            assert len(rows)==count
             encode(rows,kind,model,tok,args.batch_size,precision=args.precision)
-        del model
+            del rows
+            gc.collect()
+        del model,tok
+        gc.collect()
     if args.mode in ('dev','all'):
+        catalog,train,test=load_data()
         for kind,expected in [('products',len(catalog)),('train',len(train))]:
             status=json.loads((CACHE/f'dense_{kind}_progress.json').read_text())
             assert status['completed']==expected,'Cannot evaluate incomplete embeddings'

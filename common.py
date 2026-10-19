@@ -26,13 +26,15 @@ def seed_all():
     torch.cuda.manual_seed_all(SEED)
     torch.set_num_threads(4)
 
-def load_data():
+def load_data(include_test=True):
     arrays = [json.loads((DATA / name).read_text(encoding='utf-8'))
-              for name in ('catalog.json', 'train_gold.json', 'test_queries.json')]
+              for name in ('catalog.json', 'train_gold.json')]
+    arrays.append(json.loads((DATA/'test_queries.json').read_text(encoding='utf-8')) if include_test else [])
     catalog, train, test = arrays
     ids = {r['item_id'] for r in catalog}
     assert len(ids) == len(catalog) == 50000
-    assert len(train) == 20000 and len(test) == 19858
+    assert len(train) == 20000
+    assert not include_test or len(test) == 19858
     assert all(r['item_id'] in ids for r in train)
     assert all(len(r['reviews']) == 5 for r in train + test)
     return arrays

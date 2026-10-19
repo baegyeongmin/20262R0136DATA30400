@@ -118,6 +118,32 @@ def evaluate(model,x,candidates,labels,indices):
     pred=np.take_along_axis(candidates[indices],order,axis=1)
     return {f'recall@{k}':recall(pred,labels[indices],k) for k in [1,10,50,200]},pred
 
+def sample_training(x,y,indices,group_size=64):
+    """Keep the positive, hard leading candidates, and diverse tail negatives.
+
+    This reduces memory while retaining full 200-candidate development evaluation.
+    Candidate positions themselves are not features.
+    """
+    rng=np.random.default_rng(SEED)
+    features=np.empty((len(indices),group_size,x.shape[-1]),dtype=np.float32)
+    targets=np.zeros((len(indices),group_size),dtype=np.int32)
+    targets[:,0]=1
+    for j,qi in enumerate(indices):
+        positive=np.flatnonzero(y[qi]);assert len(positive)==1
+        negative=np.flatnonzero(y[qi]==0)
+        hard=negative[:32]
+        tail=rng.choice(negative[32:],group_size-1-len(hard),replace=False)
+        chosen=np.concatenate([positive,hard,tail])
+        features[j]=x[qi,chosen]
+    return features.reshape(-1,x.shape[-1]),targets.ravel(),[group_size]*len(indices)
+
+def recall_metric(y_true,y_pred):
+    truth=np.asarray(y_true).reshape(-1,K)
+    scores=np.asarray(y_pred).reshape(-1,K)
+    top=np.argpartition(-scores,9,axis=1)[:,:10]
+    score=float(np.mean(np.take_along_axis(truth,top,axis=1).max(1)))
+    return 'recall_at_10',score,True
+
 def train_ranker(variant='lexical',final=False,audit=False):
     catalog,train,test=load_data();fit,dev,audit_idx=split_indices(train)
     x,candidates=features(catalog,train,'train',variant)
@@ -127,13 +153,15 @@ def train_ranker(variant='lexical',final=False,audit=False):
     fit=fit[y[fit].sum(1)>0]
     score_path=OUT/f'ranker_{variant}_dev_metrics.json'
     if not final:
-        model=lgb.LGBMRanker(objective='lambdarank',metric='ndcg',n_estimators=350,
+        model=lgb.LGBMRanker(objective='lambdarank',metric='None',n_estimators=350,
             learning_rate=.04,num_leaves=23,max_depth=-1,min_child_samples=80,
             colsample_bytree=.9,reg_lambda=5.,n_jobs=3,random_state=SEED,
             lambdarank_truncation_level=15,verbosity=-1,deterministic=True,force_col_wise=True)
-        model.fit(np.asarray(x[fit]).reshape(-1,x.shape[-1]),y[fit].ravel(),group=[K]*len(fit),
+        train_x,train_y,groups=sample_training(x,y,fit)
+        model.fit(train_x,train_y,group=groups,
             eval_set=[(np.asarray(x[dev]).reshape(-1,x.shape[-1]),y[dev].ravel())],eval_group=[[K]*len(dev)],
-            eval_at=[10],callbacks=[lgb.early_stopping(40),lgb.log_evaluation(25)])
+            eval_metric=recall_metric,eval_at=[10],callbacks=[lgb.early_stopping(40,first_metric_only=True),lgb.log_evaluation(25)])
+        del train_x,train_y
         metrics,pred=evaluate(model,x,candidates,labels,dev)
         metrics['candidate_recall@200']=recall(candidates[dev],labels[dev],K)
         metrics['best_iteration']=model.best_iteration_
@@ -149,7 +177,9 @@ def train_ranker(variant='lexical',final=False,audit=False):
         params=model.get_params();params['n_estimators']=iterations
         model=lgb.LGBMRanker(**params)
         fit=np.flatnonzero(y.sum(1)>0)
-        model.fit(np.asarray(x[fit]).reshape(-1,x.shape[-1]),y[fit].ravel(),group=[K]*len(fit))
+        train_x,train_y,groups=sample_training(x,y,fit)
+        model.fit(train_x,train_y,group=groups)
+        del train_x,train_y
         joblib.dump(model,CACHE/f'ranker_{variant}_final.joblib')
         xt,ct=features(catalog,test,'test',variant)
         chunks=[]

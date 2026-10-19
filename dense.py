@@ -11,7 +11,7 @@ from common import *
 
 MODEL_DIR=ROOT/'models'/'msmarco-MiniLM-L6-cos-v5'
 
-def encode(rows,kind,model,tokenizer,batch_size=32,max_length=192):
+def encode(rows,kind,model,tokenizer,batch_size=32,max_length=192,precision='int8'):
     path=CACHE/f'dense_{kind}.npy'
     progress=CACHE/f'dense_{kind}_progress.json'
     n=len(rows)
@@ -19,6 +19,7 @@ def encode(rows,kind,model,tokenizer,batch_size=32,max_length=192):
     if progress.exists():
         saved=json.loads(progress.read_text())
         assert saved['total']==n and saved['max_length']==max_length, 'Cache configuration mismatch'
+        assert saved.get('precision','fp32')==precision,'Embedding precision mismatch: use a separate cache'
     if done==n: return np.load(path,mmap_mode='r')
     embeddings=np.lib.format.open_memmap(path,mode='r+' if done else 'w+',dtype=np.float32,shape=(n,384))
     start=time.time(); initial=done
@@ -46,7 +47,7 @@ def encode(rows,kind,model,tokenizer,batch_size=32,max_length=192):
         completed=a+len(subset)
         if completed%512==0 or completed==n:
             embeddings.flush()
-            save_json(progress,{'completed':completed,'total':n,'max_length':max_length,'dimension':384})
+            save_json(progress,{'completed':completed,'total':n,'max_length':max_length,'dimension':384,'precision':precision})
             elapsed=time.time()-start
             speed=(completed-initial)/max(elapsed,.01)
             print(kind,completed,'/',n,'rows/sec',round(speed,2),'remaining_min',round((n-completed)/speed/60,1),flush=True)
@@ -69,13 +70,17 @@ def retrieve_dense(products,query,tag,k=150):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['encode','dev','all'],default='all')
     p.add_argument('--batch-size',type=int,default=32);p.add_argument('--threads',type=int,default=4)
+    p.add_argument('--precision',choices=['fp32','int8'],default='int8')
     args=p.parse_args();seed_all();torch.set_num_threads(args.threads)
     catalog,train,test=load_data()
     if args.mode in ('encode','all'):
         tok=AutoTokenizer.from_pretrained(MODEL_DIR,local_files_only=True)
         model=AutoModel.from_pretrained(MODEL_DIR,local_files_only=True).eval()
+        if args.precision=='int8':
+            # CPU-only dynamic quantization; outputs remain float32 normalized vectors.
+            model=torch.ao.quantization.quantize_dynamic(model,{torch.nn.Linear},dtype=torch.qint8).eval()
         for kind,rows in [('products',catalog),('train',train),('test',test)]:
-            encode(rows,kind,model,tok,args.batch_size)
+            encode(rows,kind,model,tok,args.batch_size,precision=args.precision)
         del model
     if args.mode in ('dev','all'):
         for kind,expected in [('products',len(catalog)),('train',len(train))]:

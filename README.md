@@ -64,6 +64,10 @@ CPU execution takes substantial time. Run large stages sequentially on a 16 GB m
 
 `output/` contains local evaluation JSON files and CSV predictions. Model weights, caches, virtual environments, and provided datasets are excluded from Git. The scripts currently use student ID `2025320605`, matching the existing assignment filenames; verify the ID before submission.
 
+The delivery file is `output/2025320605_final.csv`. All 19,858 predictions were independently replayed from the saved final model and cached test features, and matched the CSV exactly. Input/model hashes, all embedding norms, feature finiteness, CSV order and product IDs passed verification. The audit receipt is `output/delivery_audit.json`.
+
+Run `python package_submission.py` after verification to create `output/2025320605_project_bundle.zip`. It contains source code and four comparison submissions (BM25, dense retrieval, retrieval-head fine-tuning and the final method), each named `2025320605_final.csv` in its own method folder. Review datasets, cached models, virtual environments and credentials are excluded. The archive is checked for integrity and every member is hash-verified.
+
 CSV columns are `query_id,item_id_1,...,item_id_10`; all 19,858 rows preserve the release's query order. Validate any selected prediction file using:
 
 ```bash
@@ -91,5 +95,6 @@ Kaggle submissions and their official scores are pending. The report must compar
 | `finalize.py` | Frozen method selection, held-out audit and final output |
 | `check_invariants.py` | Split, sparse scoring and ranking correctness checks |
 | `audit_delivery.py` | Input/model hashes, complete embedding checks and full final-prediction replay |
+| `package_submission.py` | Source/comparison archive with no review datasets or caches |
 
 Seed settings include Python, NumPy, and PyTorch. LightGBM uses a fixed seed and deterministic column-wise training. Very small platform-dependent floating-point differences can still occur.

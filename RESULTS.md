@@ -34,3 +34,7 @@ The final selected recipe achieved **56.25% Recall@10 (1,125 of 2,000 queries)**
 - Submitted code uses only the provided project data and the documented public pretrained model. Prior programming-assignment datasets were not used.
 
 Detailed numeric records are generated under `output/`. `final_config.json` records the selected recipe and development-model hashes; `model_provenance.json` pins the public model revision.
+
+## Delivery verification
+
+All 19,858 final predictions were independently replayed from the saved final model and cached test features, and matched the delivered CSV exactly. Every row has ten distinct catalog product IDs in the required query order. Dataset and selected-model hashes match the recorded versions; all dense/adapter vectors and final feature values are finite, and all embedding vectors have unit norm within tolerance. This verifies the saved inference path; it is not a claim of a second clean end-to-end retraining run.

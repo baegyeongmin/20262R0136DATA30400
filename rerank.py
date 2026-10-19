@@ -139,7 +139,7 @@ def features(catalog,rows,tag,variant='lexical'):
     return result,candidates
 
 def evaluate(model,x,candidates,labels,indices):
-    scores=model.predict(np.asarray(x[indices]).reshape(-1,x.shape[-1])).reshape(len(indices),K)
+    scores=model.booster_.predict(np.asarray(x[indices]).reshape(-1,x.shape[-1]),num_threads=3).reshape(len(indices),K)
     order=np.argsort(-scores,axis=1,kind='stable')
     pred=np.take_along_axis(candidates[indices],order,axis=1)
     return {f'recall@{k}':recall(pred,labels[indices],k) for k in [1,10,50,200]},pred
@@ -212,7 +212,7 @@ def train_ranker(variant='lexical',final=False,audit=False):
         xt,ct=features(catalog,test,'test',variant)
         chunks=[]
         for a in range(0,len(test),256):
-            scores=model.predict(np.asarray(xt[a:a+256]).reshape(-1,xt.shape[-1])).reshape(-1,K)
+            scores=model.booster_.predict(np.asarray(xt[a:a+256]).reshape(-1,xt.shape[-1]),num_threads=3).reshape(-1,K)
             order=np.argsort(-scores,axis=1,kind='stable')
             chunks.append(np.take_along_axis(ct[a:a+256],order,axis=1))
         predictions=np.concatenate(chunks)

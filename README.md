@@ -1,0 +1,76 @@
+# DATA304 Final Project: Review-to-Product Retrieval
+
+Five reviews identify one unknown product among 50,000 catalog entries. The pipeline returns ten distinct product IDs per query. All review processing happens locally, with no external LLM inference calls.
+
+## Current implementation
+
+- BM25 over product metadata, title-weighted BM25, and word/bigram TF-IDF.
+- Local MS MARCO MiniLM dense retrieval. Each of the five reviews receives an equal token budget.
+- Residual query/document retrieval-head fine-tuning using a contrastive learning-to-rank objective, in-batch negatives, and mined lexical/dense negatives. The pretrained transformer is frozen; this is head/adapter fine-tuning, not full transformer fine-tuning.
+- LambdaRank reranking using whole-query and per-review scores, title character similarity, retrieval ranks, and dense similarity.
+- Resumable feature/embedding caches and full submission validation.
+
+## Data and evaluation
+
+Extract the supplied `project_release.zip`. By default the scripts read `../project_release/project_release/`. Set `PROJECT_DATA` to a different directory containing `catalog.json`, `train_gold.json`, `test_queries.json`, and `category_taxonomy.txt` if needed.
+
+No previous-assignment datasets are used. No extra product/review data is downloaded. The public pretrained model's revision and documented training source are recorded in `model_provenance.json`; its publisher documents training on MS MARCO Passages. Model downloads are separated from local, offline review processing.
+
+Training products are split deterministically with seed 42 into 16,000 fit, 2,000 development, and 2,000 final audit products. All 50,000 products remain in the retrieval catalog. Development/audit reviews and labels are excluded from supervised fitting. The audit set is reserved until final method selection. `output/data_manifest.json` records file hashes and split IDs. Local scores are **not Kaggle scores**.
+
+## Setup
+
+Python 3.12 is used locally. `environment.json` records the exact tested package versions. `requirements.txt` specifies compatible dependencies; for exact numerical reproduction match `environment.json` and use the pinned model revision.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export PROJECT_DATA=/absolute/path/to/project_release
+bash run_experiments.sh
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:PROJECT_DATA = 'C:\path\to\project_release'
+.\.venv\Scripts\python.exe download_model.py
+.\.venv\Scripts\python.exe lexical.py --mode all
+.\.venv\Scripts\python.exe rerank.py --variant lexical
+.\.venv\Scripts\python.exe dense.py --mode all
+.\.venv\Scripts\python.exe rerank.py --variant dense
+.\.venv\Scripts\python.exe adapter.py
+.\.venv\Scripts\python.exe rerank.py --variant adapter
+```
+
+CPU execution takes substantial time. Run large stages sequentially on a 16 GB machine. Embedding/feature stages checkpoint every 512 rows. Completed intermediate caches are reused. Do not alter model, tokenization, or feature settings while reusing their old caches.
+
+## Outputs and submission
+
+`output/` contains local evaluation JSON files and CSV predictions. Model weights, caches, virtual environments, and provided datasets are excluded from Git. The scripts currently use student ID `2025320605`, matching the existing assignment filenames; verify the ID before submission.
+
+CSV columns are `query_id,item_id_1,...,item_id_10`; all 19,858 rows preserve the release's query order. Validate any selected prediction file using:
+
+```bash
+python verify_submission.py output/2025320605_final.csv
+```
+
+Use development results to choose the method, evaluate it once on the untouched audit set, then refit the final ranker on all training labels with the selected iteration count. The retrieval adapter remains fitted on the 16,000 fit products unless explicitly retrained and its downstream features rebuilt. This choice must be stated in the report.
+
+Kaggle submissions and their official scores are pending. The report must compare BM25, dense retrieval, and learning-to-rank fine-tuning using actual Kaggle scores; do not substitute local validation numbers or invent leaderboard results. The English report (maximum eight pages), actual Kaggle submissions, and remote GitHub submission are separate deliverables.
+
+## Source files
+
+| File | Purpose |
+| --- | --- |
+| `common.py` | Data loading, product-held-out split, metrics and CSV writing |
+| `lexical.py` | Sparse indexes and candidate search |
+| `download_model.py` | Public model download only |
+| `dense.py` | Offline embedding computation and dense retrieval |
+| `adapter.py` | Contrastive head fine-tuning |
+| `rerank.py` | Candidate features and LambdaRank |
+| `verify_submission.py` | Complete CSV contract checks |
+
+Seed settings include Python, NumPy, and PyTorch. LightGBM uses a fixed seed and deterministic column-wise training. Very small platform-dependent floating-point differences can still occur.

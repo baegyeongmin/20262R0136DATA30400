@@ -9,6 +9,7 @@ PYTHON="${PYTHON:-python}"
 "$PYTHON" rerank.py --variant enhanced
 "$PYTHON" dense.py --mode all
 "$PYTHON" adapter.py
+"$PYTHON" category.py
 "$PYTHON" rerank.py --variant adapter
 "$PYTHON" finalize.py
 "$PYTHON" verify_submission.py output/2025320605_final.csv

@@ -85,7 +85,7 @@ def features(catalog,rows,tag,variant='lexical'):
     names+=['char_title','title_length','metadata_length']
     for name in sources:names += [name+'_rrank']
     if has_dense:names+=['dense_cosine','dense_centered','dense_title_lexical_interaction']
-    if variant=='adapter':names+=['adapter_cosine','adapter_centered']
+    if variant=='adapter':names+=['adapter_cosine','adapter_centered','category_similarity','query_category_support','product_category_support','category_agreement']
     save_json(CACHE/f'feature_names_{variant}.json',names)
     n=len(rows)
     result=np.lib.format.open_memmap(out,mode='r+' if done else 'w+',dtype=np.float32,shape=(n,K,len(names)))
@@ -94,6 +94,8 @@ def features(catalog,rows,tag,variant='lexical'):
         dq=np.load(CACHE/f'dense_{tag}.npy',mmap_mode='r');dd=np.load(CACHE/'dense_products.npy',mmap_mode='r')
     if variant=='adapter':
         aq=np.load(CACHE/f'adapter_{tag}.npy',mmap_mode='r');ad=np.load(CACHE/'adapter_products.npy',mmap_mode='r')
+        cq=np.load(CACHE/f'category_{tag}.npy',mmap_mode='r');cd=np.load(CACHE/'category_products.npy',mmap_mode='r')
+        doc_category=np.asarray(cd).argmax(1)
     start=time.time()
     for a in range(done,n,64):
         batch=rows[a:a+64]
@@ -126,6 +128,9 @@ def features(catalog,rows,tag,variant='lexical'):
             if variant=='adapter':
                 cosine=np.asarray(ad[ids])@aq[qi]
                 fs += [cosine,cosine-cosine.mean()]
+                query_category=int(cq[qi].argmax())
+                fs += [np.asarray(cd[ids])@cq[qi],cq[qi,doc_category[ids]],cd[ids,query_category],
+                       (doc_category[ids]==query_category).astype(np.float32)]
             result[qi]=np.stack(fs,axis=1)
         completed=a+len(batch)
         if completed%512==0 or completed==n:

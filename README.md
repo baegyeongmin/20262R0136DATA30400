@@ -8,6 +8,7 @@ Five reviews identify one unknown product among 50,000 catalog entries. The pipe
 - Local MS MARCO MiniLM dense retrieval, using CPU dynamic INT8 linear layers and float32 output vectors. Each of the five reviews receives an equal token budget.
 - Residual query/document retrieval-head fine-tuning using a contrastive learning-to-rank objective, in-batch negatives, and mined lexical/dense negatives. The pretrained transformer is frozen; this is head/adapter fine-tuning, not full transformer fine-tuning.
 - LambdaRank reranking using whole-query and per-review scores, title character similarity, retrieval ranks, and dense similarity.
+- Category support features from regularized classifiers fitted only on the 16,000 fitting products and their reviews. Classifier strength is selected on development classification accuracy; the audit labels are not used.
 - Resumable feature/embedding caches and full submission validation.
 
 ## Data and evaluation
@@ -44,6 +45,7 @@ $env:PROJECT_DATA = 'C:\path\to\project_release'
 .\.venv\Scripts\python.exe rerank.py --variant enhanced
 .\.venv\Scripts\python.exe dense.py --mode all
 .\.venv\Scripts\python.exe adapter.py
+.\.venv\Scripts\python.exe category.py
 .\.venv\Scripts\python.exe rerank.py --variant adapter
 .\.venv\Scripts\python.exe finalize.py
 ```
@@ -74,6 +76,7 @@ Kaggle submissions and their official scores are pending. The report must compar
 | `download_model.py` | Public model download only |
 | `dense.py` | Offline embedding computation and dense retrieval |
 | `adapter.py` | Contrastive head fine-tuning |
+| `category.py` | Category support from provided training labels |
 | `rerank.py` | Candidate features and LambdaRank |
 | `verify_submission.py` | Complete CSV contract checks |
 | `finalize.py` | Frozen method selection, held-out audit and final output |

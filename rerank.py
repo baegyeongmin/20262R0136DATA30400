@@ -207,6 +207,7 @@ def train_ranker(variant='lexical',final=False,audit=False):
         model.fit(train_x,train_y,group=groups)
         del train_x,train_y
         joblib.dump(model,CACHE/f'ranker_{variant}_final.joblib')
+        del x,candidates,y,labels,train,fit,dev,audit_idx
         test=json.loads((DATA/'test_queries.json').read_text(encoding='utf-8'))
         xt,ct=features(catalog,test,'test',variant)
         chunks=[]

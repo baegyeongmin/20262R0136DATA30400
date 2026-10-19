@@ -10,6 +10,25 @@ from lexical import build
 
 K=200
 
+class SparsePairScorer:
+    """Score a handful of sparse queries against only their candidate documents.
+
+    Avoid converting a 450k-row sparse transpose for every query. A reusable dense
+    lookup is touched only at nonzero query positions; candidate document sums use
+    bincount. Empty rows correctly receive zero.
+    """
+    def __init__(self,width):self.lookup=np.zeros(width,np.float32)
+    def __call__(self,queries,documents):
+        row_ids=np.repeat(np.arange(documents.shape[0]),np.diff(documents.indptr))
+        result=np.empty((queries.shape[0],documents.shape[0]),np.float32)
+        for j in range(queries.shape[0]):
+            a,b=queries.indptr[j:j+2];cols=queries.indices[a:b]
+            self.lookup[cols]=queries.data[a:b]
+            weights=documents.data*self.lookup[documents.indices]
+            result[j]=np.bincount(row_ids,weights=weights,minlength=documents.shape[0])
+            self.lookup[cols]=0
+        return result
+
 def candidate_lists(tag, use_dense=False, use_adapter=False, enhanced=False):
     lex=dict(np.load(CACHE/f'lexical_{tag}.npz'))
     sources={name:lex[name+'_idx'] for name in ['bm25','field','tfidf']}
@@ -42,7 +61,7 @@ def build_char(catalog):
 def features(catalog,rows,tag,variant='lexical'):
     out=CACHE/f'features_{variant}_{tag}.npy'
     cpath=CACHE/f'candidates_{variant}_{tag}.npy'
-    progress=CACHE/f'features_{variant}_{tag}_progress.json'
+    progress=CACHE/f'features_{variant}_{tag}_progress_v2.json'
     done=json.loads(progress.read_text())['completed'] if progress.exists() else 0
     if done==len(rows):return np.load(out,mmap_mode='r'),np.load(cpath)
     has_dense=variant in ('dense','adapter')
@@ -57,6 +76,8 @@ def features(catalog,rows,tag,variant='lexical'):
         del reviewstate
         keys.append('reviewtf')
     char_vec,char_docs=build_char(catalog)
+    word_scorer=SparsePairScorer(state['bm25'].shape[1])
+    char_scorer=SparsePairScorer(char_docs.shape[1])
     names=[]
     for name in keys:
         names += [name+'_full',name+'_full_norm']
@@ -90,12 +111,12 @@ def features(catalog,rows,tag,variant='lexical'):
             qi=a+j;ids=candidates[qi];fs=[]
             for key,q,qf in query_pairs:
                 docs=state['tfidf_docs' if key=='tfidf' else key][ids]
-                scores=(q[j*5:j*5+5]@docs.T).toarray()
-                fullscores=(qf[j]@docs.T).toarray().ravel()
+                scores=word_scorer(q[j*5:j*5+5],docs)
+                fullscores=word_scorer(qf[j],docs).ravel()
                 mean=scores.mean(0);maximum=scores.max(0)
                 fs += [fullscores,fullscores/max(fullscores.max(),1e-6),mean,maximum,scores.min(0),scores.std(0),
                        mean/max(mean.max(),1e-6),maximum/max(maximum.max(),1e-6)]
-            fs += [(charq[j]@char_docs[ids].T).toarray().ravel(),lengths[ids,0],lengths[ids,1]]
+            fs += [char_scorer(charq[j],char_docs[ids]).ravel(),lengths[ids,0],lengths[ids,1]]
             for key,arr in sources.items():
                 ranks={int(item):1/(1+rank) for rank,item in enumerate(arr[qi])}
                 fs.append(np.array([ranks.get(int(item),0) for item in ids]))

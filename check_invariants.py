@@ -1,7 +1,8 @@
 """Small meaningful checks for leakage, ranking metrics and training sampling."""
 import numpy as np
 from common import load_data,split_indices,topk,gold_indices
-from rerank import sample_training,recall_metric,K
+from rerank import sample_training,recall_metric,K,SparsePairScorer
+from scipy import sparse
 
 def main():
     catalog,train,_=load_data();fit,dev,audit=split_indices(train)
@@ -22,6 +23,11 @@ def main():
     test_scores[2,:20]=10
     name,value,higher=recall_metric(y.ravel(),test_scores.ravel())
     assert name=='recall_at_10' and higher and abs(value-2/3)<1e-12
-    print('PASS: whole-product split, full catalog, sorted top-k, positive-preserving negative sampling, Recall@10')
+    q=sparse.csr_matrix(np.array([[0,2,0,1],[0,0,0,0],[3,0,0,1]],np.float32))
+    d=sparse.csr_matrix(np.array([[1,0,0,2],[0,0,0,0],[0,4,0,3]],np.float32))
+    scorer=SparsePairScorer(4)
+    assert np.allclose(scorer(q,d),(q@d.T).toarray())
+    assert np.allclose(scorer(q,d),(q@d.T).toarray()),'Lookup leaked across calls'
+    print('PASS: product split, full catalog, top-k, negative sampling, Recall@10, sparse score equivalence including empty rows')
 
 if __name__=='__main__':main()

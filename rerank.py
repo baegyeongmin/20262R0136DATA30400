@@ -1,0 +1,152 @@
+"""Learn candidate rankings from local per-review evidence with product-held-out validation."""
+import argparse
+import time
+import joblib
+import lightgbm as lgb
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from common import *
+from lexical import build
+
+K=200
+
+def candidate_lists(tag, use_dense=False, use_adapter=False):
+    lex=dict(np.load(CACHE/f'lexical_{tag}.npz'))
+    sources={name:lex[name+'_idx'] for name in ['bm25','field','tfidf']}
+    if use_dense: sources['dense']=np.load(CACHE/f'dense_retrieval_{tag}.npz')['idx']
+    if use_adapter: sources['adapter']=np.load(CACHE/f'adapter_retrieval_{tag}.npz')['idx']
+    n=len(next(iter(sources.values())))
+    candidates=np.empty((n,K),dtype=np.int32)
+    for j in range(n):
+        # Reciprocal-rank fusion; always retain the first 20 from each independent method.
+        fusion={}; mandatory=set()
+        for arr in sources.values():
+            mandatory.update(arr[j,:20].tolist())
+            for rank,idx in enumerate(arr[j]): fusion[int(idx)]=fusion.get(int(idx),0)+1/(30+rank)
+        ordered=sorted(fusion,key=lambda x:(x not in mandatory,-fusion[x],x))
+        if len(ordered)<K:
+            ordered+= [i for i in range(50000) if i not in fusion][:K-len(ordered)]
+        candidates[j]=ordered[:K]
+    return candidates,sources
+
+def build_char(catalog):
+    path=CACHE/'char.joblib'
+    if path.exists():return joblib.load(path)
+    vec=TfidfVectorizer(analyzer='char_wb',ngram_range=(3,5),min_df=3,
+                        max_features=180000,sublinear_tf=True,dtype=np.float32)
+    matrix=vec.fit_transform([r['title']+' '+r['store'] for r in catalog])
+    joblib.dump((vec,matrix),path)
+    return vec,matrix
+
+def features(catalog,rows,tag,variant='lexical'):
+    out=CACHE/f'features_{variant}_{tag}.npy'
+    cpath=CACHE/f'candidates_{variant}_{tag}.npy'
+    progress=CACHE/f'features_{variant}_{tag}_progress.json'
+    done=json.loads(progress.read_text())['completed'] if progress.exists() else 0
+    if done==len(rows):return np.load(out,mmap_mode='r'),np.load(cpath)
+    candidates,sources=candidate_lists(tag,variant!='lexical',variant=='adapter')
+    np.save(cpath,candidates)
+    state=build(catalog);vec=state['vectorizer']
+    char_vec,char_docs=build_char(catalog)
+    names=[]
+    for name in ['bm25','title','tfidf']:
+        names += [name+'_full',name+'_full_norm']
+        names += [name+'_'+s for s in ['review_mean','review_max','review_min','review_std','review_mean_norm','review_max_norm']]
+    names+=['char_title','title_length','metadata_length']
+    for name in sources:names += [name+'_rrank']
+    if variant!='lexical':names+=['dense_cosine','dense_centered','dense_title_lexical_interaction']
+    if variant=='adapter':names+=['adapter_cosine','adapter_centered']
+    save_json(CACHE/f'feature_names_{variant}.json',names)
+    n=len(rows)
+    result=np.lib.format.open_memmap(out,mode='r+' if done else 'w+',dtype=np.float32,shape=(n,K,len(names)))
+    lengths=np.array([[np.log1p(len(r['title'])),np.log1p(len(product_text(r)))] for r in catalog],np.float32)
+    if variant!='lexical':
+        dq=np.load(CACHE/f'dense_{tag}.npy',mmap_mode='r');dd=np.load(CACHE/'dense_products.npy',mmap_mode='r')
+    if variant=='adapter':
+        aq=np.load(CACHE/f'adapter_{tag}.npy',mmap_mode='r');ad=np.load(CACHE/'adapter_products.npy',mmap_mode='r')
+    start=time.time()
+    for a in range(done,n,64):
+        batch=rows[a:a+64]
+        raw=vec.transform([rv['text'] for row in batch for rv in row['reviews']])
+        qb=raw.copy();qb.data=1+np.log(qb.data)
+        qt=state['tfidf'].transform(raw).astype(np.float32)
+        full=vec.transform([query_text(row) for row in batch]);qfull=full.copy();qfull.data=1+np.log(qfull.data)
+        tfull=state['tfidf'].transform(full).astype(np.float32)
+        charq=char_vec.transform([query_text(row) for row in batch])
+        for j,row in enumerate(batch):
+            qi=a+j;ids=candidates[qi];fs=[]
+            for key,q,qf in [('bm25',qb,qfull),('title',qb,qfull),('tfidf',qt,tfull)]:
+                docs=state['tfidf_docs' if key=='tfidf' else key][ids]
+                scores=(q[j*5:j*5+5]@docs.T).toarray()
+                fullscores=(qf[j]@docs.T).toarray().ravel()
+                mean=scores.mean(0);maximum=scores.max(0)
+                fs += [fullscores,fullscores/max(fullscores.max(),1e-6),mean,maximum,scores.min(0),scores.std(0),
+                       mean/max(mean.max(),1e-6),maximum/max(maximum.max(),1e-6)]
+            fs += [(charq[j]@char_docs[ids].T).toarray().ravel(),lengths[ids,0],lengths[ids,1]]
+            for key,arr in sources.items():
+                ranks={int(item):1/(1+rank) for rank,item in enumerate(arr[qi])}
+                fs.append(np.array([ranks.get(int(item),0) for item in ids]))
+            if variant!='lexical':
+                cosine=np.asarray(dd[ids])@dq[qi]
+                fs += [cosine,cosine-cosine.mean(),cosine*fs[9]]
+            if variant=='adapter':
+                cosine=np.asarray(ad[ids])@aq[qi]
+                fs += [cosine,cosine-cosine.mean()]
+            result[qi]=np.stack(fs,axis=1)
+        completed=a+len(batch)
+        if completed%512==0 or completed==n:
+            result.flush();save_json(progress,{'completed':completed,'total':n,'features':len(names)})
+            print('features',variant,tag,completed,'/',n,'seconds',round(time.time()-start),flush=True)
+    return result,candidates
+
+def evaluate(model,x,candidates,labels,indices):
+    scores=model.predict(np.asarray(x[indices]).reshape(-1,x.shape[-1])).reshape(len(indices),K)
+    order=np.argsort(-scores,axis=1,kind='stable')
+    pred=np.take_along_axis(candidates[indices],order,axis=1)
+    return {f'recall@{k}':recall(pred,labels[indices],k) for k in [1,10,50,200]},pred
+
+def train_ranker(variant='lexical',final=False,audit=False):
+    catalog,train,test=load_data();fit,dev,audit_idx=split_indices(train)
+    x,candidates=features(catalog,train,'train',variant)
+    labels=gold_indices(catalog,train)
+    y=(candidates==labels[:,None]).astype(np.int32)
+    # No synthetic insertion of correct products: training and inference use identical retrieval.
+    fit=fit[y[fit].sum(1)>0]
+    score_path=OUT/f'ranker_{variant}_dev_metrics.json'
+    if not final:
+        model=lgb.LGBMRanker(objective='lambdarank',metric='ndcg',n_estimators=350,
+            learning_rate=.04,num_leaves=23,max_depth=-1,min_child_samples=80,
+            colsample_bytree=.9,reg_lambda=5.,n_jobs=3,random_state=SEED,
+            lambdarank_truncation_level=15,verbosity=-1,deterministic=True,force_col_wise=True)
+        model.fit(np.asarray(x[fit]).reshape(-1,x.shape[-1]),y[fit].ravel(),group=[K]*len(fit),
+            eval_set=[(np.asarray(x[dev]).reshape(-1,x.shape[-1]),y[dev].ravel())],eval_group=[[K]*len(dev)],
+            eval_at=[10],callbacks=[lgb.early_stopping(40),lgb.log_evaluation(25)])
+        metrics,pred=evaluate(model,x,candidates,labels,dev)
+        metrics['candidate_recall@200']=recall(candidates[dev],labels[dev],K)
+        metrics['best_iteration']=model.best_iteration_
+        joblib.dump(model,CACHE/f'ranker_{variant}.joblib')
+        np.save(CACHE/f'ranker_{variant}_dev_predictions.npy',pred)
+        save_json(score_path,metrics);print('DEV',variant,metrics,flush=True)
+        if audit:
+            metrics,_=evaluate(model,x,candidates,labels,audit_idx)
+            save_json(OUT/f'ranker_{variant}_audit_metrics.json',metrics);print('AUDIT',metrics,flush=True)
+    else:
+        iterations=json.loads(score_path.read_text())['best_iteration']
+        model=joblib.load(CACHE/f'ranker_{variant}.joblib')
+        params=model.get_params();params['n_estimators']=iterations
+        model=lgb.LGBMRanker(**params)
+        fit=np.flatnonzero(y.sum(1)>0)
+        model.fit(np.asarray(x[fit]).reshape(-1,x.shape[-1]),y[fit].ravel(),group=[K]*len(fit))
+        joblib.dump(model,CACHE/f'ranker_{variant}_final.joblib')
+        xt,ct=features(catalog,test,'test',variant)
+        chunks=[]
+        for a in range(0,len(test),256):
+            scores=model.predict(np.asarray(xt[a:a+256]).reshape(-1,xt.shape[-1])).reshape(-1,K)
+            order=np.argsort(-scores,axis=1,kind='stable')[:,:10]
+            chunks.append(np.take_along_axis(ct[a:a+256],order,axis=1))
+        submit(catalog,test,np.concatenate(chunks),OUT/f'2025320605_{variant}_ranked.csv')
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--variant',choices=['lexical','dense','adapter'],default='lexical')
+    p.add_argument('--final',action='store_true');p.add_argument('--audit',action='store_true')
+    a=p.parse_args();train_ranker(a.variant,a.final,a.audit)

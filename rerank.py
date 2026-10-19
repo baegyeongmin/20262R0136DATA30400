@@ -10,9 +10,10 @@ from lexical import build
 
 K=200
 
-def candidate_lists(tag, use_dense=False, use_adapter=False):
+def candidate_lists(tag, use_dense=False, use_adapter=False, enhanced=False):
     lex=dict(np.load(CACHE/f'lexical_{tag}.npz'))
     sources={name:lex[name+'_idx'] for name in ['bm25','field','tfidf']}
+    if enhanced: sources['reviewtf']=np.load(CACHE/f'reviewaware_{tag}.npz')['idx']
     if use_dense: sources['dense']=np.load(CACHE/f'dense_retrieval_{tag}.npz')['idx']
     if use_adapter: sources['adapter']=np.load(CACHE/f'adapter_retrieval_{tag}.npz')['idx']
     n=len(next(iter(sources.values())))
@@ -44,23 +45,31 @@ def features(catalog,rows,tag,variant='lexical'):
     progress=CACHE/f'features_{variant}_{tag}_progress.json'
     done=json.loads(progress.read_text())['completed'] if progress.exists() else 0
     if done==len(rows):return np.load(out,mmap_mode='r'),np.load(cpath)
-    candidates,sources=candidate_lists(tag,variant!='lexical',variant=='adapter')
+    has_dense=variant in ('dense','adapter')
+    enhanced=variant!='lexical'
+    candidates,sources=candidate_lists(tag,has_dense,variant=='adapter',enhanced)
     np.save(cpath,candidates)
     state=build(catalog);vec=state['vectorizer']
+    keys=['bm25','title','tfidf']
+    if enhanced:
+        reviewstate=joblib.load(CACHE/'reviewaware.joblib')
+        state['reviewtf']=reviewstate['docs'];reviewidf=reviewstate['idf']
+        del reviewstate
+        keys.append('reviewtf')
     char_vec,char_docs=build_char(catalog)
     names=[]
-    for name in ['bm25','title','tfidf']:
+    for name in keys:
         names += [name+'_full',name+'_full_norm']
         names += [name+'_'+s for s in ['review_mean','review_max','review_min','review_std','review_mean_norm','review_max_norm']]
     names+=['char_title','title_length','metadata_length']
     for name in sources:names += [name+'_rrank']
-    if variant!='lexical':names+=['dense_cosine','dense_centered','dense_title_lexical_interaction']
+    if has_dense:names+=['dense_cosine','dense_centered','dense_title_lexical_interaction']
     if variant=='adapter':names+=['adapter_cosine','adapter_centered']
     save_json(CACHE/f'feature_names_{variant}.json',names)
     n=len(rows)
     result=np.lib.format.open_memmap(out,mode='r+' if done else 'w+',dtype=np.float32,shape=(n,K,len(names)))
     lengths=np.array([[np.log1p(len(r['title'])),np.log1p(len(product_text(r)))] for r in catalog],np.float32)
-    if variant!='lexical':
+    if has_dense:
         dq=np.load(CACHE/f'dense_{tag}.npy',mmap_mode='r');dd=np.load(CACHE/'dense_products.npy',mmap_mode='r')
     if variant=='adapter':
         aq=np.load(CACHE/f'adapter_{tag}.npy',mmap_mode='r');ad=np.load(CACHE/'adapter_products.npy',mmap_mode='r')
@@ -72,10 +81,14 @@ def features(catalog,rows,tag,variant='lexical'):
         qt=state['tfidf'].transform(raw).astype(np.float32)
         full=vec.transform([query_text(row) for row in batch]);qfull=full.copy();qfull.data=1+np.log(qfull.data)
         tfull=state['tfidf'].transform(full).astype(np.float32)
+        query_pairs=[('bm25',qb,qfull),('title',qb,qfull),('tfidf',qt,tfull)]
+        if enhanced:
+            from reviewaware import transform
+            query_pairs.append(('reviewtf',transform(raw,reviewidf),transform(full,reviewidf)))
         charq=char_vec.transform([query_text(row) for row in batch])
         for j,row in enumerate(batch):
             qi=a+j;ids=candidates[qi];fs=[]
-            for key,q,qf in [('bm25',qb,qfull),('title',qb,qfull),('tfidf',qt,tfull)]:
+            for key,q,qf in query_pairs:
                 docs=state['tfidf_docs' if key=='tfidf' else key][ids]
                 scores=(q[j*5:j*5+5]@docs.T).toarray()
                 fullscores=(qf[j]@docs.T).toarray().ravel()
@@ -86,7 +99,7 @@ def features(catalog,rows,tag,variant='lexical'):
             for key,arr in sources.items():
                 ranks={int(item):1/(1+rank) for rank,item in enumerate(arr[qi])}
                 fs.append(np.array([ranks.get(int(item),0) for item in ids]))
-            if variant!='lexical':
+            if has_dense:
                 cosine=np.asarray(dd[ids])@dq[qi]
                 fs += [cosine,cosine-cosine.mean(),cosine*fs[9]]
             if variant=='adapter':
@@ -147,6 +160,6 @@ def train_ranker(variant='lexical',final=False,audit=False):
         submit(catalog,test,np.concatenate(chunks),OUT/f'2025320605_{variant}_ranked.csv')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--variant',choices=['lexical','dense','adapter'],default='lexical')
+    p=argparse.ArgumentParser();p.add_argument('--variant',choices=['lexical','enhanced','dense','adapter'],default='lexical')
     p.add_argument('--final',action='store_true');p.add_argument('--audit',action='store_true')
     a=p.parse_args();train_ranker(a.variant,a.final,a.audit)

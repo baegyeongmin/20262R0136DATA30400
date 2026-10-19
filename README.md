@@ -38,7 +38,8 @@ python -m venv .venv
 $env:PROJECT_DATA = 'C:\path\to\project_release'
 .\.venv\Scripts\python.exe download_model.py
 .\.venv\Scripts\python.exe lexical.py --mode all
-.\.venv\Scripts\python.exe rerank.py --variant lexical
+.\.venv\Scripts\python.exe reviewaware.py --mode all
+.\.venv\Scripts\python.exe rerank.py --variant enhanced
 .\.venv\Scripts\python.exe dense.py --mode all
 .\.venv\Scripts\python.exe rerank.py --variant dense
 .\.venv\Scripts\python.exe adapter.py

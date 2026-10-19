@@ -3,6 +3,7 @@ import numpy as np
 from common import load_data,split_indices,topk,gold_indices
 from rerank import sample_training,recall_metric,K,SparsePairScorer
 from scipy import sparse
+from rare import fused
 
 def main():
     catalog,train,_=load_data();fit,dev,audit=split_indices(train)
@@ -28,6 +29,10 @@ def main():
     scorer=SparsePairScorer(4)
     assert np.allclose(scorer(q,d),(q@d.T).toarray())
     assert np.allclose(scorer(q,d),(q@d.T).toarray()),'Lookup leaked across calls'
-    print('PASS: product split, full catalog, top-k, negative sampling, Recall@10, sparse score equivalence including empty rows')
+    base=np.arange(400).reshape(2,200);other=base[:,::-1]
+    assert np.array_equal(fused(base,other,0,30),base[:,:10])
+    merged=fused(base,other,.5,30)
+    assert all(len(set(row))==10 for row in merged)
+    print('PASS: product split, full catalog, top-k, negative sampling, Recall@10, sparse score equivalence, fusion invariants')
 
 if __name__=='__main__':main()

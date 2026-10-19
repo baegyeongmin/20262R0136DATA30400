@@ -16,6 +16,7 @@ try {
     Invoke-ProjectStage -StageArguments @('adapter.py')
     Invoke-ProjectStage -StageArguments @('category.py')
     Invoke-ProjectStage -StageArguments @('rerank.py', '--variant', 'adapter')
+    Invoke-ProjectStage -StageArguments @('rare.py', '--mode', 'dev')
     Invoke-ProjectStage -StageArguments @('finalize.py')
     Invoke-ProjectStage -StageArguments @('verify_submission.py', 'output/2025320605_final.csv')
 } finally {

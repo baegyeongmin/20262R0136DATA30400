@@ -11,5 +11,6 @@ PYTHON="${PYTHON:-python}"
 "$PYTHON" adapter.py
 "$PYTHON" category.py
 "$PYTHON" rerank.py --variant adapter
+"$PYTHON" rare.py --mode dev
 "$PYTHON" finalize.py
 "$PYTHON" verify_submission.py output/2025320605_final.csv

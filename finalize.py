@@ -25,12 +25,17 @@ def main():
         'selection_rule':'highest development Recall@10; audit never used for selection',
         'student_id':'2025320605','audit_queries':len(audit),
         'kaggle_score':None,'kaggle_status':'not submitted by this pipeline'}
+    artifact=CACHE/(winner+'.joblib' if winner.startswith('ranker_') else 'reviewaware.joblib')
+    selection['selected_model_sha256']=hashlib.sha256(artifact.read_bytes()).hexdigest()
     frozen=OUT/'final_selection.json'
     if frozen.exists():
         existing=json.loads(frozen.read_text())
         assert existing['method']==winner,'Selection already audited: do not silently retune on audit'
+        assert existing['selected_model_sha256']==selection['selected_model_sha256'],'Audited model has changed'
     else:save_json(frozen,selection)
     audit_path=OUT/'final_audit.json'
+    if audit_path.exists():
+        assert json.loads(audit_path.read_text())['method']==winner,'Audit/selection mismatch'
     if winner.startswith('ranker_'):
         from rerank import features,evaluate,train_ranker
         variant=winner.removeprefix('ranker_')

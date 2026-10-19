@@ -5,7 +5,7 @@ Five reviews identify one unknown product among 50,000 catalog entries. The pipe
 ## Current implementation
 
 - BM25 over product metadata, title-weighted BM25, and word/bigram TF-IDF.
-- Local MS MARCO MiniLM dense retrieval. Each of the five reviews receives an equal token budget.
+- Local MS MARCO MiniLM dense retrieval, using CPU dynamic INT8 linear layers and float32 output vectors. Each of the five reviews receives an equal token budget.
 - Residual query/document retrieval-head fine-tuning using a contrastive learning-to-rank objective, in-batch negatives, and mined lexical/dense negatives. The pretrained transformer is frozen; this is head/adapter fine-tuning, not full transformer fine-tuning.
 - LambdaRank reranking using whole-query and per-review scores, title character similarity, retrieval ranks, and dense similarity.
 - Resumable feature/embedding caches and full submission validation.
@@ -41,12 +41,12 @@ $env:PROJECT_DATA = 'C:\path\to\project_release'
 .\.venv\Scripts\python.exe reviewaware.py --mode all
 .\.venv\Scripts\python.exe rerank.py --variant enhanced
 .\.venv\Scripts\python.exe dense.py --mode all
-.\.venv\Scripts\python.exe rerank.py --variant dense
 .\.venv\Scripts\python.exe adapter.py
 .\.venv\Scripts\python.exe rerank.py --variant adapter
+.\.venv\Scripts\python.exe finalize.py
 ```
 
-CPU execution takes substantial time. Run large stages sequentially on a 16 GB machine. Embedding/feature stages checkpoint every 512 rows. Completed intermediate caches are reused. Do not alter model, tokenization, or feature settings while reusing their old caches.
+CPU execution takes substantial time. Run large stages sequentially on a 16 GB machine. Embedding/feature stages checkpoint every 512 rows. Completed intermediate caches are reused. Do not alter model, tokenization, or feature settings while reusing their old caches. `dense.py --precision fp32` is an optional alternative and requires separate/cleared embedding caches. Partial FP32 results from the initial benchmark are retained in `cache/fp32_partial_backup/` and never mixed with INT8 results.
 
 ## Outputs and submission
 
@@ -58,7 +58,7 @@ CSV columns are `query_id,item_id_1,...,item_id_10`; all 19,858 rows preserve th
 python verify_submission.py output/2025320605_final.csv
 ```
 
-Use development results to choose the method, evaluate it once on the untouched audit set, then refit the final ranker on all training labels with the selected iteration count. The retrieval adapter remains fitted on the 16,000 fit products unless explicitly retrained and its downstream features rebuilt. This choice must be stated in the report.
+`finalize.py` selects the highest development Recall@10, freezes the selected model hash, evaluates it once on the untouched audit set, and refits the final ranker on all training labels with the selected iteration count. Reranker training uses one positive, 32 hard negatives and 31 sampled tail negatives per query; evaluation and inference retain all 200 candidates. Early stopping monitors Recall@10 directly. The retrieval adapter remains fitted on the 16,000 fit products. This choice must be stated in the report.
 
 Kaggle submissions and their official scores are pending. The report must compare BM25, dense retrieval, and learning-to-rank fine-tuning using actual Kaggle scores; do not substitute local validation numbers or invent leaderboard results. The English report (maximum eight pages), actual Kaggle submissions, and remote GitHub submission are separate deliverables.
 
@@ -68,10 +68,13 @@ Kaggle submissions and their official scores are pending. The report must compar
 | --- | --- |
 | `common.py` | Data loading, product-held-out split, metrics and CSV writing |
 | `lexical.py` | Sparse indexes and candidate search |
+| `reviewaware.py` | Domain-aware IDF and title weighting |
 | `download_model.py` | Public model download only |
 | `dense.py` | Offline embedding computation and dense retrieval |
 | `adapter.py` | Contrastive head fine-tuning |
 | `rerank.py` | Candidate features and LambdaRank |
 | `verify_submission.py` | Complete CSV contract checks |
+| `finalize.py` | Frozen method selection, held-out audit and final output |
+| `check_invariants.py` | Split, sparse scoring and ranking correctness checks |
 
 Seed settings include Python, NumPy, and PyTorch. LightGBM uses a fixed seed and deterministic column-wise training. Very small platform-dependent floating-point differences can still occur.

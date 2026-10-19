@@ -8,7 +8,7 @@ PYTHON="${PYTHON:-python}"
 "$PYTHON" reviewaware.py --mode all
 "$PYTHON" rerank.py --variant enhanced
 "$PYTHON" dense.py --mode all
-"$PYTHON" rerank.py --variant dense
 "$PYTHON" adapter.py
 "$PYTHON" rerank.py --variant adapter
-# Choose the final variant from dev results before running finalization/audit.
+"$PYTHON" finalize.py
+"$PYTHON" verify_submission.py output/2025320605_final.csv

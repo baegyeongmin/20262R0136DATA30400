@@ -212,9 +212,11 @@ def train_ranker(variant='lexical',final=False,audit=False):
         chunks=[]
         for a in range(0,len(test),256):
             scores=model.predict(np.asarray(xt[a:a+256]).reshape(-1,xt.shape[-1])).reshape(-1,K)
-            order=np.argsort(-scores,axis=1,kind='stable')[:,:10]
+            order=np.argsort(-scores,axis=1,kind='stable')
             chunks.append(np.take_along_axis(ct[a:a+256],order,axis=1))
-        submit(catalog,test,np.concatenate(chunks),OUT/f'2025320605_{variant}_ranked.csv')
+        predictions=np.concatenate(chunks)
+        np.save(CACHE/f'ranker_{variant}_final_test_predictions.npy',predictions)
+        submit(catalog,test,predictions[:,:10],OUT/f'2025320605_{variant}_ranked.csv')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--variant',choices=['lexical','enhanced','dense','adapter'],default='lexical')

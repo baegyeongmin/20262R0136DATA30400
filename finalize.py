@@ -18,7 +18,7 @@ def available_methods():
     return methods
 
 def main():
-    seed_all();catalog,train,test=load_data();_,dev,audit=split_indices(train)
+    seed_all();catalog,train,_=load_data(include_test=False);_,dev,audit=split_indices(train)
     methods=available_methods();assert methods,'No completed development experiments'
     winner=max(methods,key=methods.get)
     selection={'method':winner,'dev_recall@10':methods[winner], 'compared_methods':methods,

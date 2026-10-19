@@ -32,6 +32,8 @@ bash run_experiments.sh
 
 Windows PowerShell:
 
+After installing dependencies and setting `PROJECT_DATA`, `./run_experiments.ps1` runs all stages with error checking. The individual commands are:
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt

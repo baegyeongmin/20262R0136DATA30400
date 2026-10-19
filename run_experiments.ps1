@@ -7,16 +7,16 @@ try {
         & $PythonExe @StageArguments
         if ($LASTEXITCODE -ne 0) { throw "Stage failed: $($StageArguments -join ' ')" }
     }
-    Invoke-ProjectStage @('check_invariants.py')
-    Invoke-ProjectStage @('download_model.py')
-    Invoke-ProjectStage @('lexical.py', '--mode', 'all')
-    Invoke-ProjectStage @('reviewaware.py', '--mode', 'all')
-    Invoke-ProjectStage @('rerank.py', '--variant', 'enhanced')
-    Invoke-ProjectStage @('dense.py', '--mode', 'all')
-    Invoke-ProjectStage @('adapter.py')
-    Invoke-ProjectStage @('rerank.py', '--variant', 'adapter')
-    Invoke-ProjectStage @('finalize.py')
-    Invoke-ProjectStage @('verify_submission.py', 'output/2025320605_final.csv')
+    Invoke-ProjectStage -StageArguments @('check_invariants.py')
+    Invoke-ProjectStage -StageArguments @('download_model.py')
+    Invoke-ProjectStage -StageArguments @('lexical.py', '--mode', 'all')
+    Invoke-ProjectStage -StageArguments @('reviewaware.py', '--mode', 'all')
+    Invoke-ProjectStage -StageArguments @('rerank.py', '--variant', 'enhanced')
+    Invoke-ProjectStage -StageArguments @('dense.py', '--mode', 'all')
+    Invoke-ProjectStage -StageArguments @('adapter.py')
+    Invoke-ProjectStage -StageArguments @('rerank.py', '--variant', 'adapter')
+    Invoke-ProjectStage -StageArguments @('finalize.py')
+    Invoke-ProjectStage -StageArguments @('verify_submission.py', 'output/2025320605_final.csv')
 } finally {
     Pop-Location
 }

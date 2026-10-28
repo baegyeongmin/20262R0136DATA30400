@@ -1,9 +1,11 @@
 # October 28 retrieval improvement
 
-The last user-reported Kaggle public score is **0.63128** for the preserved
-`output/strong/2025320605_final.csv`. The requested target is 0.70. The new
-candidate has **no measured Kaggle score**. Local results are not leaderboard
-scores or a promise that the public score will exceed 0.70.
+The user reported a Kaggle public score of **0.66018** on October 28 for the new
+candidate, compared with **0.63128** for the preserved
+`output/strong/2025320605_final.csv`: an increase of 0.02890. This is user-reported
+evidence, not an independently fetched result. `kaggle_results.json` records the
+exact CSV hash. The requested 0.70 target remains unmet, with a gap of 0.03982.
+Local evaluation and pre-submission audit receipts retain their original values.
 
 ## Selection and methods
 

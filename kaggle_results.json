@@ -16,6 +16,14 @@
       "source": "User reported score with Kaggle submissions link; not independently fetched from Kaggle",
       "source_url": "https://www.kaggle.com/competitions/big-data-analysis-final-project-1/submissions",
       "private_score": null
+    },
+    {
+      "version": "oct28",
+      "file": "output/oct28/2025320605_final.csv",
+      "sha256": "5094c5cc5e49555816a4dbbe32a16e9287c1faf0f34b361472e188b9b2304874",
+      "public_recall_at_10": 0.66018,
+      "source": "User reported score on 2026-10-28 for the latest delivered candidate; not independently fetched from Kaggle",
+      "private_score": null
     }
   ]
 }

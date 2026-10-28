@@ -5,8 +5,9 @@ previously inspected secondary holdout**, compared with 63.90% / 61.60% for the
 previous submitted recipe. The secondary comparison gains 170 and loses 44
 correct queries out of 2,000. The recipe was frozen before that evaluation.
 See [OCT28_EXPERIMENTS.md](OCT28_EXPERIMENTS.md) for experiments and limitations.
-The new Kaggle score is unknown; the last user-reported score is **0.63128**.
-The requested 0.70 public score has not been established.
+The user reported **0.66018** on Kaggle on October 28, versus **0.63128** for the
+previous submission: +0.02890 (2.890 percentage points). This public score was
+not independently fetched. The requested 0.70 public score remains unmet.
 
 Every retrieval experiment searches the complete 50,000-product catalog. Product-disjoint splits use seed 42: 16,000 fitting products, 2,000 development products and 2,000 final-audit products. The audit was untouched for original v1 selection, and is explicitly a previously inspected holdout in follow-up experiments. Provided test reviews are used without labels for the permitted unsupervised IDF estimation.
 

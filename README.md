@@ -6,8 +6,9 @@ Five reviews identify one unknown product among 50,000 catalog entries. The pipe
 
 The new recipe reaches **0.6790** development Recall@10 and **0.6790** on the
 previously inspected secondary holdout (previous recipe: 0.6390 / 0.6160).
-Its Kaggle score is pending; the last user-reported score remains **0.63128**.
-The requested 0.70 public-score target is not yet verified.
+The user reported a Kaggle public score of **0.66018** on October 28, up
+**0.02890** from 0.63128. This was not independently fetched; the exact CSV hash
+and score provenance are recorded in `kaggle_results.json`. The 0.70 target remains unmet.
 
 See [OCT28_EXPERIMENTS.md](OCT28_EXPERIMENTS.md) for experiments, selection
 limits and reproduction. Run `python run_oct28.py` after completing the earlier

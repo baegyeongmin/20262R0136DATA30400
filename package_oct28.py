@@ -32,10 +32,13 @@ def main():
     files.update({f'experiments/{name}':OUT/name for name in RECEIPTS if (OUT/name).exists()})
     path=OUT/'oct28'/'2025320605_final.csv';files['kaggle/oct28/2025320605_final.csv']=path
     assert hashlib.sha256(path.read_bytes()).hexdigest()==audit['sha256']
+    submissions=json.loads((ROOT/'kaggle_results.json').read_text())['submissions']
+    reported=next((row for row in reversed(submissions) if row['sha256']==audit['sha256']),{})
     manifest={'git_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'files':{name:hashlib.sha256(p.read_bytes()).hexdigest() for name,p in files.items()},
         'excluded':['review text and summaries','datasets','vocabulary','models','feature caches','credentials'],
-        'public_kaggle_score':None,'last_public_score_user_reported':.63128,'target_public_score':.7,
+        'public_kaggle_score':reported.get('public_recall_at_10'),'public_score_source':reported.get('source'),
+        'previous_public_score_user_reported':.63128,'target_public_score':.7,
         'new_csv_sha256':audit['sha256'],'all_predictions_replayed':19858}
     destination=OUT/'oct28'/'2025320605_project_bundle.zip'
     with ZipFile(destination,'w',ZIP_DEFLATED,compresslevel=6) as z:

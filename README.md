@@ -2,7 +2,19 @@
 
 Five reviews identify one unknown product among 50,000 catalog entries. The pipeline returns ten distinct product IDs per query. All review processing happens locally, with no external LLM inference calls.
 
-## Stronger retrieval experiments
+## October 28 candidate
+
+The new recipe reaches **0.6790** development Recall@10 and **0.6790** on the
+previously inspected secondary holdout (previous recipe: 0.6390 / 0.6160).
+Its Kaggle score is pending; the last user-reported score remains **0.63128**.
+The requested 0.70 public-score target is not yet verified.
+
+See [OCT28_EXPERIMENTS.md](OCT28_EXPERIMENTS.md) for experiments, selection
+limits and reproduction. Run `python run_oct28.py` after completing the earlier
+pipelines. The separate candidate is `output/oct28/2025320605_final.csv`; older
+submissions are preserved. The English report and actual submission are separate.
+
+## Previous stronger retrieval experiments
 
 The selected new ensemble reaches **63.90% development Recall@10**, compared with the previous candidate's 59.25%. It uses the 400-candidate ranker (weight 1) and review-presence retrieval (weight 0.25), with reciprocal-rank offset 30. The ranker has 63 leaves and 309 boosting iterations; it reaches 63.60% alone. Selection is frozen in `output/strong_selection.json`. The selected output location is `output/strong/2025320605_final.csv`; the user subsequently reported a Kaggle public score of **0.63128**, up **0.04381** (4.381 percentage points) from 0.58747. This score was not independently fetched; its provenance and file hash are recorded in `kaggle_results.json`.
 

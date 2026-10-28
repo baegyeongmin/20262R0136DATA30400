@@ -1,5 +1,13 @@
 # Measured local results
 
+Latest October 28 candidate: **67.90% development Recall@10 and 67.90% on the
+previously inspected secondary holdout**, compared with 63.90% / 61.60% for the
+previous submitted recipe. The secondary comparison gains 170 and loses 44
+correct queries out of 2,000. The recipe was frozen before that evaluation.
+See [OCT28_EXPERIMENTS.md](OCT28_EXPERIMENTS.md) for experiments and limitations.
+The new Kaggle score is unknown; the last user-reported score is **0.63128**.
+The requested 0.70 public score has not been established.
+
 Every retrieval experiment searches the complete 50,000-product catalog. Product-disjoint splits use seed 42: 16,000 fitting products, 2,000 development products and 2,000 final-audit products. The audit was untouched for original v1 selection, and is explicitly a previously inspected holdout in follow-up experiments. Provided test reviews are used without labels for the permitted unsupervised IDF estimation.
 
 | Method | Development Recall@10 |

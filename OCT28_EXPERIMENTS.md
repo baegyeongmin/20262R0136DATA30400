@@ -78,6 +78,16 @@ after this run's frozen secondary evaluation.
 
 ## Running and delivery
 
+After cache compaction, immediate replay uses `python reproduce_submission.py`
+or `python run_oct28.py --reproduce`. The lossless active cache contains the
+selected final models, existing test candidates and feature blocks, but no
+training intermediates. Its full prediction replay must match the existing CSV
+byte for byte before old caches are deleted. Cleanup affects neither the score
+nor the CSV; this is storage management, not a new model experiment. See the
+README cache-management section for commands and the full-retraining limitation.
+
+The following commands describe the original full-cache experiment workflow.
+
 First build the earlier pipeline with `run_experiments.ps1`,
 `run_improvements.ps1` and `run_strong.ps1`. Then, using the project virtual
 environment, run `python run_oct28.py`. It runs stages sequentially for a 16 GB

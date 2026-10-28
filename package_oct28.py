@@ -14,7 +14,7 @@ ADDITIONS=[
     'next_category_features.py','next_category_rank.py','next_rank.py','next_neural.py','fixed_words.py',
     'phrase_features.py','context_features.py','context_rank.py','refined_neural.py','density_probe.py',
     'oct28_ensemble.py','oct28_select.py','oct28_finish.py','check_next.py','run_oct28.py',
-    'package_oct28.py','OCT28_EXPERIMENTS.md']
+    'package_oct28.py','OCT28_EXPERIMENTS.md','compact_cache.py','reproduce_submission.py','manage_cache.ps1']
 RECEIPTS=[
     'next_words_dev_metrics.json','next_category_dev_metrics.json','next_category_fold_manifest.json',
     'next_word_fold_manifest.json','next_rank_dev_metrics.json','next_category_rank_dev_metrics.json',
@@ -22,7 +22,7 @@ RECEIPTS=[
     'refined_neural_dev_metrics.json','density_probe_dev_metrics.json','oct28_sources.json',
     'oct28_dev_metrics.json','oct28_meta_folds.json','oct28_score_blend_trials.json',
     'oct28_frozen_config.json','oct28_previous_holdout.json','oct28_verification.json',
-    'oct28_delivery.json','oct28_audit.json']
+    'oct28_delivery.json','oct28_audit.json','compact_cache_build.json','compact_reproduction.json','cache_cleanup_receipt.json']
 
 
 def main():

@@ -15,6 +15,44 @@ limits and reproduction. Run `python run_oct28.py` after completing the earlier
 pipelines. The separate candidate is `output/oct28/2025320605_final.csv`; older
 submissions are preserved. The English report and actual submission are separate.
 
+## Cache management
+
+The original 47,018,418,499 bytes of experimental cache were replaced with a
+4,853,338,987-byte active archive: a net saving of **42.17 GB (89.7%)**. The 224
+old files were deleted only after all 19,858 reconstructed predictions produced
+the exact original CSV hash. `output/cache_cleanup_receipt.json` records removal.
+
+The sections below describe the original full experiment workflow. For the
+compacted cache, use the current submission reproduction command below.
+
+`cache/active_submission.zip` retains the two final rankers, candidate IDs,
+review-presence rankings and exact float32 test features in losslessly compressed
+64-query blocks. `python reproduce_submission.py` streams these blocks, reruns
+both models and verifies the complete CSV SHA-256 without expanding large arrays
+or persisting duplicate scores. Use `--output PATH` to write the reproduced CSV,
+or `python run_oct28.py --reproduce` to verify it without writing another copy.
+
+PowerShell commands:
+
+```powershell
+./manage_cache.ps1 -Mode Status   # Display current cache size.
+./manage_cache.ps1 -Mode Prepare  # Build if needed, verify all rows, prepare a plan.
+./manage_cache.ps1 -Mode Clean    # Remove only the verified, unchanged old snapshot.
+```
+
+Cleanup is restricted to concrete files under this project's `cache` directory.
+It checks the retained archive hash and all target paths/sizes/timestamps first,
+does not delete recursively, and preserves new or changed cache files. The plan
+and deletion receipt are stored under `output/`. Dataset, CSVs, source code,
+evaluation records, `.venv` and the public pretrained-model directory are kept.
+
+This mode can reproduce the existing test submission. It cannot train new
+rankers or generate features for new queries without rebuilding intermediates.
+For further experiments, use a fresh experiment directory with the preserved
+source/data and rebuild the full pipeline; preserve the frozen historical
+selection and evaluation records. The source ZIP excludes the large active
+cache, so keep it locally if immediate reproduction is needed.
+
 ## Previous stronger retrieval experiments
 
 The selected new ensemble reaches **63.90% development Recall@10**, compared with the previous candidate's 59.25%. It uses the 400-candidate ranker (weight 1) and review-presence retrieval (weight 0.25), with reciprocal-rank offset 30. The ranker has 63 leaves and 309 boosting iterations; it reaches 63.60% alone. Selection is frozen in `output/strong_selection.json`. The selected output location is `output/strong/2025320605_final.csv`; the user subsequently reported a Kaggle public score of **0.63128**, up **0.04381** (4.381 percentage points) from 0.58747. This score was not independently fetched; its provenance and file hash are recorded in `kaggle_results.json`.

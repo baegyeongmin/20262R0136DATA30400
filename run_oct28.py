@@ -4,6 +4,7 @@ An existing frozen selection is preserved. Output/cache must belong to the same
 source version and dataset. This script never uploads data or submissions.
 """
 import json
+import argparse
 import subprocess
 import sys
 from pathlib import Path
@@ -16,7 +17,13 @@ def run(*args):
 
 
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--reproduce',action='store_true')
+    if parser.parse_args().reproduce:
+        run('reproduce_submission.py');return
     cache=ROOT/'cache';out=ROOT/'output'
+    if (cache/'active_submission.zip').exists() and not (cache/'features_expanded_train.npy').exists():
+        raise SystemExit('Cache is in compact inference-only mode. Use python run_oct28.py --reproduce. '
+                         'Further training requires rebuilding intermediates in a fresh experiment directory; preserve frozen output receipts.')
     assert (cache/'features_expanded_train.npy').exists(), 'Complete run_strong first.'
     if not (out/'oct28_frozen_config.json').exists():
         for args in [

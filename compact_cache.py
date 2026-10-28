@@ -79,6 +79,7 @@ def build():
 
 
 def plan():
+    assert ARCHIVE.is_file(), 'Active cache was purged. No automatic cleanup plan is available without a newly verified archive.'
     receipt=json.loads((OUT/'compact_reproduction.json').read_text())
     assert receipt['all_predictions_replayed']==19858 and receipt['csv_exactly_matches']
     assert digest(ARCHIVE)==receipt['archive_sha256']

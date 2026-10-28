@@ -22,7 +22,7 @@ RECEIPTS=[
     'refined_neural_dev_metrics.json','density_probe_dev_metrics.json','oct28_sources.json',
     'oct28_dev_metrics.json','oct28_meta_folds.json','oct28_score_blend_trials.json',
     'oct28_frozen_config.json','oct28_previous_holdout.json','oct28_verification.json',
-    'oct28_delivery.json','oct28_audit.json','compact_cache_build.json','compact_reproduction.json','cache_cleanup_receipt.json']
+    'oct28_delivery.json','oct28_audit.json','compact_cache_build.json','compact_reproduction.json','cache_cleanup_receipt.json','cache_purge_receipt.json']
 
 
 def main():

@@ -78,6 +78,12 @@ after this run's frozen secondary evaluation.
 
 ## Running and delivery
 
+Current state: the user subsequently requested deletion of all generated caches
+inside the course workspace, including the active archive. The compact replay
+described below passed before that deletion. Delivered CSVs, source, data and
+evaluation records remain intact. Immediate replay now requires rebuilding the
+removed models/features; `output/cache_purge_receipt.json` records this change.
+
 After cache compaction, immediate replay uses `python reproduce_submission.py`
 or `python run_oct28.py --reproduce`. The lossless active cache contains the
 selected final models, existing test candidates and feature blocks, but no

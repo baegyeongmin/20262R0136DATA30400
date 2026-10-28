@@ -15,43 +15,27 @@ limits and reproduction. Run `python run_oct28.py` after completing the earlier
 pipelines. The separate candidate is `output/oct28/2025320605_final.csv`; older
 submissions are preserved. The English report and actual submission are separate.
 
-## Cache management
+## Cache status: purged by user request
 
-The original 47,018,418,499 bytes of experimental cache were replaced with a
-4,853,338,987-byte active archive: a net saving of **42.17 GB (89.7%)**. The 224
-old files were deleted only after all 19,858 reconstructed predictions produced
-the exact original CSV hash. `output/cache_cleanup_receipt.json` records removal.
+On October 28, the user requested deletion of caches only within this course
+workspace. The 4.85 GB active archive, local pretrained-model download, older
+assignment checkpoints, runtime caches, temporary PDF previews and Python
+bytecode were removed. This second cleanup removed 2,593 files / 5,138,035,946
+bytes. All 2,940 remaining inventoried source/data/deliverable files passed
+before/after hash checks. Supplied BERT embedding datasets were preserved.
 
-The sections below describe the original full experiment workflow. For the
-compacted cache, use the current submission reproduction command below.
+The delivered CSV and its user-reported 0.66018 score are unchanged. Immediate
+saved-model replay and resumed training are no longer available. Rebuild models
+and intermediate features from the preserved source/data in a fresh experiment
+workspace if further work is needed; preserve historical evaluation records.
+Rebuilding can be slow and does not guarantee byte-identical retrained weights.
+The Python environment is retained; its bytecode can regenerate automatically.
 
-`cache/active_submission.zip` retains the two final rankers, candidate IDs,
-review-presence rankings and exact float32 test features in losslessly compressed
-64-query blocks. `python reproduce_submission.py` streams these blocks, reruns
-both models and verifies the complete CSV SHA-256 without expanding large arrays
-or persisting duplicate scores. Use `--output PATH` to write the reproduced CSV,
-or `python run_oct28.py --reproduce` to verify it without writing another copy.
-
-PowerShell commands:
-
-```powershell
-./manage_cache.ps1 -Mode Status   # Display current cache size.
-./manage_cache.ps1 -Mode Prepare  # Build if needed, verify all rows, prepare a plan.
-./manage_cache.ps1 -Mode Clean    # Remove only the verified, unchanged old snapshot.
-```
-
-Cleanup is restricted to concrete files under this project's `cache` directory.
-It checks the retained archive hash and all target paths/sizes/timestamps first,
-does not delete recursively, and preserves new or changed cache files. The plan
-and deletion receipt are stored under `output/`. Dataset, CSVs, source code,
-evaluation records, `.venv` and the public pretrained-model directory are kept.
-
-This mode can reproduce the existing test submission. It cannot train new
-rankers or generate features for new queries without rebuilding intermediates.
-For further experiments, use a fresh experiment directory with the preserved
-source/data and rebuild the full pipeline; preserve the frozen historical
-selection and evaluation records. The source ZIP excludes the large active
-cache, so keep it locally if immediate reproduction is needed.
+`output/cache_purge_receipt.json` records the final deletion. The earlier compact
+cache and replay receipts describe verification performed before the later purge,
+not a cache that is still present. Cache-management/reproduction source scripts
+are retained for possible future use and report clearly when the cache is absent.
+No global cache or project outside this course directory was touched.
 
 ## Previous stronger retrieval experiments
 

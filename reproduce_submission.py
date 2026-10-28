@@ -20,6 +20,9 @@ from audit_improvements import independent_fusion
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path)
     args=parser.parse_args();torch.set_num_threads(3)
+    if not ARCHIVE.is_file():
+        raise SystemExit('The active cache was deleted by request. The delivered CSV remains usable; '
+                         'recomputing predictions requires rebuilding features and models from the preserved source/data.')
     with ZipFile(ARCHIVE) as z:
         manifest=json.loads(z.read('manifest.json'));assert manifest['format_version']==1
         for name,expected in manifest['source_data_sha256'].items():assert digest(DATA/name)==expected

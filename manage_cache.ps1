@@ -30,6 +30,10 @@ try {
         Invoke-Stage @('compact_cache.py','plan')
         return
     }
+    if (-not (Test-Path -LiteralPath (Join-Path $cacheRoot 'active_submission.zip'))) {
+        Write-Output 'Active cache was deleted. Nothing is eligible for automatic cleanup without a newly verified archive.'
+        return
+    }
     Invoke-Stage @('compact_cache.py','plan')
     $plan = Get-Content -LiteralPath (Join-Path $projectRoot 'output/cache_cleanup_plan.json') -Raw | ConvertFrom-Json
     if ([IO.Path]::GetFullPath($plan.cache_root) -ne $cacheRoot) { throw 'Unexpected cache root' }

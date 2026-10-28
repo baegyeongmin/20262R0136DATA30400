@@ -19,8 +19,12 @@ def run(*args):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--reproduce',action='store_true')
     if parser.parse_args().reproduce:
+        if not (ROOT/'cache/active_submission.zip').is_file():
+            raise SystemExit('The active cache was deleted by request. Use the existing delivered CSV, or rebuild the full pipeline in a fresh experiment directory.')
         run('reproduce_submission.py');return
     cache=ROOT/'cache';out=ROOT/'output'
+    if (out/'cache_purge_receipt.json').exists() and not (cache/'features_expanded_train.npy').exists():
+        raise SystemExit('Training and inference caches were explicitly purged. Rebuild the full pipeline in a fresh experiment directory; preserved submission files and evaluation records remain available.')
     if (cache/'active_submission.zip').exists() and not (cache/'features_expanded_train.npy').exists():
         raise SystemExit('Cache is in compact inference-only mode. Use python run_oct28.py --reproduce. '
                          'Further training requires rebuilding intermediates in a fresh experiment directory; preserve frozen output receipts.')

@@ -1,5 +1,20 @@
 # DATA304 Final Project: Review-to-Product Retrieval
 
+## November 20 primary result and reproduction
+
+The current best **primary development Recall@10 is 0.7035** from the
+sparse/word/category/CE200/LGBM/frozen-E5 fusion. This is selection-biased dev
+performance, **not a Kaggle score**. The **0.66018 Kaggle public best is
+user-reported**. NN epoch 7 reached **0.6815 dev Recall@10** and is still training;
+its final checkpoint and fusion result are not yet known.
+
+Use [README_NOV20.md](README_NOV20.md) and [run_nov20.sh](run_nov20.sh) for the
+isolated Linux saved-artifact replay and sequential rebuild. Checks so far are
+source-only (`bash -n` and parser checks), not a full retraining reproduction.
+Trained-model archives remain local; exact artifact download links and a Drive
+URL are **not yet published**. Earlier experiment notes and results are retained
+below as history.
+
 ## November 20 active experiment
 
 The November 19 Colab VM expired before its final archive was recovered. Its
@@ -279,3 +294,4 @@ The original final CSV has a user-reported Kaggle public score of 0.58747, and t
 | `package_submission.py` | Source/comparison archive with no review datasets or caches |
 
 Seed settings include Python, NumPy, and PyTorch. LightGBM uses a fixed seed and deterministic column-wise training. Very small platform-dependent floating-point differences can still occur.
+

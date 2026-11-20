@@ -1,0 +1,35 @@
+{
+  "created": "2026-11-19",
+  "target_public_recall_at_10": 0.8,
+  "target_status": "unmeasured",
+  "previous_public_recall_at_10_user_reported": 0.66018,
+  "selection_metric": "full-50000-catalog development Recall@10",
+  "selection_split": "existing common.split_indices seed42 product-disjoint fit16000/dev2000",
+  "secondary_holdout": "previously inspected; not a fresh unbiased test",
+  "first_experiment": {
+    "model": "sentence-transformers/msmarco-MiniLM-L6-cos-v5",
+    "revision": "14ca9be4bbcf1402eac0f43a2e2ccb6e0f994ba3",
+    "method": "full transformer contrastive fine-tuning",
+    "query_max_length": 384,
+    "document_max_length": 256,
+    "reviews": "five equal token budgets; head-tail truncation",
+    "negatives": "in-batch and lexical hard negatives; exclude gold",
+    "checkpoint_selection": "best development Recall@10",
+    "privacy": "provided reviews processed in user-authorized Colab compute; no external LLM inference"
+  },
+  "next_experiment": {
+    "method": "supervised cross-encoder listwise reranking",
+    "reason": "historical dev candidate Recall@400 .972 vs final Recall@10 .679",
+    "status": "requires first-stage candidates and GPU measurements",
+    "model": "choose after verifying training-data provenance and revision"
+  },
+  "decision_rules": [
+    "Measure frozen long-input baseline before assigning improvement to training",
+    "Preserve old submissions and historical metrics",
+    "Compare full-catalog Recall@1/10/50/100 and runtime",
+    "Stop and diagnose if learned retrieval does not beat its frozen baseline",
+    "Do not infer test product exclusions or one-to-one assignment from counts",
+    "Do not claim public score improvement before Kaggle measurement",
+    "Record checkpoints, source/input hashes, environment and selected configuration"
+  ]
+}

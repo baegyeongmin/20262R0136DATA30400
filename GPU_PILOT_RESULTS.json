@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-19",
+  "status": "first GPU pilot completed; cross-encoder pending",
+  "session": "final-gpu-20261119",
+  "environment": {
+    "code_hashes": {
+      "common.py": "6baf16f43fe076c242c6c163f54bf6082a860c17e65311041027f9131bcd2c4f",
+      "gpu_experiment.py": "871963ae6e60658da1b7f9d3c3c2b13ca4610abbc5ae3a3903d63990b3f5e79a"
+    },
+    "cuda_available": true,
+    "cuda_runtime": "13.0",
+    "cudnn": 92800,
+    "executions": [
+      {
+        "command": "prepare",
+        "device": null,
+        "precision": null
+      },
+      {
+        "command": "train",
+        "device": "cuda",
+        "precision": "fp16"
+      },
+      {
+        "command": "evaluate",
+        "device": "cuda",
+        "precision": "fp16"
+      },
+      {
+        "command": "predict",
+        "device": "cuda",
+        "precision": "fp16"
+      }
+    ],
+    "gpu": [
+      "Tesla T4"
+    ],
+    "numpy": "2.4.6",
+    "precision": "fp16",
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "torch": "2.14.1+cu130",
+    "training_precision": "fp16",
+    "transformers": "4.57.3"
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "recall_at_1": 0.103,
+      "recall_at_10": 0.287
+    },
+    {
+      "epoch": 1,
+      "loss": 0.9841133693158627,
+      "recall_at_1": 0.181,
+      "recall_at_10": 0.426
+    }
+  ],
+  "selection": {
+    "audit_used_for_selection": false,
+    "best_epoch": 1,
+    "catalog_count": 50000,
+    "checkpoint_sha256": "03294583ffc3fc96285528b49242df2ee37b7aa52de41ce5e200bc9abfbdf909",
+    "dev_recall_at_10": 0.426,
+    "fingerprint": "24dae30c5d7058585a2aa9fa73df5609172de2ccd88d36dc2ce7b1e2c6adeff7",
+    "fit_only": true,
+    "selection_metric": "dev_recall_at_10",
+    "target_recall": 0.8,
+    "training_config": {
+      "batch_size": 16,
+      "document_microbatch": 32,
+      "epochs": 1,
+      "eval_batch_size": 64,
+      "grad_accum": 4,
+      "gradient_checkpointing": true,
+      "hard_negatives": 2,
+      "lr": 2e-05,
+      "precision": "fp16",
+      "symmetric_weight": 0.25,
+      "temperature": 0.05,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.01
+    },
+    "version": 1
+  },
+  "prediction_receipt": {
+    "catalog_count": 50000,
+    "checkpoint_sha256": "03294583ffc3fc96285528b49242df2ee37b7aa52de41ce5e200bc9abfbdf909",
+    "columns": 11,
+    "csv_sha256": "122057a92fdb55d007147334106b52443974fb0bd2319b9df84a82f50c1eacce",
+    "distinct_products_per_row": 10,
+    "fingerprint": "24dae30c5d7058585a2aa9fa73df5609172de2ccd88d36dc2ce7b1e2c6adeff7",
+    "fit_only": true,
+    "rows": 19858,
+    "test_sha256": "3f175c4a9517df20b15547b04f5ac556ccee56c51862d0ebc0705477429d87a8"
+  },
+  "csv_contract_verified_locally": true,
+  "rows": 19858,
+  "kaggle_score": null,
+  "old_best_preserved": true,
+  "target_met": false,
+  "interpretation": "Standalone dense retrieval improves over its frozen long-input baseline (.287 to .426); below historical final development .679. No submission replacement."
+}

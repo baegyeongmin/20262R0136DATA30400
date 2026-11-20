@@ -1,0 +1,9 @@
+{
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "source": "https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/tree/233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "documented_finetuning_data": "MS MARCO Passage Ranking",
+  "weight_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+  "weight_hash_verified_against_pinned_hub_lfs_metadata": true,
+  "inference": "User-authorized Colab compute; no external LLM inference; supplied project data only"
+}

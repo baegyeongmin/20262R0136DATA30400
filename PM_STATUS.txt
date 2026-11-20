@@ -222,3 +222,49 @@ November 20 12:02 KST continuation
   in progress. Public E5 cache prefetch started on CPU (needed for load_encoded).
   Source-only agents: Codex generalized CE+LTR+E5 fusion; Claude frozen E5 ridge
   query adapter with sealed numeric-only portable export. Root runs actual data.
+- Update 2026-11-20 14:06 KST:
+  NEW best primary dev .7035: gpu_runs/multi_ce200_ltr_e5_nov20_v1;
+  six separate sources S1 W.5 C.25 CE1 LTR1 E5.5. Dev-selection-biased.
+  CE400 counterpart .701. No new Kaggle submission, public .66018 user-reported.
+  NN312 ACTIVE original CPU job batch64: epoch6 .680, epoch7 .6815, epoch8 active.
+  BaseLTR predict detached PID33911 ACTIVE; 5088/19858 feature rows at14:05,
+  RSS2.5GB, available8.9GB; no errors. Expected CPU/GPU export finish around15:10
+  at observed throughput, an estimate only. GPUCE200 test about6k/19858 at14:02.
+  Durable host coordinator colab_final_pipeline.py ACTIVE session96440; every120s
+  guarded CPU SSH/SCP, exact receipts, launches NNpredict only after train+LTRtest
+  complete; evaluates one frozen108-grid NNfusion and compares to .7035 baseline;
+  ties baseline. Applies selected SAME model/config to test; publishes BOTH
+  output/nov20_final/predictions.csv AND 2025320605_final.csv, validates19858x10.
+  Coordinator source frozen after16mocktests; real--once passed; CPUdev+selection
+  downloaded/hash-verified into output/final_pipeline_v1/artifacts. Do not launch
+  duplicate driver or overlap another CPU SSHproxy (HTTP429).
+  GPU scorebackup host6919 ACTIVE, current immutable512query bundles mirrored;
+  final test_scores.npz will be consumed only after both manifest+mirror receipts.
+  CPU6.29GB feature archive plus ranker archive now copied and SHA-VERIFIED at
+  output/ltr_recovery_scp. OOF4modelarchives verified at ltr_cpu_nov20_backup.
+  NN independent best/last checkpoints captured/verified locally at
+  output/nn312_recovery_backup; those earlier checkpoints remain recovery fallback.
+  FrozenE5 ALL vectors and prepared tokens archived/hashverified locally at
+  gpu_runs/e5_transfer_v1/runs/e5_probe_v1; portable numeric seal at e5_seal_v1.
+  Ridgequeryadapter rejected: baseline .4995 remained best.
+  New residual E5pairMLP sixepochs REJECTED: best trained .4805 poolR10 versus
+  untouched .5105. Baseline epoch0 selected; do not deploy duplicate E5 source.
+  Pair negatives exclude own-fit-gold ONLY; dev labels affect eval/selection only.
+  ACMsmall English working draft5pages at output/pdf/report_nov20.pdf, exact
+  officialtemplate class, no review excerpts/LLM review text. Numeric cases include
+  26retrievalerrors+567rankerrors; fusion rescues342CE misses and loses66CE hits.
+  PDF latest5pages visually inspected,0hbox warnings, receipt visual_review=true.
+  Draft still .7035 baseline and NNepoch4 statement; refresh AFTERfinalselection.
+  Three REQUIRED old Kaggle comparison CSVs verified19858rows/order/10uniqueIDs
+  and byteidentical originals: output/kaggle_comparisons/verification.json.
+  Fine_tuning comparison is frozen-backbone residual retrieval heads, NOTCE/LGBM.
+  Correct Kaggle invitation found in officialPDF /t/2b64c6b8d8864352a00289702d04a35a.
+  Ego space3 p1 reached Kaggle login and HANDED OFF to user (round04/05); user
+  must login/confirm. Do NOTfinish or operate while user controls it. Oldspace2gone.
+  GitHub gh authenticated as baegyeongmin; created PRIVATE officialname repo
+  https://github.com/baegyeongmin/20262R0136DATA30400 and pushed main41commits
+  at a58eabd. No data/models/credentials; preflight0blockedfiles/0blobs>5MB.
+  Codex final-gpu writing source-only run_nov20.sh+README_NOV20.md, not yetdone.
+  Claude final-research finished source-only comparisonverifier; no real datajobs.
+  Possible next operational work: private GitHubrelease model/artifact hosting
+  (not begun), because official requires external links for large intermediates.

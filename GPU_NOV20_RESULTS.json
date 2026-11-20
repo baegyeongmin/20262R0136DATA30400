@@ -1,0 +1,28 @@
+{
+  "updated_at": "2026-11-20T11:36:00+09:00",
+  "split": "Existing seed42 fit16000/dev2000; audit not evaluated",
+  "selection_biased_dev": true,
+  "kaggle_public_best_user_reported": 0.66018,
+  "historical_final_dev_recall_at_10": 0.679,
+  "new_experiments": {
+    "words_3epochs": {"selected_epoch": 3, "dev_recall_at_10": 0.513, "dev_recall_at_200": 0.9585},
+    "words_6epochs": {"selected_epoch": 5, "dev_recall_at_10": 0.5145, "dev_recall_at_200": 0.9445},
+    "candidate_pool": {"sparse400_coverage": 0.9505, "with_word_candidates": 0.983, "with_category_fill": 0.987, "budget": 600},
+    "sparse_words_category_fusion": {"dev_recall_at_10": 0.6245},
+    "pretrained_ce": {"epoch0_dev_recall_at_10": 0.2565, "epoch1_dev_recall_at_10": 0.566, "epoch1_dev_recall_at_1": 0.272, "epoch2": "running"},
+    "ce_sparse_category_fusion": {"dev_recall_at_10": 0.6385},
+    "ce_sparse_words_category_fusion": {"dev_recall_at_10": 0.6735, "weights": {"sparse": 1.0, "word": 1.0, "category": 0.25, "ce": 1.0}}
+  },
+  "evidence": {
+    "words": "gpu_runs/words_nov20_v1/selection.json",
+    "words6": "gpu_runs/words_nov20_6epochs/selection.json",
+    "pool": "gpu_runs/postrank_nov20_v1/pool.json",
+    "retrieval_fusion": "gpu_runs/retrieval_fusion_nov20_v1/dev_receipt.json",
+    "ce": "output/pretrained_ce_v1_backup/history.json",
+    "ce_fusion": "gpu_runs/ce_category_epoch1_nov20_v1/recipe.json",
+    "late_fusion": "gpu_runs/late_ce_epoch1_nov20_v1/dev_receipt.json"
+  },
+  "new_kaggle_submission": false,
+  "historical_csv_unchanged": true,
+  "target_0_80_achieved": false
+}

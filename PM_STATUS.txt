@@ -126,3 +126,36 @@ November 20 daemon-recovery continuation, 11:18 KST
 - Re-ran pretrained CE synthetic checks7 and mirror synthetic checks10: passed.
 - Host RAM16GB with ~3GB free; memory-bound phases must be staged. Active
   model source dependencies remain byte-identical to prepared source hashes.
+
+November 20 11:36 KST actual results / active jobs
+- T4 CE epoch1 dev R@10 .566, R@1 .272. Best checkpoint SHA
+  0b1287915f697025b546b3aed2a566ab4fe57c6fd58aee9b3517d71e93efe2c8
+  was remotely hash-verified and downloaded by the mirror. Epoch2 is running.
+- Epoch1 full dev score export downloaded to
+  output/gpu_colab/pretrained_ce_epoch1_scores.npz and checked against that
+  checkpoint, finite2000x400 scores and query order.
+- New label-free pool600: dev coverage .987 (.9505 sparse400, .983 after words).
+  Both dev/test pools prepared and verified in gpu_runs/postrank_nov20_v1.
+- Retrieval-only fusion dev .6245; CE+sparse+category .6385; complete late
+  CE+sparse+words+category fusion .6735 (still below old final .679).
+  Frozen recipes have model/data/source hashes. No weak test CSV was produced.
+- Separate Colab CPU session final-cpu-20261120 created and initialized.
+  Private words3 run transferred in16parts (528584393 bytes), all13 files verified.
+  Exact15 source dependencies staged; LTR source SHA
+  720363d19ea36994967cfbf6388396c873d4da09e78e1d6de6efe963003bcf86.
+- gpu_ltr_rebuild.py passed10 synthetic checks including real legacy feature
+  integration, OOF exclusions and pickle-free alignment roundtrip. Fixed final
+  category receipt verification and selected word epoch3 guard before launch.
+- ACTIVE CPU prepare/train started11:32:51, host tool session19016:
+  colab_cpu_train.py, remote base /content/final_cpu_20261120, run runs/ltr_rebuild_v1.
+  Four OOF word folds fixed3epochs, categoryNB, 312features, full400 dev ranking.
+  No automatic test prediction until model selection is reviewed.
+- ACTIVE CPU backup mirror host39363: colab_cpu_backup.py. Watches
+  /content/final_cpu_20261120/ltr_logs, local output/ltr_cpu_nov20_backup.
+  Wrapper publishes immutable word+initial+NB per-fold archives and a final ranker
+  archive with expected SHA256. This is distinct from T4 mirror host7763.
+- T4 expanded-dev score package already uploaded (postrank_dev_stage.tar.gz and
+  its receipt). After CE selection.json exists, run colab_postrank_score.py to
+  score expanded600 dev only (64pair batches,64query resumable chunks), then
+  download/verify dev_scores.npz for fusion. DO NOT run until T4 training is idle.
+- Actual public best .66018 remains unchanged; no new Kaggle auth or result.

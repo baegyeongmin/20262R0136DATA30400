@@ -39,8 +39,9 @@ The run evaluates frozen epoch zero and includes it in selection, then trains on
 16,000 fitting queries only. Dev/test pools never contain injected gold items.
 Full dev score matrices are exported with ordered query IDs, checkpoint identity,
 input hashes and scoring configuration for later category fusion without another
-GPU scoring pass. No audit score is used for selection. Training and score
-improvements remain unmeasured until the run produces its receipts.
+GPU scoring pass. No audit score is used for selection. Epoch 1 measured 0.566
+development Recall@10 (0.272 Recall@1); epoch 2 is still running. The epoch-1
+checkpoint and score export were downloaded and hash-verified locally.
 
 The isolated CPU word-encoder run `gpu_runs/words_nov20_v1` completed three
 epochs: selected epoch 3 reaches **0.513 development Recall@10** and **0.9585
@@ -49,6 +50,14 @@ verified ordered query IDs and model/data hashes. A separately declared six-epoc
 trial selected epoch 5 at 0.5145 Recall@10, but its Recall@200 fell to 0.9445;
 candidate expansion therefore uses the three-epoch model. These are component
 development results, not a new final system or leaderboard result.
+
+The verified sparse400 + word + category pool reaches 0.987 development candidate
+coverage at a 600-candidate budget. Late fusion with the epoch-1 CE scores reaches
+0.6735 development Recall@10, still below the historical final 0.679. The new
+312-feature, four-fold product-OOF LambdaRank rebuild is running on the separate
+Colab CPU session; its synthetic integration checks passed before launch.
+`GPU_NOV20_RESULTS.json` records measured components and receipt paths. These
+experiments have produced no new Kaggle score or replacement submission yet.
 
 Python source bytes are preserved by `.gitattributes`, so source-hash checks also
 work when a repository is cloned on a different platform. Replay archives contain

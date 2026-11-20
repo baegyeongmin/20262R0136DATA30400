@@ -1,0 +1,19 @@
+{
+  "declared_at": "2026-11-20T11:29:00+09:00",
+  "objective": "Improve full-400 product ranking using OOF learned-word and category evidence",
+  "baseline_final_dev_recall_at_10": 0.679,
+  "new_retrieval_fusion_dev_recall_at_10": 0.6245,
+  "candidate_plan": "Sparse RRF first 200 plus word top 200, deduplicate and sparse-fill to 400, no gold injection",
+  "supervision": "Original 16000 fit; four product-disjoint OOF folds for fit word and category features",
+  "word_epochs_per_fold": 3,
+  "word_checkpoint_selection": "Fixed last epoch; no outer-fold-label selection",
+  "word_dimension": 512,
+  "category": "ComplementNB alpha0.3, temperature2, <=50000 catalog DF terms",
+  "features": "104 base lexical/rare/category/word plus full-pool z-score and percentile rank =312",
+  "ranker": "LightGBM LambdaRank, 63 leaves, <=500 rounds, full-dev Recall@10 early stopping",
+  "audit_used": false,
+  "test_stage": "Only after frozen dev model/recipe; no hidden labels or external data",
+  "execution": "Separate authorized Colab CPU session final-cpu-20261120, process guard9GiB",
+  "retention": "Verified full word run already local; incremental hash-verified fold/ranker backups",
+  "expected_new_score": null
+}

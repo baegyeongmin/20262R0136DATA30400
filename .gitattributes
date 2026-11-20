@@ -1,3 +1,4 @@
 # Model receipts hash exact Python source bytes; preserve them across platforms.
 *.py -text whitespace=cr-at-eol
+*_PLAN.json -text whitespace=cr-at-eol
 *.sh text eol=lf

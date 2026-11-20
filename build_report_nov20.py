@@ -18,7 +18,7 @@ with pymupdf.open(pdf) as document:
     pages=len(document)
     assert 1<=pages<=8 and all(len(p.get_text())>100 for p in document)
 subprocess.run(['wsl','-d','Ubuntu','--','pdftoppm','-scale-to','1400','-png',wsl_path(pdf),wsl_path(images/'report_nov20')],check=True)
-files=['report_nov20.tex','report_cases.tex','output/report_evidence/numeric_cases.json','GPU_NOV20_RESULTS.json']
+files=['report_nov20.tex','report_cases_eight.tex','output/report_evidence/numeric_cases_eight.json','GPU_NOV20_RESULTS.json']
 meta={'pages':pages,'pdf_sha256':hashlib.sha256(pdf.read_bytes()).hexdigest(),
       'sources':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
       'status':'working draft; pending completed export, Kaggle comparisons and final numerical refresh',

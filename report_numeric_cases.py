@@ -14,6 +14,11 @@ ROOT=Path(__file__).resolve().parent
 def tokens(text):return set(re.findall(r'[a-z0-9]+',str(text).lower()))
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    methods=parser.add_mutually_exclusive_group()
+    methods.add_argument('--seven',action='store_true')
+    methods.add_argument('--eight',action='store_true')
+    selected=parser.parse_args()
     ge.libs()
     args=argparse.Namespace(data_dir=ROOT.parent/'project_release/project_release',
         run_dir=ROOT/'gpu_runs/report_case_work',pool_run=ROOT/'gpu_runs/postrank_nov20_v1',
@@ -22,10 +27,33 @@ def main():
         ltr_scores=ROOT/'output/gpu_colab/ltr_rebuild_dev_scores.npz',
         e5_scores=ROOT/'output/gpu_colab/e5_dev_pool_scores.npz',chunk=64)
     recipe_path=ROOT/'gpu_runs/multi_ce200_ltr_e5_nov20_v1/recipe.json'
+    build=multi.build_terms
+    suffix=''
+    if selected.seven or selected.eight:
+        import gpu_seven_fusion as seven
+        args.ltr_scores=ROOT/'output/final_pipeline_v1/cpu/nn/dev_scores.npz'
+        args.tree_scores=ROOT/'output/gpu_colab/ltr_rebuild_dev_scores.npz'
+        args.base_fusion_run=ROOT/'gpu_runs/multi_ce200_nn_e5_pipeline_v1'
+        args.run_dir=ROOT/'gpu_runs/report_case_seven_work'
+        recipe_path=ROOT/'gpu_runs/seven_nn_original_tree_v1/recipe.json'
+        build=seven.inputs
+        suffix='_seven'
+    if selected.eight:
+        import gpu_eight_lora_fusion as eight
+        args.seven_fusion_run=ROOT/'gpu_runs/seven_nn_original_tree_v1'
+        args.selection_receipt=ROOT/'output/experiments/e5_lora_addition_dev.json'
+        args.addition_scores=ROOT/'output/e5_query_lora_resume2_backup/dev_e5_lora_pool_scores.npz'
+        args.run_dir=ROOT/'gpu_runs/report_case_eight_work'
+        recipe_path=ROOT/'gpu_runs/eight_lora_resume2_v1/recipe.json'
+        build=lambda a,s:eight.inputs(a,s)[:5]
+        suffix='_eight'
     recipe=json.loads(recipe_path.read_text())
+    if selected.seven:seven.validate_seal(recipe)
+    if selected.eight:eight.validate_recipe(recipe)
     from threadpoolctl import threadpool_limits
     with contextlib.redirect_stdout(io.StringIO()),threadpool_limits(limits=4):
-        pool,ids,terms,provenance,_=multi.build_terms(args,'dev')
+        pool,ids,terms,provenance,_=build(args,'dev')
+        assert provenance==recipe['provenance']
         common,catalog,train,_,splits=ge.common_data(args)
         rows=[train[int(i)] for i in splits[1]]
         assert [str(r['query_id']) for r in rows]==list(ids)
@@ -69,12 +97,23 @@ def main():
         'cases':cases,'contains_original_review_text':False}
     target=ROOT/'output/report_evidence'
     target.mkdir(parents=True,exist_ok=True)
-    (target/'numeric_cases.json').write_text(json.dumps(result,indent=2)+'\n')
+    (target/('numeric_cases'+suffix+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     lines=[r'\begin{table}[t]',r'\caption{Deterministically selected development cases. A dash denotes an item absent from that component.}',
            r'\label{tab:cases}',r'\centering',r'\begin{tabular}{lrrrrrr}',r'\toprule',
            r'Case & Sparse & Word & CE & Tree & E5 & Final \\',r'\midrule']
+    columns=['sparse','word','ce','ltr','e5']
+    if selected.seven or selected.eight:
+        model='eight-source' if selected.eight else 'seven-source'
+        lines[1]=r'\caption{Deterministically selected cases for the '+model+' model (dev Recall@10 '+str(recipe['dev_recall_at_10'])+r'). Values are gold-item ranks; a dash denotes an item absent from that component.}'
+        lines[4]=r'\begin{tabular}{lrrrrrrr}'
+        lines[6]=r'Case & Sparse & Word & CE & NN & Tree & E5 & Final \\'
+        columns=['sparse','word','ce','ltr','tree','e5']
+    if selected.eight:
+        lines[4]=r'\begin{tabular}{lrrrrrrrr}'
+        lines[6]=r'Case & Sparse & Word & CE & NN & Tree & E5 & LoRA & Final \\'
+        columns+=['lora']
     for case in cases:
-        values=[case['gold_source_rank'].get(k) for k in ['sparse','word','ce','ltr','e5']]+[case['gold_final_rank']]
+        values=[case['gold_source_rank'].get(k) for k in columns]+[case['gold_final_rank']]
         lines.append(case['kind']+' & '+' & '.join('-' if v is None else str(v) for v in values)+r' \\')
     lines += [r'\bottomrule',r'\end{tabular}',r'\end{table}']
     for case in cases:
@@ -87,7 +126,7 @@ def main():
                  ' CE misses and loses '+str(result['ce_hit_final_miss'])+' CE hits. Of '+str(int((~final).sum()))+
                  ' final errors, '+str(result['retrieval_failures'])+' have no gold item in the candidate pool and '+
                  str(result['ranking_failures'])+' retain the gold item below rank 10. Cases were selected by their rank criteria; they are not a random sample.')
-    (ROOT/'report_cases.tex').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    (ROOT/('report_cases'+suffix+'.tex')).write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps({'numeric_report_cases_ready':2,'retrieval_errors':result['retrieval_failures'],'ranking_errors':result['ranking_failures']}),flush=True)
 
 if __name__=='__main__':

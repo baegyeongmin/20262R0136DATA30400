@@ -1,11 +1,137 @@
 # November 20 reference reproduction
 
-The current measured **primary development Recall@10 is 0.7035**, from the
-six-component sparse/word/category/CE200/LGBM/frozen-E5 fusion. This is a
-selection-biased development result, **not a Kaggle result**. The Kaggle public
-best **0.66018 is user-reported**. PM reported NN epoch 7 development Recall@10
-**0.6815 while training was still running**; that is neither its final checkpoint
-selection nor a final fusion result. No later score or submission is implied.
+The current selected **primary development Recall@10 is 0.711**, from eight
+sources: sparse, words, category, CE200, the selected NN score, frozen E5,
+the independent original LGBM score, and query-LoRA E5. Original frozen E5
+remains present. The seven-source **0.7075** recipe's weights stayed fixed;
+only the added LoRA weight was tested at `{0, .25, .5, 1}`, yielding
+`{.7075, .707, .711, .709}` and selecting **.5**. These experiments repeatedly
+used development labels, so **0.711 is selection-biased, not a Kaggle score**.
+The selected eight-source model's public score is **unmeasured**. The older
+Kaggle public best **0.66018 is user-reported**. Earlier six-source NN and tree
+fusions measured **0.7065** and **0.7035** on development data respectively.
+
+## Selected eight-source cached-score replay
+
+```bash
+cd /path/to/project/final_project
+python replay_eight_nov20.py --data-dir /path/to/project_release \
+  --artifact-root /path/to/eight_assets --out-dir /path/to/NEW_eight_replay
+```
+
+This is **cached-score replay, not model inference or a scratch rebuild**. It
+calls the unchanged `gpu_eight_lora_fusion.test` engine and never reruns dev
+selection, training, feature creation, or neural encoding. The completed
+**original eight-source** `prediction_receipt.json` is mandatory; Root runs
+actual replay after creating that original CSV. The replay must match its CSV
+SHA256 exactly. No real artifact replay was performed while writing this helper.
+
+Use the portable seven-source layout below, plus these entries under
+`eight_assets/`:
+
+| Entry | Required saved content |
+| --- | --- |
+| `fusion_eight/` | Original `recipe.json`, `dev_receipt.json`, completed `prediction_receipt.json` |
+| `selection_receipt.json` | Byte-identical `output/experiments/e5_lora_addition_dev.json`; alternatively pass `--selection-receipt PATH` |
+| `lora/` | `adapter_best.pt`, `selection.json`, `dev_e5_lora_pool_scores.npz`, `test_e5_lora_pool_scores.npz`, `checkpoint_manifest.remote.json`, `mirror_state.json` |
+
+Keep `fusion_nn/` and `fusion_seven/` recipes/dev receipts unchanged. For this
+eight-source helper, a seven-source prediction receipt is optional; the eight
+receipt supplies the required original CSV reference. Every LoRA artifact must
+match both the observed remote SHA/size manifest and the actual locally verified
+mirror state (`remote_verified=1`). The adapter hash and original selection
+key/step must reconstruct the exact score configuration pinned by the dev probe.
+The original NN and tree model bytes are hashed too; no checkpoint is loaded.
+All eight dev/test source, model, data, pool and query-order identities are
+checked by the frozen loaders. No test or audit labels select a recipe.
+
+The 9GB training-feature maps, original CE/E5 weight caches and dataset-derived
+training caches outside the saved retrieval manifests are unnecessary for this
+cached-score path. Stored word-vector cosine and category coherence still use
+their original math. Outputs are a **new** directory containing byte-identical
+`predictions.csv` and `2025320605_final.csv`, an evidence receipt, and exact
+copies of the three fusion recipes/dev receipts and selection probe. Publication
+requires 19,858 release-order query rows, ten distinct valid products each, the
+official header, and equality with the original eight-source CSV SHA. Existing
+outputs are refused. Logs are numeric JSON only. Artifact links remain pending.
+
+### Optional original-NN model deployment
+
+```bash
+python gpu_neural_inference.py --data-dir DATA --ltr-run LTR \
+  --run-dir COMPLETED_NN_DEPLOYMENT_COPY predict
+```
+
+This optional wrapper performs **model forward inference on full verified test
+features**, unlike the cached-score replay above. It calls the unchanged
+original NN predictor with only its input-verification provider scoped to a
+metadata-only deployment path; the original test verifier, NN/LGBM scoring,
+normalization and scoring configuration stay unchanged. It does not build test
+features: retain the completed original LTR test arrays, candidate arrays,
+scores, CSV, prediction receipt and all test-chunk proofs. The current running
+pipeline continues to use its original strict engine; do not switch a live job.
+
+The four fit/dev feature/candidate arrays may be omitted. Keep the original
+LTR run/prepare/selection/ranker/alignment/dev-score files and four fold JSON
+records, plus the original NN run/selection/best checkpoint/normalization/dev
+scores in a separate deployment copy. The wrapper reconstructs the exact
+training source metadata and checks it against the hash-verified checkpoint.
+It checks actual provided catalog/test order inside Python and retains all
+original expected training-artifact hashes. Its separate
+`inference_attestation.json` explicitly records that **training-array bytes were
+not verified**, normalization was not refitted, and dev forward scores were not
+recomputed. This optional path requires neither the 9GB fit/dev feature maps nor
+new training; it still requires the complete verified test feature maps.
+
+## Prior seven-source cached-score replay
+
+```bash
+cd /path/to/project/final_project
+python replay_seven_nov20.py --data-dir /path/to/project_release \
+  --artifact-root /path/to/seven_assets --out-dir /path/to/NEW_seven_replay
+```
+
+This is **cached-score replay, not scratch model inference**. It calls the
+unchanged `gpu_seven_fusion` test engine with byte-identical copies of the
+selected `gpu_runs/seven_nn_original_tree_v1` recipe and its base NN six-source
+recipe. It performs no dev search, training, model forward pass, or downloads.
+The completed original seven-source prediction receipt is required, and the
+replayed CSV must match its SHA256. Root runs this check after the final CSV
+exists; writing this helper did not run real artifacts.
+
+Use the following portable layout under `seven_assets/`; directory names may
+change, but receipt, recipe and score bytes must remain unchanged:
+
+| Directory | Required content |
+| --- | --- |
+| `parent600/` | Original `pool.json`, `pool_dev.npz`, `pool_test.npz` |
+| `words3/`, `category/` | Complete verified saved retrieval runs, including artifacts required by their original manifests |
+| `swc200/`, `e5/` | Complete `dev_scores.npz` and `test_scores.npz` for each source |
+| `ltr312/` | Original tree `dev_scores.npz`, `test_scores.npz`, `ranker.txt`, `selection.json` |
+| `nn312/` | Selected NN `dev_scores.npz`, `test_scores.npz`, `best.pt`, `normalization.npz`, `selection.json` |
+| `fusion_nn/` | Base NN six-source `recipe.json`, `dev_receipt.json` |
+| `fusion_seven/` | Selected original-tree seven-source `recipe.json`, `dev_receipt.json`, completed `prediction_receipt.json` |
+
+Keep the unchanged source bundle whose hashes are recorded in these receipts.
+The 9GB LTR fit/dev/test feature maps and original CE/E5 model caches are **not
+required for this cached-score path**. The two rankers are hashed as model
+evidence; neither is deserialized. Stored word-vector cosine and category
+coherence use the original math. All seven score/model/data/source identities,
+dev/test ordering and split-specific input hashes must match the frozen recipes
+and receipts. No audit or test labels select anything during replay.
+
+The new output contains byte-identical `predictions.csv` and
+`2025320605_final.csv`, with 19,858 release-order queries and ten distinct valid
+products each, plus `replay_receipt.json` and the copied fusion receipts. An
+existing output directory is refused. Logs contain numeric JSON only. Model and
+artifact links are still pending; no public download URL is promised here.
+
+## Earlier six-source reference entrypoint
+
+The unchanged `run_nov20.sh` and `replay_nov20_fusion.py` below reproduce the
+earlier six-source workflow. They do not claim to reproduce the selected
+seven/eight-source results; use the corresponding `replay_seven_nov20.py` or
+`replay_eight_nov20.py` helper for those cached-score results.
 
 Use `run_nov20.sh` on Linux. It runs sequentially, takes the supplied data
 directory as `PROJECT_DATA`, and keeps every stage in a separate directory under

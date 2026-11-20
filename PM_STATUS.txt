@@ -1,4 +1,32 @@
-Final project PM — 2026-11-19
+Final project PM — 2026-11-20 continuation
+
+Latest operational status (supersedes historical entries below)
+- User resumed score improvement. WSL Colab CLI restored on a new free T4:
+  final-gpu-resume2-20261120, assignment gpu-t4-s-usw4a1-1g74dzgabbwsl.
+- CE epoch1 test scoring COMPLETED all 19,858 queries; verified export is local
+  in output/swc200_resume2_backup/test_scores.npz (48,224,252 bytes).
+- Best accepted DEV recipe: eight_lora_resume2_v1, Recall@10 0.7110.
+  Frozen seven-source .7075 plus query-LoRA weight .5; four trials only.
+  LoRA standalone full-catalog .4995 -> .5670, pool .5105 -> .5685;
+  all LoRA test queries exported and SHA-backed. Replacement was rejected (.7005).
+  This is selection-biased dev, not Kaggle. Public remains user-reported 0.66018.
+- Old CPU runtime expired during pause. Trained NN/tree checkpoints survived.
+  CPU restore now passes ALL 312 dev-probe features with MAXIMUM DIFFERENCE 0.0.
+  Exact capped vocabulary needed numpy X86_V4 disabled; BLAS/torch use recorded
+  Haswell/AVX2 settings. Probe evidence must encode 256 original-order dev rows
+  then slice32, matching the original 256-row encoder and 64-row retrieval batches.
+  Test feature computation is active (PID19358); NN waiter PID19364. All five
+  original fit/dev arrays were restored and hash-verified from the 6.29GB archive.
+- Background finalizer output/finalize_resume2 (host PID recorded there) will
+  seal/download completed CPU exports, run frozen seven/eight test fusion,
+  validate 19,858 rows x10 distinct valid IDs and publish output/nov20_final_resume2.
+  No new final CSV is claimed until completed.json and its validated CSV exist.
+- Independent five-full-review E5 view probe was rejected (.4825 vs .5105);
+  no test encoding performed. Exact CPU state backup is being made privately.
+- Kaggle invitation still requires user login in browser space3; handed back.
+- No fresh Kaggle/public score or full-20k refit is claimed.
+
+Historical log — 2026-11-19 onward
 
 Objective: improve final project grade; user requests targeting >0.80 Kaggle Recall@10.
 Leaderboard >0.80 is user-reported context, not an independently verified score.
@@ -268,3 +296,29 @@ November 20 12:02 KST continuation
   Claude final-research finished source-only comparisonverifier; no real datajobs.
   Possible next operational work: private GitHubrelease model/artifact hosting
   (not begun), because official requires external links for large intermediates.
+- USER PAUSED ALL WORK 2026-11-20 14:51 KST.
+  Latest explicit user: stop here; restart only when told. DO NOT automatically
+  allocate GPU, run/restart models, resume coordinators, continue agents or submit.
+  Main local coordinator + stale GPU exec transport stopped (2processes).
+  CPU owned model processes interrupted cleanly; remaining model jobs0.
+  CPU runtime retained IDLE to preserve its large partial test feature files.
+  Best primary dev .7065 from sixsource NN fusion (previous .7035 tree fusion).
+  NN training COMPLETE12epochs, standalone .6865, selected raw epoch12.
+  Hardmix tree training COMPLETE .585, selected25iterations (originaltree.584).
+  GPU recovered session was reclaimed AGAIN at14:36, CLI sessionnotfound.
+  CE test live reached12032 but VERIFIED LOCAL23bundles preserve11776/19858.
+  Two replacementT4 requests returned HTTP503 ServiceUnavailable; NOpaidpurchase,
+  NOreplacementGPU active, NOE5LoRA actualdata job, NOautomaticretry queued.
+  Small final NN/hardmix/metadata recovery archive downloaded to
+  output/pause_20261120/pause_recovery.tar.gz and pause_recovery.json; verifycompleted
+  beforefinalreply. Large partialCPUtestfeatures remain onlyon retainedCPUdisk;
+  featurechunk receipts preserved in the small archive for diagnosis, not a claim
+  that large incomplete arrays were downloaded.
+  Full fit/dev feature archive6.29GB and4OOFmodels alreadylocallySHAverified.
+  Static retrieval replay asset actuallypacked: output/release_assets/
+  retrieval_assets.tar.gz889352800bytes33files, not yetuploaded/published.
+  PrivateGitHub main at f7885e3 (44commits); newerpause/recoveryfiles uncommitted.
+  Modelscoredata plans/source helpers recorded; resume must FIRSTreadthispause
+  state and wait for user instruction. Noauditwork/final20krefit performed.
+  CorrectKagglelogin space3 stillhandedto user; do notoperate/finish whileuserowns.
+  Kaggle .66018 remainsuserreported, NOnewCSVsubmission and NOcompletednewCSVyet.

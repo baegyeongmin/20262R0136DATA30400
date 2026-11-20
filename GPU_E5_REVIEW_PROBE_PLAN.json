@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "experiment": "gpu_e5_review_probe",
+  "status": "predeclared; no new score claimed",
+  "hypothesis": "Encoding each complete review independently reduces the truncation imposed by packing five reviews into one E5 query.",
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "weights_sha256": "d0d559c47d5f71b1d280b13b62a2657f3e3bc70c0786f9ab91a36545e6a8f693",
+  "encoding": {"reviews": 5, "prefix": "query: ", "max_length": 512, "special_tokens": "CLS prefix head-tail(review) SEP", "budget": "512-2-prefix_tokens independently per review", "pooling": "attention-mask mean then L2", "training": false, "default_precision": "fp16"},
+  "documents": "unchanged verified sealed 50000 E5 product vectors; never re-encoded",
+  "policies": ["mean", "max", "mean_top3", "median"],
+  "mean_note": "mean of five cosines has the same ranking as cosine against their mean embedding; no duplicate mean-embedding policy",
+  "selection": {"split": "original seed42 dev2000", "pool_width": 600, "metric": "pool Recall@10", "baseline": "sealed original combined-query dev vectors", "expected_baseline": 0.5105, "accept": "strictly greater than baseline; policy ties keep declared order", "test": "only if accepted; same frozen policy; no test labels", "selection_biased_dev": true, "audit_used": false},
+  "execution": {"default_batch_reviews": 32, "default_shard_queries": 16, "default_score_chunk": 16, "cpu_threads": 4, "seed": 42, "resume": "atomic review-vector shards with query IDs, source/model/plan stamp and SHA256 receipts; stale or tampered receipts refused"},
+  "scope": "provided data only; no training, full-catalog diagnostic, new datasets, API inference or downloads; local pinned model cache required"
+}

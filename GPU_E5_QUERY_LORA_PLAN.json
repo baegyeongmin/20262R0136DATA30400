@@ -1,0 +1,23 @@
+{
+  "experiment": "gpu_e5_query_lora",
+  "status": "predeclared before any run; no score claimed",
+  "hypothesis": "adapting only the query encoder to review-to-product semantics, with the 50,000 product vectors fixed in the pretrained E5 space, transfers better than cheap adapters on frozen vectors",
+  "model": {"base": "intfloat/e5-base-v2 revision f52bf8ec8c7124536f0efb74aca902b2995e5bcd (all base parameters frozen)",
+            "lora": {"targets": "attention.self.query and attention.self.value in all 12 layers (24 modules)", "rank": 8, "alpha": 16,
+                     "dropout": 0.05, "init": "A kaiming-uniform, B zeros (step 0 == frozen E5)"},
+            "pooling": "attention-mask mean then L2 (identical to the frozen E5 encoding)", "documents": "fixed verified E5 product vectors, never re-encoded"},
+  "data": {"queries": "original E5 prepared fit/dev/test token arrays (5 reviews, 512 tokens); no augmentation",
+           "labels": "fit labels from the portable E5 seal only", "negatives": "the whole 50,000-product catalog; no dev-membership filter",
+           "audit": "never used"},
+  "objective": "softmax cross-entropy over all 50,000 products, logits = cosine / 0.03 in float32",
+  "optimisation": {"batch_queries": 8, "grad_accum": 4, "effective_batch": 32, "optimizer_steps": 500,
+                   "step_semantics": "500 fixed accumulation groups = one epoch; the LR schedule advances only on updates the GradScaler applied; skipped fp16 updates are counted and logged",
+                   "epochs": 1, "seed": 42,
+                   "optimizer": "AdamW lr 1e-4 weight_decay 0.01 (LoRA parameters only)", "schedule": "linear warmup 5% then cosine",
+                   "clip_norm_after_unscale": 1.0, "precision": "fp16 autocast encoder, fp32 logits", "gradient_checkpointing": "non-reentrant + enable_input_require_grads"},
+  "evaluation": {"steps": [0, 250, 500], "split": "dev 2000 (full)", "selection_metric": "parent 600 pool Recall@10",
+                 "diagnostics": "full-catalog exact gold-rank Recall@1/10/200 (ties to lower index); drift vs frozen dev vectors"},
+  "selection": "best pool Recall@10 with strict improvement over the step-0 baseline; otherwise rejected (no test encoding)",
+  "checkpoints": "adapter-only state + optimizer/scheduler/scaler/CPU+CUDA RNG/step every 50 optimizer steps and before/after each evaluation; best.pt reconciled if ahead; checkpoint_manifest.json after every write",
+  "exports": "{dev,test}_e5_lora_pool_scores.npz standard extra-score schema; checkpoint_sha256 = selected adapter sha; identical dev/test config"
+}

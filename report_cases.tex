@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Deterministically selected development cases. A dash denotes an item absent from that component.}
+\label{tab:cases}
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+Case & Sparse & Word & CE & Tree & E5 & Final \\
+\midrule
+Success & 12 & 3 & 2 & 2 & 4 & 2 \\
+Failure & 20 & 22 & 9 & 16 & 13 & 14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{Success case.} The gold-item title shares [5, 3, 2, 2, 2] distinct alphanumeric tokens with reviews 1--5, respectively. The first-ranked candidate shares [7, 2, 1, 1, 1]. These are diagnostic counts computed locally; common words and repeated attributes can contribute to the counts.
+\paragraph{Failure case.} The gold-item title shares [5, 6, 6, 2, 5] distinct alphanumeric tokens with reviews 1--5, respectively. The first-ranked candidate shares [6, 8, 9, 2, 6]. These are diagnostic counts computed locally; common words and repeated attributes can contribute to the counts.
+Across all 2,000 development queries, fusion rescues 342 CE misses and loses 66 CE hits. Of 593 final errors, 26 have no gold item in the candidate pool and 567 retain the gold item below rank 10. Cases were selected by their rank criteria; they are not a random sample.

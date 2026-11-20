@@ -6,3 +6,7 @@ output/
 __pycache__/
 *.pyc
 data/
+tmp/
+*.aux
+*.toc
+*.synctex.gz

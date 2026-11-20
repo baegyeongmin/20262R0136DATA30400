@@ -1,0 +1,288 @@
+% WORKING DRAFT -- report source for DATA30400 final project.
+% Numbers: GPU_NOV20_RESULTS.json and root-reported run values only; no review text.
+% Lines marked ROOT-CHECK need confirmation against receipts before delivery.
+\documentclass[acmsmall,screen,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{needspace}
+\emergencystretch=1em
+
+\setcopyright{none}
+\settopmatter{printacmref=false, printccs=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmDOI{}
+\acmISBN{}
+
+\newcommand{\nym}{\textsc{NotYetMeasured}}
+\newcommand{\rk}{\mathrm{rank}}
+
+\begin{document}
+
+\title{Product Retrieval from Five-Review Bundles with Complementary Rankers}
+\subtitle{DATA30400 Final Project --- Working Draft}
+
+\author{Student 2025320605}
+
+\begin{abstract}
+Each query is a bundle of five reviews of one unknown product, which must be matched to its
+product among 50,000 catalog entries; ten product IDs are returned and Recall@10 is measured.
+We combine a high-recall candidate stage (singleton-preserving sparse retrieval, a word-vector
+dual encoder trained from scratch, and category coherence) with complementary second-stage
+rankers: a fine-tuned MiniLM cross-encoder, a LightGBM LambdaRank model over 312 out-of-fold
+features, and frozen E5 embeddings. The final candidate pool of 600 products contains the correct
+product for 98.7\% of development queries, and a six-source weighted reciprocal-rank fusion
+reaches a development Recall@10 of 0.7035, versus 0.679 for our previous pipeline. All
+development numbers are selection-biased; leaderboard numbers for the new system are not yet
+measured.
+\end{abstract}
+
+\keywords{product retrieval, learning to rank, cross-encoder, rank fusion, Recall@10}
+
+\maketitle
+\pagestyle{plain}
+
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{Working draft.} Every development (dev) result
+below was used for selection and is therefore optimistic. The new system's test export and the
+required Kaggle comparison scores (BM25, dense retrieval, learning-to-rank fine-tuning) are still
+\nym{} and are left as placeholders; no leaderboard number is claimed except the previously
+reported 0.66018 of the earlier pipeline.}}
+
+\section{Task and Constraints}
+A query consists of five reviews of the same product; the catalog provides title, store, features
+and description for 50,000 products. We return ten distinct product IDs and are evaluated by
+Recall@10 over 19,858 test queries. Review processing runs in local and private Colab Python
+jobs; no review content is sent to external LLM services. Project-specific training uses only the
+provided files. Pretrained-model provenance is assessed from the publishers' documented
+fine-tuning sources (Section~\ref{sec:protocol}).
+
+\section{Model and Prediction Method}
+\label{sec:method}
+Figure~\ref{fig:framework} shows the final framework. It has three stages.
+
+\paragraph{Stage 1: candidate generation (a budget of 600 products per query).}
+(i) \emph{Sparse retrieval.} A catalog unigram index keeps singleton terms (model numbers, rare
+brand tokens), uses a domain-aware IDF that down-weights words common in reviews (estimated on
+the provided train and test reviews without labels), and doubles title/store terms. Two query
+views are fused by reciprocal rank: a log-tf view of the concatenated reviews (``rare'') and a
+``presence'' view that counts a term at most once per review, so that one long review cannot
+dominate the other four. The first 400 products form the base pool.
+(ii) \emph{Word-vector dual encoder.} A 512-dimensional word encoder trained from scratch on the
+fit pairs adds its unseen top-200 products. (iii) \emph{Category coherence.} Query and product
+category distributions from fit-only sparse ridge classifiers fill the remaining budget with the
+most coherent unseen products. Gold products are never inserted.
+
+\Needspace{6\baselineskip}
+\paragraph{Stage 2: complementary scorers over the pool.}
+\begin{itemize}
+\item \emph{Cross-encoder (CE).} \path{cross-encoder/ms-marco-MiniLM-L6-v2} with its pretrained
+relevance head, fine-tuned on fit queries. Input: the five reviews with equal token budgets,
+then the product text, at most 512 tokens.
+\item \emph{LightGBM LambdaRank (LTR)~\cite{lightgbm}.} 104 base features (per-review and whole-query BM25/TF-IDF
+statistics, title character similarity, rare-term and numeric-token coverage, 19 category-pair
+features, 8 word-encoder cosine statistics and a word retrieval rank), each also as a within-query z-score and percentile
+over the 400 LTR candidates (312 features).
+\item \emph{Frozen E5.} \texttt{intfloat/e5-base-v2} without fine-tuning: mean-pooled,
+L2-normalised embeddings with ``query:''/``passage:'' prefixes.
+\item \emph{Retrieval ranks} from Stage 1 (sparse, word encoder, category).
+\end{itemize}
+
+\paragraph{Stage 3: weighted reciprocal-rank fusion.}
+Each source $s$ ranks the products it scored; the final score of product $p$ is
+\begin{equation}
+  S(p) \;=\; \sum_{s} w_s \,\frac{\mathbb{1}[p \text{ scored by } s]}{31 + \rk_s(p)},
+\end{equation}
+with ranks starting at 0. A product a source never scored contributes nothing for that source;
+no rank is invented. Ties keep pool order. The selected weights are sparse 1, word 0.5,
+category 0.25, CE 1, LTR 1 and E5 0.5. The ten highest-scoring products are submitted.
+
+\paragraph{Rationale.}
+The signals fail differently. Sparse retrieval is precise on model numbers but brittle to
+paraphrase; the word encoder and E5 capture paraphrase but blur fine-grained variants; the
+category signal separates product types; the CE reads reviews and product text jointly; the LTR
+model learns how much to trust each lexical cue per query. Rank fusion is robust to the very
+different score scales of these models and needs only a handful of weights, which limits
+overfitting of the dev split.
+
+\begin{figure}[t]
+\centering\small
+\fbox{\begin{minipage}{0.44\linewidth}\centering Five reviews (one query)\end{minipage}}\hfill
+\fbox{\begin{minipage}{0.44\linewidth}\centering Catalog: title, store, features, description\end{minipage}}\\[2pt]
+$\Downarrow$\\[1pt]
+\fbox{\begin{minipage}{0.92\linewidth}\centering
+\textbf{Stage 1: candidates (600)}\\
+sparse RRF (rare + presence) top 400 \;$\cup$\; word encoder top 200 \;$\cup$\; category fill
+\end{minipage}}\\[2pt]
+$\Downarrow$\\[1pt]
+\fbox{\begin{minipage}{0.92\linewidth}\centering
+\textbf{Stage 2: scorers}\\
+fine-tuned MiniLM CE \;$\mid$\; LightGBM LambdaRank (312 OOF features) \;$\mid$\; frozen E5 cosine\\
+\;$\mid$\; sparse rank \;$\mid$\; word-encoder rank \;$\mid$\; category rank
+\end{minipage}}\\[2pt]
+$\Downarrow$\\[1pt]
+\fbox{\begin{minipage}{0.92\linewidth}\centering
+\textbf{Stage 3}: weighted reciprocal-rank fusion $\sum_s w_s/(31+\rk_s)$ $\Rightarrow$ top 10 product IDs
+\end{minipage}}
+\Description{Three stacked boxes: candidate generation, complementary scorers, and weighted
+reciprocal-rank fusion producing ten product IDs.}
+\caption{Framework of the final solution, from the five reviews and the product metadata to
+the ten submitted product IDs.}
+\label{fig:framework}
+\end{figure}
+
+\section{Training Process}
+\label{sec:training}
+\paragraph{Using the five reviews.}
+Every component treats the bundle as five pieces of evidence rather than one long document. The
+sparse ``presence'' view counts each term once per review; the CE and E5 inputs give each review an
+equal head-and-tail token budget so that no review is truncated away; the LTR features include
+per-review mean, maximum, minimum and standard deviation of each similarity; the word encoder is
+trained on random subsets of one to five reviews, which acts as data augmentation.
+
+\paragraph{Objectives.}
+\emph{Word encoder:} initialised by a paired SVD of reviews and metadata, then trained with an
+in-batch contrastive loss with sampled hard negatives and an auxiliary title-only view; exactly
+three epochs. \emph{CE:} listwise softmax cross-entropy over one positive and seven hard negatives
+sampled from the top sparse candidates; AdamW (learning rate $2\times10^{-5}$), mixed precision and
+gradient checkpointing; the epoch is selected on dev. % ROOT-CHECK: CE lr/negative pool as actually run
+\emph{LTR:} LambdaRank (63 leaves, learning
+rate 0.035), training groups of the positive, 32 leading hard negatives and 31 seeded tail
+negatives; 292 fit queries whose product is not in their candidate list are excluded rather than
+having the gold product inserted; early stopping on dev Recall@10 chose 127 trees.
+
+\paragraph{Avoiding train/inference mismatch.}
+Features that depend on supervised descriptors (word encoder, category classifiers) are computed
+\emph{out of fold} for the fit queries: four product-disjoint folds, each with its own word
+encoder and category models trained without that fold's queries and products. Dev and test
+features use the full fit-trained descriptors. Without this, fit features would be in-sample and
+the ranker would over-trust them.
+
+\section{Experimental Protocol and Provenance}
+\label{sec:protocol}
+\paragraph{Split.} The 20,000 labelled queries are split by product with seed 42 into 16,000 fit,
+2,000 dev and 2,000 audit queries; every product occurs in one query only, so the splits are
+product-disjoint. Only the fit labels supervise models. The audit split is not evaluated in this
+work. Retrieval always searches the full 50,000-product catalog.
+
+\paragraph{Selection bias.} Dev chose epochs, early-stopping points, the candidate budget and the
+fusion weights. Dev numbers are therefore optimistic; our previous pipeline lost about 0.019 between
+dev (0.679) and the public leaderboard (0.66018). A fresh Kaggle score is required before any claim
+about the new system.
+
+\paragraph{Pretrained models.} Both checkpoints are pinned by revision and file hash:
+\path{cross-encoder/ms-marco-MiniLM-L6-v2} (revision \texttt{233902d}, trained on MS
+MARCO~\cite{minilmcard}) and \texttt{intfloat/e5-base-v2} (revision \texttt{f52bf8e}, fine-tuned on
+NLI, MS MARCO and NQ~\cite{e5}). The publishers document no Amazon-product-specific fine-tuning; this assessment relies on their model descriptions.
+
+\paragraph{Reproducibility.} Seeds are fixed for Python, NumPy and PyTorch (42). Every stage
+records SHA-256 hashes of the input data files, code, model files and outputs, and refuses to run
+on mismatched artifacts; long jobs resume from hash-checked checkpoints. A final refit on all
+labelled queries, if used, keeps the dev-selected settings and records a lineage file linking each
+dev-selected checkpoint to its refitted counterpart. The repository README and run script list
+the stages in order. % ROOT-CHECK: README/.sh final names
+
+\section{Results}
+\begin{table}[t]
+\caption{Development Recall@10 (2,000 dev queries; selection-biased). ``Pool'' rows rank only
+inside the 600-product pool. R@1/R@200 where available.}
+\label{tab:dev}
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & R@10 & R@1 & R@200 \\
+\midrule
+\multicolumn{4}{l}{\emph{Single components}}\\
+Sparse RRF (rare + presence), pool ranking & 0.5405 & -- & -- \\
+Word encoder, 3 epochs, full catalog & 0.513 & -- & 0.9585 \\
+Frozen E5, full catalog & 0.4995 & 0.2295 & 0.909 \\
+MiniLM CE, frozen (epoch 0) & 0.2565 & -- & -- \\
+MiniLM CE, fine-tuned epoch 1 & 0.566 & 0.272 & -- \\
+MiniLM CE, epoch 2 (rejected) & 0.550 & -- & -- \\
+LightGBM LambdaRank, 312 features & 0.584 & -- & -- \\
+\midrule
+\multicolumn{4}{l}{\emph{Fusions (weights selected on dev)}}\\
+Sparse + word + category & 0.6245 & -- & -- \\
++ CE & 0.6735 & -- & -- \\
++ CE (CE weight 1.5) & 0.6785 & -- & -- \\
++ CE + frozen E5 & 0.690 & -- & -- \\
++ CE + LTR & 0.686 & -- & -- \\
+Six sources, CE over 400 candidates & 0.701 & -- & -- \\
+\textbf{Six sources, CE over 200 candidates (final)} & \textbf{0.7035} & -- & -- \\ % ROOT-CHECK: CE200/CE400 wording
+\midrule
+Previous pipeline (Oct.~28) & 0.679 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Kaggle public leaderboard Recall@10. Placeholders are deliberately left until the
+submissions are made; no value is estimated.}
+\label{tab:kaggle}
+\small
+\begin{tabular}{llc}
+\toprule
+Method & Notes & Kaggle R@10 \\
+\midrule
+BM25 & sparse baseline & \nym \\
+Dense retrieval & bi-encoder baseline & \nym \\
+Fine-tuning with learning to rank & frozen-backbone residual heads & \nym \\
+Final six-source fusion & this work & \nym \\
+\midrule
+Previous pipeline (Oct.~28) & user-reported, not re-fetched & 0.66018 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:dev} lists development results; Table~\ref{tab:kaggle} is the required
+leaderboard comparison. The candidate pool is the foundation: the 400 sparse candidates contain the
+correct product for 95.05\% of dev queries, adding the word encoder's candidates raises this to
+98.3\%, and the category fill to 98.7\%. Each second-stage source adds information the others lack:
+CE alone (0.566) and LTR alone (0.584) are weaker than the three retrieval ranks fused (0.6245),
+yet each improves the fusion, and the six-source fusion reaches 0.7035.
+% NN row intentionally omitted from the final method: see Section 6.
+
+\section{Error Analysis and Discussion}
+\paragraph{Where the errors are.} With 98.7\% pool coverage and 0.7035 Recall@10, about 1.3\% of
+dev queries (26) fail because the correct product is never retrieved, while about 28\% (567) fail
+because it is retrieved but ranked below 10th. The remaining headroom is therefore mainly in
+ranking, not in recall.
+
+\paragraph{Gains and rejected attempts.} The final fusion improves on the previous pipeline by
+0.0245, i.e.\ 49 more dev queries answered correctly; this margin is small relative to the
+selection bias. Several attempts were rejected on dev: a second CE epoch overfitted (0.550 vs
+0.566); a closed-form ridge adapter on E5 query vectors never beat the untouched E5 (0.4995); and a
+residual pair MLP on frozen E5 vectors scored 0.4805 Recall@10 inside the pool versus 0.5105 for its
+frozen baseline. A neural ranker over the 312 LTR features is still training (standalone 0.6745 at
+epoch 4); it is not part of the reported fusion.
+
+\paragraph{Limitations.} All second-stage gains are measured on a dev split that also chose the
+fusion weights. Near-duplicate listings can differ in size, colour or bundle size. Rank evidence
+alone does not establish which attribute caused a particular error; an attribute-level manual
+inspection is needed to assess that hypothesis.
+
+\section{Case Study}
+\InputIfFileExists{report_cases.tex}{}{\noindent\textit{Numeric case evidence pending.}}
+In the success case, the gold title has more token support than the first-ranked title in four
+of five reviews, although the first review alone favours the competing title. CE and the tree
+both place the gold item second, while sparse retrieval places it twelfth; complementary
+evidence moves it safely into the top ten. In the failure case, the wrong first-ranked title
+has greater overlap in four reviews and ties in the fifth. CE still places the gold item ninth,
+but the sparse, word, tree and E5 sources place it below tenth, and fusion moves it to
+fourteenth. Thus agreement between imperfect sources can override a correct individual
+ranking; overlap counts alone cannot establish which distinguishing attribute is missing.
+
+\section{Conclusion}
+A recall-oriented candidate stage plus complementary rankers fused by weighted reciprocal rank
+raises development Recall@10 from 0.679 to 0.7035. Whether this transfers to the test set is
+not yet known; the required Kaggle comparisons are pending.
+
+\begin{thebibliography}{3}
+\bibitem{e5} Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Daxin Jiang, Rangan
+Majumder, and Furu Wei. 2022. Text Embeddings by Weakly-Supervised Contrastive Pre-training.
+arXiv:2212.03533. Model card: \url{https://huggingface.co/intfloat/e5-base-v2}.
+\bibitem{minilmcard} Model card: \path{cross-encoder/ms-marco-MiniLM-L6-v2}.
+\url{https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2}.
+\bibitem{lightgbm} Guolin Ke, Qi Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei
+Ye, and Tie-Yan Liu. 2017. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In
+\emph{Advances in Neural Information Processing Systems 30}.
+\end{thebibliography}
+
+\end{document}

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-20T13:30:00+09:00",
+  "updated_at": "2026-11-20T13:38:00+09:00",
   "split": "Existing seed42 fit16000/dev2000; audit not evaluated",
   "selection_biased_dev": true,
   "kaggle_public_best_user_reported": 0.66018,
@@ -120,6 +120,44 @@
       "oof_fit_features": true,
       "selection_biased_dev": true,
       "train_queries": 15708
+    },
+    "six_source_ce400_lgbm_e5": {
+      "best": {
+        "category": 0.25,
+        "ce": 1.0,
+        "dev_recall_at_10": 0.701,
+        "e5": 0.5,
+        "ltr": 1.0,
+        "sparse": 1.0,
+        "word": 0.5
+      },
+      "selection_biased": true,
+      "receipt": "gpu_runs/multi_ce_ltr_e5_nov20_v1/dev_receipt.json"
+    },
+    "six_source_ce200_lgbm_e5": {
+      "best": {
+        "category": 0.25,
+        "ce": 1.0,
+        "dev_recall_at_10": 0.7035,
+        "e5": 0.5,
+        "ltr": 1.0,
+        "sparse": 1.0,
+        "word": 0.5
+      },
+      "selection_biased": true,
+      "receipt": "gpu_runs/multi_ce200_ltr_e5_nov20_v1/dev_receipt.json"
+    },
+    "e5_ridge_adapter": {
+      "selected_mix": 0,
+      "baseline_dev_recall_at_10": 0.4995,
+      "adaptation_rejected": true,
+      "receipt": "gpu_runs/e5_adapter_v1/dev_receipt.json"
+    },
+    "nn312": {
+      "state": "training",
+      "epoch1_dev_recall_at_10": 0.6625,
+      "epoch2_dev_recall_at_10": 0.6675,
+      "fit_only_oof": true
     }
   },
   "evidence": {
@@ -134,5 +172,5 @@
   "new_kaggle_submission": false,
   "historical_csv_unchanged": true,
   "target_0_80_achieved": false,
-  "new_primary_dev_best": 0.69
+  "new_primary_dev_best": 0.7035
 }

@@ -1,6 +1,115 @@
 # DATA304 Final Project: Review-to-Product Retrieval
 
-Five reviews identify one unknown product among 50,000 catalog entries. The pipeline returns ten distinct product IDs per query. All review processing happens locally, with no external LLM inference calls.
+## November 20 active experiment
+
+The November 19 Colab VM expired before its final archive was recovered. Its
+standalone dense CSV and numeric results survive, but the trained 0.426 dense
+and partially trained 0.5575 cross-encoder checkpoints are unavailable. These
+are development results and do not replace the user-reported 0.66018 Kaggle best.
+
+`gpu_ce_pretrained.py` starts from the actual pretrained relevance head of
+`cross-encoder/ms-marco-MiniLM-L6-v2`, revision
+`233902d25c440f23af6f7d6e94d2946bac0bee0a`. Its publisher documents MS MARCO
+Passage Ranking training. The downloaded weights were independently checked
+against that revision's Hub LFS SHA-256 (`model_provenance_ce.json`). The new
+pipeline uses only the supplied project data for additional training.
+
+The new sparse 400-candidate pool has **0.9505 development candidate recall**.
+Independent category support reaches 0.659 query / 0.7935 metadata classification
+accuracy; sparse/category rank fusion reaches 0.5625 development Recall@10.
+These measurements are different metrics and are not Kaggle scores.
+
+```bash
+python gpu_ce_pretrained.py --run-dir gpu_runs/ce_v1 download-model
+python gpu_ce_pretrained.py --data-dir ../project_release/project_release --run-dir gpu_runs/ce_v1 prepare
+python gpu_ce_pretrained.py --data-dir ../project_release/project_release --run-dir gpu_runs/ce_v1 train --epochs 2 --batch-size 2 --grad-accum 8 --eval-batch-size 64
+```
+
+Copy and verify the model/prepared archive before training. On this machine,
+`colab_checkpoint_sync.py` uses the already authenticated WSL Ubuntu CLI to
+mirror checkpoint manifests and model files while the kernel is busy:
+
+```powershell
+python colab_checkpoint_sync.py --session final-gpu-20261120 --remote-run /content/final_gpu_20261120/runs/pretrained_ce_v1 --local-dir output/pretrained_ce_v1_backup watch
+```
+
+The 340,366,122-byte initial replay archive was downloaded and hash-verified
+before the new run started; the live mirror also verified the initial checkpoint.
+The run evaluates frozen epoch zero and includes it in selection, then trains on
+16,000 fitting queries only. Dev/test pools never contain injected gold items.
+Full dev score matrices are exported with ordered query IDs, checkpoint identity,
+input hashes and scoring configuration for later category fusion without another
+GPU scoring pass. No audit score is used for selection. Training and score
+improvements remain unmeasured until the run produces its receipts.
+
+The isolated CPU word-encoder run `gpu_runs/words_nov20_v1` completed three
+epochs: selected epoch 3 reaches **0.513 development Recall@10** and **0.9585
+Recall@200**. Its test retrieval was generated with the frozen selection and
+verified ordered query IDs and model/data hashes. A separately declared six-epoch
+trial selected epoch 5 at 0.5145 Recall@10, but its Recall@200 fell to 0.9445;
+candidate expansion therefore uses the three-epoch model. These are component
+development results, not a new final system or leaderboard result.
+
+Python source bytes are preserved by `.gitattributes`, so source-hash checks also
+work when a repository is cloned on a different platform. Replay archives contain
+private derived token arrays and must stay outside the GitHub source submission.
+`colab_transport.py` passes native arguments and redacts runtime proxy tokens in
+service errors. The current run is tracked in `PM_STATUS.txt`.
+
+## November 19 GPU experiment (unmeasured)
+
+The new target is public Recall@10 above 0.80. The current best remains the
+user-reported 0.66018; no new GPU score or improvement is claimed.
+`PM_STATUS.txt` tracks the review, and `GPU_EXPERIMENT_PLAN.json` records the
+first experiment before training. Historical CSVs and evaluation records are preserved.
+
+The independent `gpu_experiment.py` pipeline updates the full pinned MS MARCO
+MiniLM transformer with contrastive learning and lexical hard negatives. It uses
+longer, balanced review inputs, development-only checkpoint selection and retrieval
+against the entire catalog. This is a new experimental method, not a replacement
+for the historical October 28 reproduction chain.
+
+Build the private Colab input package and notebook with:
+
+```bash
+python prepare_gpu_colab.py --data-dir ../project_release/project_release
+```
+
+Open `output/gpu_colab/Final_GPU_Experiment.ipynb` in a GPU Colab runtime and upload
+`output/gpu_colab/final_gpu_input.zip` when prompted. The archive includes supplied
+project data and must stay private; it is not the GitHub submission package.
+All archived inputs are hash-verified on extraction. The notebook processes reviews
+in the user-authorized Colab runtime and makes no external LLM inference calls.
+The existing CPU pipeline below processes reviews on the local computer.
+Use a mounted private Drive directory for `RUN` if checkpoints must survive runtime
+deletion. Capture the actual GPU environment and validation receipts before reporting
+performance. The user's existing Colab CLI was found in WSL Ubuntu at
+`/home/pure3/.local/bin/colab` (version 0.7.5), with working authentication.
+The CLI session `final-gpu-20261119` was provisioned and a Tesla T4 with 14.56 GiB
+of memory was verified by remote PyTorch execution. `colab_launch.py` runs the
+first one-epoch pilot (two lexical negatives per query), then development
+evaluation and prediction. Its artifacts are under
+`/content/final_gpu_20261119/runs/minilm_full_pilot_1epoch` on that VM.
+`colab sessions`, `colab status -s final-gpu-20261119` and
+`colab log -s final-gpu-20261119` inspect execution. Download completed artifacts
+before releasing the VM; `/content` is ephemeral. No new Kaggle score is claimed here.
+
+The first GPU pilot completed at **0.426 development Recall@10**, versus its
+frozen long-input baseline of **0.287**. Both are local development measurements,
+not Kaggle scores; see `GPU_PILOT_RESULTS.json`. The historical final ensemble's
+0.679 development score remains higher, so the standalone pilot does not replace it.
+
+`gpu_crossencoder.py` adds a separate joint review/metadata listwise reranker.
+It uses the same pinned pretrained checkpoint and reads the completed first-stage
+run without changing it. Run `self-test`, then `prepare`, `train`, `evaluate`,
+and only a development-improving `predict`, with `--data-dir`, `--retrieval-run`
+and `--run-dir`. `colab_ce_launch.py` starts a two-epoch pilot and gates test
+prediction on improving the historical development score. Use `colab exec
+--timeout 7200` for long jobs; the default reply timeout is 30 seconds.
+Cross-encoder measurements are pending. Private replay archives include derived
+token arrays and models and must remain outside the GitHub submission.
+
+Five reviews identify one unknown product among 50,000 catalog entries. The pipeline returns ten distinct product IDs per query. The historical CPU pipeline processes reviews locally; the new GPU experiment runs in the user-authorized Colab runtime. Neither pipeline makes external LLM inference calls.
 
 ## October 28 candidate
 

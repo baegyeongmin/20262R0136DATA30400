@@ -1,6 +1,7 @@
 .venv/
 cache/
 models/
+gpu_runs/
 output/
 __pycache__/
 *.pyc

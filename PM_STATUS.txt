@@ -1,0 +1,128 @@
+Final project PM — 2026-11-19
+
+Objective: improve final project grade; user requests targeting >0.80 Kaggle Recall@10.
+Leaderboard >0.80 is user-reported context, not an independently verified score.
+Current best: user-reported public 0.66018, dev 0.6790. No new score claimed.
+Preserved file: output/oct28/2025320605_final.csv
+SHA256: 5094c5cc5e49555816a4dbbe32a16e9287c1faf0f34b361472e188b9b2304874
+Full CSV contract verification passed 2026-11-19 (19,858 rows, 10 distinct valid products).
+
+Assessment
+1. Existing transformer is frozen; only projection heads, word models and rankers learned.
+   First GPU experiment: full transformer contrastive fine-tuning with lexical hard negatives.
+2. Prior candidate coverage is 97.2% at 400 on dev; ranking quality is a major bottleneck.
+   Next experiment after retrieval baseline: supervised review/metadata cross-encoder reranking.
+3. Caches/models were deliberately purged. Existing best can be submitted but replay needs rebuild.
+4. Grade: performance 50%, report 50%, extra credit 2% for >=10 commits.
+   Local repository currently has 33 commits, but no configured GitHub remote was found.
+   Need real Kaggle scores for BM25, dense, LTR; English <=8 page report, framework figure,
+   success/failure case analysis, required template and official submission account identity.
+   Do not invent missing scores or claim local validation equals Kaggle performance.
+
+Assignments (Herdr agents in course workspace w10)
+- PM: review rubric/source, validate artifacts, package Colab, integrate and test changes.
+- final-research (Claude, w10:p2): source-only research critique; PM_RESEARCH_REVIEW.txt.
+- final-gpu (Codex, w10:p3): independent gpu_experiment.py; synthetic checks and syntax.
+  Neither agent may read raw datasets/reviews into agent context.
+
+Execution constraints
+- Supplied data only. No Amazon-fine-tuned public model; verify model source.
+- Existing pinned MS MARCO MiniLM checkpoint documented training on MS MARCO Passages:
+  https://huggingface.co/sentence-transformers/msmarco-MiniLM-L6-cos-v5/blob/14ca9be4bbcf1402eac0f43a2e2ccb6e0f994ba3/README.md
+- Review text and summaries remain in local/Colab computation, never external LLM inference/logs.
+- Keep existing seed42 product-disjoint split. Tune on dev only; old audit is already inspected.
+- Evaluate retrieval against full 50,000 catalog; no gold injection at validation/inference.
+- New run directories and explicit source/data hashes; do not overwrite historical results.
+
+Colab connection — corrected after user clarified CLI
+Existing authenticated CLI: WSL Ubuntu /home/pure3/.local/bin/colab v0.7.5.
+Windows PATH searches did not cover WSL; the CLI had already been installed there.
+Windows google-colab-cli v0.8.0 was also installed during diagnosis; remote work uses WSL.
+Initial server sessions: 0; compute-unit balance: 0.00.
+Provisioned final-gpu-20261119 successfully with T4 despite zero purchased-unit balance.
+Remote probe passed: Python3.13.16, torch2.14.1+cu130, Tesla T4, 14.563GiB, CUDA available.
+Private 63MB input package uploaded to /content/final_gpu_input.zip.
+colab_launch.py starts dependencies, synthetic checks, data preparation, one-epoch
+fit-only pilot (2 hard negatives), dev evaluation and prediction. No audit evaluation.
+Remote run path: /content/final_gpu_20261119/runs/minilm_full_pilot_1epoch.
+Actual training progress and metrics must be read from logs; do not infer completion.
+Local checks: synthetic self-test 10/10, parser 10 cases (agent), script/notebook syntax,
+archive integrity and all eight archived source/data hashes passed. GPU training was
+unmeasured at launch; completed pilot results are recorded below.
+
+First pilot completed
+- Measured dev Recall@10: frozen long-input .287; full-transformer epoch1 .426.
+- Dev Recall@1: .103 -> .181. This is not a Kaggle score.
+- All 19,858 new standalone prediction rows passed local contract verification.
+- New CSV SHA256: 122057a92fdb55d007147334106b52443974fb0bd2319b9df84a82f50c1eacce
+- GPU_PILOT_RESULTS.json contains measured receipts; old best remains selected.
+- CLI's default 30-second reply timeout caused a client error after pipeline_complete=1.
+  Remote numeric receipts and the fully validated CSV confirm successful completion.
+  Future long CLI exec calls use --timeout 7200; do not rerun completed stages blindly.
+
+Second stage — November 19, interrupted
+- gpu_crossencoder.py: same pinned MiniLM, listwise joint review/metadata reranker.
+- Claude implemented; Codex reviewed; PM integrated scoring-batch, code-hash and
+  crash-window resume fixes. Final synthetic self-test: 12/12.
+- Remote run: /content/final_gpu_20261119/runs/crossencoder_pilot_2epochs
+- Launch: colab_ce_launch.py, CLI tool session 45865 on this root turn.
+- 100 candidates, two epochs, query microbatch2 / accumulation8, eval64 pairs.
+- Prediction only if new dev R@10 > historical final .679; no automatic Kaggle upload.
+- Wrapper colab06.sh automatically archives private inference replay artifacts,
+  downloads and hash-verifies them locally, then stops the owned T4 runtime.
+  Optimizer last.pt is excluded from replay archive; resume after shutdown is not retained.
+- Archive destination: output/gpu_colab/gpu_replay_private.tar.gz (private tokens/models).
+  Do not publish this private archive to GitHub. Raw project JSON datasets excluded.
+- Observed epoch1 dev R@10 .5575, R@1 .259. The runtime later expired.
+  No completed cross-encoder recipe or its weights were recovered. 0.80 remains unmet.
+
+November 20 continuation
+- User explicitly requested continued score improvement.
+- No active old session remained. Old local colab06 clients were stopped; a new
+  authenticated T4 session final-gpu-20261120 was provisioned and CUDA verified.
+- New model: genuine pretrained relevance classifier cross-encoder/ms-marco-MiniLM-L6-v2,
+  revision233902d25c440f23af6f7d6e94d2946bac0bee0a. Publisher documents MS MARCO.
+  Its safetensors SHA256 was independently verified against pinned Hub LFS metadata.
+- New source gpu_ce_pretrained.py; preserves trained relevance head, uses sparse RRF400
+  and same fit/dev split, frozen epoch0 baseline and best-checkpoint selection.
+- Prepare finished: dev candidate@400 .9505, candidate@100 .8525, sparseR@10 .5405.
+  Fit candidate@400 .9556875. No dev/test gold injection; no audit scoring.
+- Category run finished and verified: query accuracy .659, metadata accuracy .7935;
+  category rank fusion with sparse retrieval .5625 vs .5405. This is not final/Kaggle.
+- Category candidate probe (development, no rerank): keep350+categoryfill400 .955;
+  preserve400+categoryfill500 .9645, fill600 .967. Candidate coverage is not R@10.
+- Initial private replay backup (model+prepared+source, no raw datasets) downloaded:
+  output/pretrained_ce_v1_backup/initial_replay.tar.gz, 340366122 bytes,
+  SHA256 82d6d8dce495ed39cc854dc208309a3007ae0c2ad98080529d6deb7e22102168.
+- Live checkpoint mirror verified initial last.pt (90913001 bytes) against remote SHA.
+  Do not run bootstrap/watch simultaneously in the same mirror directory.
+- ACTIVE model CLI tool session61557; mirror52858. Remote run:
+  /content/final_gpu_20261120/runs/pretrained_ce_v1. Two epochs, batch2/accum8,
+  eval64 pairs, save100/log20. Training begins with frozen full-dev scoring.
+- CPU word encoder wrapper gpu_words.py is being prepared by final-gpu, reusing
+  historical SVD512/review-augmentation/title-supervision recipe in an isolated run.
+- Kaggle auth discovery: no existing Windows/WSL credentials/environment found;
+  plugin search returned no Kaggle connection. Do not claim a new public score.
+- Highest submitted public score remains user-reported .66018; existing CSV unchanged.
+
+November 20 daemon-recovery continuation, 11:18 KST
+- Checked remote status before restarting any work: final-gpu-20261120 is BUSY,
+  Tesla T4 at 99% utilization. The original remote training survived the host
+  client restart. No duplicate training was launched.
+- Epoch1 training reached optimizer step1000; full400 development scoring is
+  underway. Only epoch0 .2565 is currently measured for this model.
+- Re-established one live checkpoint mirror (host tool session7763). Verified
+  local last.pt at epoch1/step1000, SHA256
+  f7ab9a15c6988caf04449910889001bf6e085cdbdb13aa02eaa7603884b1ca0f.
+  Remote manifest may be ahead; consult mirror_state.json for actual backups.
+- CPU words3: epoch0 .386/.896, epoch1 .482/.954, epoch2 .498/.9565,
+  epoch3 .513/.9585 (R@10/R@200); best3. Test retrieval completed and verified.
+- Declared words6 trial: best5 R@10 .5145, R@200 .9445. Use words3 for
+  candidate expansion due to its better R@200; no test prediction for words6.
+- HERDR final-research is finishing deterministic candidate expansion plus
+  sparse/word/category retrieval fusion. final-gpu is implementing an isolated
+  fourfold product-OOF rich-feature LambdaRank rebuild. Neither reads raw review
+  data into agent context. Root executes real data processing locally/Colab.
+- Re-ran pretrained CE synthetic checks7 and mirror synthetic checks10: passed.
+- Host RAM16GB with ~3GB free; memory-bound phases must be staged. Active
+  model source dependencies remain byte-identical to prepared source hashes.

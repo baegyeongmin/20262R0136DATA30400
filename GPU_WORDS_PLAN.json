@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-20",
+  "reason": "CPU word dev R@10 rose .386,.482,.498,.513 through3epochs; testlabelsneverused",
+  "next_run": "gpu_runs/words_nov20_6epochs",
+  "epochs": 6,
+  "pool_size": 100,
+  "dim": 512,
+  "selection": "developmentRecall@10; preserve3epochcandidate; no audit use"
+}

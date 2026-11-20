@@ -1,0 +1,15 @@
+{
+  "declared_at": "2026-11-20T12:47:00+09:00",
+  "stage": "Frozen-model probe first; no performance result claimed",
+  "model_provenance": "model_provenance_e5.json",
+  "run": "e5_probe_v1",
+  "encoding": "Masked mean pooling and L2, query/passage prefixes, balanced five-review tokens, max512, float16 CUDA batch64",
+  "first_stage": "Encode products50000 and dev2000, measure exact full-catalog retrieval and export scores on fixed parent600 pool",
+  "fit_and_test_condition": "Proceed if frozen devR10>=0.30 or adding its score source improves the current fixed-grid fusion .6785",
+  "additional_features": "Frozen vectors can be used on original fit rows without descriptor label leakage; any category heads require original four product OOF folds",
+  "audit_encoded_or_evaluated": false,
+  "weights_updated": false,
+  "additional_datasets": false,
+  "selection_biased_dev": true,
+  "expected_score": null
+}

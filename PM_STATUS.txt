@@ -159,3 +159,66 @@ November 20 11:36 KST actual results / active jobs
   score expanded600 dev only (64pair batches,64query resumable chunks), then
   download/verify dev_scores.npz for fusion. DO NOT run until T4 training is idle.
 - Actual public best .66018 remains unchanged; no new Kaggle auth or result.
+
+November 20 12:02 KST continuation
+- User asked current score, then explicitly requested stronger results. Reported
+  public best .66018; historical dev .679; new late fusion .6735. No false gain.
+- T4 original2epoch training reached step2000 at11:47; final development
+  evaluation is running. Do not launch another GPU job until selection is ready.
+- CPU fold0 completed4000 feature rows, then fold1 (secondfold) word training
+  began. No interruption or source edits. RSS reclaim was observed, so do not
+  interrupt a healthy job for the optional memory-policy wrapper.
+- Root fixed CPU archiving's relative-receipt-path bug in future launch wrapper.
+  The LIVE old wrapper is unchanged; independent uploaded
+  /content/colab_cpu_archive_folds.py was launched via SSH/nohup and creates
+  immutable per-fold archives. It exits after4; do not launch duplicates.
+  Old publisher sees the archives and mirrors them normally thereafter.
+- Verified local CPU fold0 archive: output/ltr_cpu_nov20_backup/archives/fold_0.tar.gz,
+  483993065 bytes, mirror_state has its expected remote SHA. Models preserved.
+- Optional gpu_ltr_memory_runner.py is source-only and for a NEW resumed process
+  after code9 ONLY. Does not change frozen LTR source/fingerprints, records its
+  separate memory policy. Not used in current live CPU process.
+- Secondary meta calibration was predeclared in GPU_META_PLAN.json. Fixed100tree
+  four-fold calibration over2000dev labels gave OOF .615 versus frozen .6735.
+  REJECTED, no further parameter tuning/test prediction; original16k LTR unaffected.
+  This is NOT primary-dev or independent validation. Source gpu_meta_fusion.py;
+  receipt gpu_runs/meta_ce_epoch1_nov20_v1/protocol.json. Synthetic5checks passed.
+- New NN source gpu_neural_rerank.py completed (SHA
+  a010c809aea603aef1b88962b1e24348e957a32281618960ea25ea5adf81eea3).
+  Reuses exact next_neural AST recipe plus refined hard/full loss, EMA/schedule,
+  fixed12epochs and resume safeguards. Requires completed LTR run/predict artifacts;
+  NOT launched yet. Claude source review requested, old dependencies frozen.
+- Codex is implementing isolated gpu_ce_view_continue.py, source-only, plan in
+  GPU_CE_VIEWS_PLAN.json. Two additional warmstart epochs, lr1e-5, random1..5
+  review training views, full5 eval, no audit/new data. Root to review/tests before
+  launching after original CE finishes. New run/checkpoint mirror must be separate.
+- Epoch1 original CE checkpoint separately preserved at
+  output/pretrained_ce_v1_backup/checkpoints/epoch1_selected.pt (0b128...fe2c8),
+  so later best updates cannot erase this measured model.
+- Colab balance probe: no remaining prepaid compute units. No purchase or
+  higher-tier GPU request was made. Existing T4+CPU remain active.
+- Ego read-only Kaggle check: saved competition URL and homepage returned404.
+  No score independently fetched. Browser space2 finished/closed, no pending UI.
+- Update 2026-11-20 13:29 KST:
+  Best NEW primary dev .6900 (historical .6790), no new Kaggle submission;
+  user-reported public remains .66018. CE1+E5+sparse+word+category weights
+  S1 W1 C.5 CE1 E5.5, receipt gpu_runs/late_ce_e5_nov20_v1.
+  The CLI slot named LTR in that ablation contains FROZEN E5 COSINES, not LTR.
+  CE epoch2 .550 < epoch1 .566: epoch1 selected and separately backed up.
+  Old T4 reclaimed; restored exact step2000 checkpoint to new free T4
+  final-gpu-recover-20261120 / gpu-t4-s-ass1c0-2hq24qfu9jw0k, finished eval.
+  Never use old GPU session name/proxy: SSH can silently allocate CPU if missing.
+  New T4: frozen E5 products/fit/dev/test all DONE. Fullcatalog E5 dev R10 .4995,
+  R200 .909. Current CE1 scoring SWC-top200 dev, preserving parent600 for fusion.
+  CPU final-cpu-20261120 assignment m-s-use1b8-1hzxcd575i9u5: original LGBM
+  complete, dev .584, selected127 trees; CE+LGBM fusion .686 (not new best).
+  Original NN312 train ACTIVE, batch64, fit16k OOF only, max12epochs/EMA.
+  Extra53/E5+47 feature code synthetic-tested, not yet actual jobs.
+  CPU REST uploads/downloads now500; CLI exec+SSH still work. SCP via CLI proxy
+  recovered LGBM dev+selection; sealed6.29GB feature archive copying locally.
+  Four OOF fold models already verified local; ranker archive queued next.
+  Never parallel two SSH proxies to same runtime (HTTP429); CLI exec is separate.
+  E5 transfer archive ready298423395 bytes, public weights excluded; local download
+  in progress. Public E5 cache prefetch started on CPU (needed for load_encoded).
+  Source-only agents: Codex generalized CE+LTR+E5 fusion; Claude frozen E5 ridge
+  query adapter with sealed numeric-only portable export. Root runs actual data.

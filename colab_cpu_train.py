@@ -52,7 +52,9 @@ def publish():
                     if (directory / 'initial.json').exists(): paths.append(directory / 'initial.json')
                     for stamp in ['word.json', 'category.json']:
                         for path, expected in json.loads((directory / stamp).read_text())['artifacts'].items():
-                            assert sha(Path(path)) == expected
+                            artifact = Path(path)
+                            if not artifact.is_absolute(): artifact = directory / artifact
+                            assert artifact.resolve().is_relative_to(directory.resolve()) and sha(artifact) == expected
                     tmp = target.with_name(name + '.tmp')
                     with tarfile.open(tmp, 'w:gz', compresslevel=1) as out:
                         for path in paths:

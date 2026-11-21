@@ -387,6 +387,27 @@ def self_test():
         bad = copy.deepcopy(exports); bad["files"].pop("nn/best.pt")
         fails(lambda: cpu_files(cp, bad)); checks += 1
         (cpu_dir/"nn/best.pt").write_bytes(b"tamper"); fails(lambda: cpu_files(cp, exports)); checks += 1
+        (cpu_dir/"nn/best.pt").write_bytes(b"synthetic")
+        ready={"model_forward_probe_rows":64,"score_max_abs_diff":0,
+            "training_array_bytes_verified":False,"refit":False}
+        attested={"model_forward_on_test_features":True,"training_array_bytes_verified":False,
+            "normalization_refitted":False}
+        deployed=copy.deepcopy(exports)
+        for name,value in (("deployment_ready.json",ready),("inference_attestation.json",attested)):
+            path=cpu_dir/"nn"/name;pack.immutable_json(path,value)
+            deployed["files"]["nn/"+name]={**pack.file_record(path),
+                "remote":"/synthetic/runs/neural_rerank_v1/"+name}
+        deployed.update(training_array_bytes_verified=False,model_forward_probe_rows=64,score_max_abs_diff=0,
+            deployment_ready_sha256=deployed["files"]["nn/deployment_ready.json"]["sha256"],
+            nn_inference_attestation_sha256=deployed["files"]["nn/inference_attestation.json"]["sha256"])
+        deployed.pop("training_ready_sha256")
+        pack.need(len(cpu_files(cp,deployed))==17);checks+=1
+        bad=copy.deepcopy(deployed);bad["files"].pop("nn/inference_attestation.json")
+        fails(lambda:cpu_files(cp,bad));checks+=1
+        bad=copy.deepcopy(deployed);bad["training_array_bytes_verified"]=True
+        fails(lambda:cpu_files(cp,bad));checks+=1
+        bad=copy.deepcopy(deployed);bad["score_max_abs_diff"]=.01
+        fails(lambda:cpu_files(cp,bad));checks+=1
         # Remote verification state is independent of an observed manifest.
         mirror = root/"mirror"; mirror.mkdir(); (mirror/"adapter_best.pt").write_bytes(b"synthetic")
         record = pack.file_record(mirror/"adapter_best.pt")

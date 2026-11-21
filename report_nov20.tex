@@ -203,10 +203,15 @@ NLI, MS MARCO and NQ~\cite{e5}). The publishers document no Amazon-product-speci
 
 \paragraph{Reproducibility.} Seeds are fixed for Python, NumPy and PyTorch (42). Every stage
 records SHA-256 hashes of the input data files, code, model files and outputs, and refuses to run
-on mismatched artifacts; long jobs resume from hash-checked checkpoints. A final refit on all
-labelled queries, if used, keeps the dev-selected settings and records a lineage file linking each
-dev-selected checkpoint to its refitted counterpart. The repository README and run script list
-the stages in order. % ROOT-CHECK: README/.sh final names
+on mismatched artifacts; long jobs resume from hash-checked checkpoints. No refit on all 20,000
+labelled queries was used: the selected models retain the original fit/dev separation.
+The saved-score replay is distinguished from fresh model inference in the repository README.
+For deployment after a runtime restart, the original LTR engine regenerates the test features;
+the selected NN uses its unchanged forward function and saved fit-only normalisation. Under
+NumPy 2.4.6 and PyTorch 2.14.1+cpu with pinned AVX2/Haswell dispatch, all 312 features on 32
+reference dev queries and the archived NN scores on 64 original dev feature rows matched with
+maximum absolute difference zero. The deployment wrapper verifies checkpoint, source, order and
+test-chunk identities, but does not claim to re-verify the omitted fit/dev training-array bytes.
 
 \section{Results}
 \begin{table}[t]

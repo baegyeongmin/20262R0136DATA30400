@@ -68,8 +68,12 @@ original NN predictor with only its input-verification provider scoped to a
 metadata-only deployment path; the original test verifier, NN/LGBM scoring,
 normalization and scoring configuration stay unchanged. It does not build test
 features: retain the completed original LTR test arrays, candidate arrays,
-scores, CSV, prediction receipt and all test-chunk proofs. The current running
-pipeline continues to use its original strict engine; do not switch a live job.
+scores, CSV, prediction receipt and all test-chunk proofs. The November 21 test
+export uses this deployment wrapper after restoring the expired runtime.
+Before inference, all 312 features on 32 reference dev queries and the selected
+NN scores on 64 original dev feature rows were reproduced with maximum
+absolute difference **0**. This numerical parity check makes no new
+label-based selection. Do not switch a live job.
 
 The four fit/dev feature/candidate arrays may be omitted. Keep the original
 LTR run/prepare/selection/ranker/alignment/dev-score files and four fold JSON

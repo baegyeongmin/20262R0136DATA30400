@@ -20,7 +20,7 @@ def runtime():
     control='/tmp/colab_owned_'+hashlib.sha256(value['assignment_id'].encode()).hexdigest()[:12]+'_%r_%h_%p'
     options=['-i',key,'-o','BatchMode=yes','-o','IdentitiesOnly=yes','-o','ConnectTimeout=20',
              '-o','ControlMaster=auto','-o','ControlPersist=120','-o','ControlPath='+control,
-             '-o','StrictHostKeyChecking=accept-new','-o','UserKnownHostsFile=/tmp/final_gpu_resume2_20261120_known_hosts',
+             '-o','StrictHostKeyChecking=accept-new','-o','UserKnownHostsFile=/tmp/colab_known_'+hashlib.sha256(value['assignment_id'].encode()).hexdigest()[:12],
              '-o','ProxyCommand='+proxy]
     return options
 

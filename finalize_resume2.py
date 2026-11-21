@@ -6,7 +6,7 @@ from colab_active_runtime import runtime
 
 ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'output/finalize_resume2'
-ACTIVE={'session':'final-gpu-resume2-20261120','assignment_id':'gpu-t4-s-usw4a1-1g74dzgabbwsl','hardware':'T4'}
+ACTIVE={'session':'final-submit-20261121','assignment_id':'m-s-usw1b9-36f1a9ct64lm1','hardware':'CPU'}
 N=19858
 
 def emit(**v):print(json.dumps(v,sort_keys=True),flush=True)
@@ -93,7 +93,9 @@ def main():
             time.sleep(120)
         if (STATE/'STOP').exists():emit(stop_requested=1);return
         guard()
-        result=remote('exec',['--timeout','120','-f',str(ROOT/'colab_resume2_cpu_exports.py')],180)
+        result=subprocess.run([sys.executable,str(ROOT/'colab_active_runtime.py'),'ssh',
+            str(ROOT/'colab_resume2_cpu_exports.py')],cwd=ROOT,capture_output=True,text=True,
+            encoding='utf-8',errors='replace',timeout=180)
         assert result.returncode==0
         manifest=STATE/'cpu_exports.json'
         assert fetch('/content/resume2_cpu_exports.json',manifest)

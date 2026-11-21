@@ -1,19 +1,22 @@
 # DATA304 Final Project: Review-to-Product Retrieval
 
-## November 20 primary result and reproduction
+## Selected submission and reproduction
 
-The current best **primary development Recall@10 is 0.7035** from the
-sparse/word/category/CE200/LGBM/frozen-E5 fusion. This is selection-biased dev
-performance, **not a Kaggle score**. The **0.66018 Kaggle public best is
-user-reported**. NN epoch 7 reached **0.6815 dev Recall@10** and is still training;
-its final checkpoint and fusion result are not yet known.
+The selected **development Recall@10 is 0.7110**, combining sparse retrieval,
+word embeddings, category coherence, CE200, the selected neural reranker,
+the original LGBM, frozen E5 and query-only LoRA E5. NN training completed;
+the selected epoch-12 raw model reached 0.6865 alone. These repeatedly selected
+dev results are **not Kaggle scores**. The older public best **0.66018 is
+user-reported**; the new system's public score remains unmeasured.
 
-Use [README_NOV20.md](README_NOV20.md) and [run_nov20.sh](run_nov20.sh) for the
-isolated Linux saved-artifact replay and sequential rebuild. Checks so far are
-source-only (`bash -n` and parser checks), not a full retraining reproduction.
-Trained-model archives remain local; exact artifact download links and a Drive
-URL are **not yet published**. Earlier experiment notes and results are retained
-below as history.
+Use [README_NOV20.md](README_NOV20.md) for the selected eight-source saved-score
+replay and its required verified artifacts. [run_submission.sh](run_submission.sh)
+runs that replay without source modifications. It uses precomputed component
+scores, not a fresh model forward or a full retraining. The older
+[run_nov20.sh](run_nov20.sh) documents the prior pipeline's sequential rebuild.
+Final test export, real replay verification and private artifact release are
+being completed; no completion is claimed here before their receipts exist.
+The remaining notes below describe earlier experiments and are historical.
 
 ## November 20 active experiment
 

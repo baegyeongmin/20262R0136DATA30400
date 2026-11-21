@@ -1,3 +1,51 @@
+USER PAUSED ? 2026-11-21 (supersedes all active/resume statements below)
+- USER RESUMED 2026-11-21: finish the submission. Earlier pause entries below are historical.
+- Old Colab session expired. New free CPU session final-submit-20261121,
+  assignment m-s-usw1b9-36f1a9ct64lm1. active_gpu.json records CPU explicitly.
+  Exact CPU caches/models restored; all 312 reference features have MAXIMUM DIFFERENCE 0.
+  NEW model-forward parity on 64 ORIGINAL dev feature rows also has SCORE DIFFERENCE 0.
+  NN deployment uses gpu_neural_inference.py, unchanged original forward/test verifier,
+  metadata/checkpoint attestation; no fit/dev training-array bytes are claimed verified
+  in this runtime. This avoids retransmitting the 6.29GB training archive.
+  Frozen original LTR test computation is running; then the original NN forward runs.
+  Current orchestration: colab_submit_bootstrap.py phase, state cpu_resume/submit_*.
+  Local finalizer resumed with new CPU assignment guard and SSH-only export sealing.
+  It retains output/finalize_resume2 and publishes output/nov20_final_resume2 after actual
+  completion. Old partial test rows were lost on runtime expiry; no completion claimed.
+  Temporary 1.083GB local transfer tar removed after exact feature + model parity gates.
+  Once final CSV, saved-score replay and private artifacts verify, retire the no-longer
+  needed original 6.29GB training-feature backup to honor the storage cleanup request.
+- Actual storage cleanup 2026-11-21: removed 99 files / 5,313,739,909 bytes.
+  Hash-verified receipts and deleted-file inventory: output/storage_cleanup_20261121/.
+  Removed duplicate transfer fragments/staging tar, completed CE optimizer states,
+  completed fold model archives, and the unselected six-epoch word model/cache.
+  Preserved selected models, all relevant dev/test score exports, report, final
+  training feature archive, exact CPU state and original split proof tar/manifest.
+  Resume must use EXISTING fold_proofs.tar/json; do not rerun restore_cpu_resume.py
+  pack against intentionally retired fold archives. The retained upload_plan.json
+  sources and all words3_private.partNNN still exist; upload_cpu_resume.py can rebuild
+  phase1.tar. GPU initial/best and E5 transfer fragments were intentionally removed:
+  regenerate only required fragments from retained whole files using original JSON
+  manifest sizes/hashes before using old upload plans. Completed CE optimizer states
+  were retired, so do not regenerate old recover_last fragments or resume CE training.
+  To recreate words3_private.tar.gz, concatenate retained parts in numeric order;
+  expected whole SHA is in words3_transfer.json. Cleanup did not resume computation.
+- Storage policy: periodically clean disposable caches and obsolete temporary copies.
+  Preserve selected models, scores, receipts, replay dependencies and recovery backups.
+  Verify replacement hashes and dependencies before deleting obsolete backups.
+  Cleanup does not resume paused experiments. Root bytecode cache is 47 files / 1.3MB;
+  initial deletion was blocked by automatic approval review, so no deletion is claimed.
+- Owned Colab LTR predictor + NN waiter stopped; confirmed remaining model processes: 0.
+- Last completed/logged test feature progress: 16,736 / 19,858. LTR/NN receipts absent.
+- Local finalizer + mirror watchers stopped; output/finalize_resume2/STOP prevents restart.
+- Best selection-biased dev Recall@10 remains .7110. No fresh Kaggle score.
+- Existing local CE/E5/LoRA/model/state backups retained. Remote partial features retained,
+  but Colab disk is ephemeral; verify runtime before resume, restore/recompute if expired.
+- Resume: verify owned runtime and checkpoints; inspect completed feature chunks; relaunch
+  original exact-CPU LTR + NN only after user resumes, then remove STOP and restart finalizer.
+- Final CSV, real cached replay, release packaging and Kaggle submission remain pending.
+- HERDR final-gpu told to pause and preserve files. Do not overwrite unfinished edits.
+
 Final project PM — 2026-11-20 continuation
 
 Latest operational status (supersedes historical entries below)

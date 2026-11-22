@@ -5,3 +5,4 @@
 *.sh text eol=lf
 *_USE_POLICY.json -text whitespace=cr-at-eol
 *_DECLARATION.json -text whitespace=cr-at-eol
+PM_*.txt -text whitespace=cr-at-eol

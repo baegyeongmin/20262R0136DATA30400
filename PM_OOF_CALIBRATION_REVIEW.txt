@@ -1,0 +1,78 @@
+PM_OOF_CALIBRATION_REVIEW.txt -- independent SOURCE-ONLY scientific review of the fixed linear group-OOF calibrator
+Reviewer: final-delivery (HERDR w10:p5). No calibrator file was edited. No actual arrays, labels, bindings, API, model,
+OOF fit or private content were used: metadata only (prepared.json keys/data_hashes, npz member NAMES) plus fabricated arrays.
+The ROOT CONT dev pack (4936...) was NOT opened. No output directory was created.
+
+AUDITED (raw SHA256, verified on disk)
+  gpu_oof_calibration.py            f102686eda32e6dd5482cae8f2e6cbf1c0b2979da050cfc7d8532736371f4bf2
+  GPU_OOF_CALIBRATION_PLAN.json     c8f3c74e750806f460c6ab06bb3df06699e1343b0cc01864437c53eda331f1f4
+  PM_OOF_CALIBRATION_DELIVERY.txt   d060c1cf7f8b708441d001cff4e44a2217c98a3676a76c489c35533f0467a7cb
+
+TESTS RUN
+  Owner self-test (.venv, 1 thread): 56 checks PASS (provided_data_read false, real_oof_run false, network false).
+  Reviewer probes (independent scratch implementation, fabricated arrays):
+   T1 objective == an independent per-query reference (|diff| < 1e-12); analytic gradient vs central finite
+      differences max |err| 1.6e-9.
+   T2 fold-train column stats == mean/population std over ONLY training queries' real slots; a +1000 shift of
+      held-out rows changes nothing; dropping missing-gold TRAIN queries changes the stats (they ARE included).
+   T3 fold ids == plan formula recomputed independently (sorted unique gold-product strings, default_rng(42)
+      permutation, array_split 5, map back).
+   T4 OOF R10 denominator == all queries; missing-gold queries are zero hits; optimizer status 0; gradient max
+      |g| ~5e-8 at the fitted optimum.
+   T5 RRF == 1/(30 + ONE-based rank) with a stable shortlist-position tie; CE z/rrf/present ONLY at shortlist
+      columns; absent CE -> exactly 3 zero columns; padding exactly 0; dense z == population z over real slots.
+   T6 raw_sources' CE fused-dev recompute is BIT-EXACT with the actual child gpu_ce_bge_rank.fused_scores at
+      weights 1, 2 and 4 (float32 RRF math identical), and reproduces the selected fused_r10 exactly.
+   T7 incumbent ties -> earliest (continue_fusion before base_ce before large_ce).
+
+VERIFIED (source read + tests)
+  Data role/bias: original DEV2000 labels are the meta-training labels by explicit declaration; FIT16000 is
+   untouched; no audit and no test labels (test.npz has no labels member; dev.npz members candidates/labels/
+   query_ids are read lazily, so token members are never decoded). BIAS string
+   global_dev_selected_components;original_dev_repurposed_for_meta_training;NOT_UNBIASED is in plan, attempt,
+   metrics, receipt and error output; no metric is called unbiased.
+  Features: exactly the 11 plan features in plan order (tuple equality against the plan). No IDs as values
+   (product IDs are used only for array alignment, fold groups and the final catalog lookup). Dense
+   population z over real parent600 slots. CE z over the original shortlist only (base: prepared K50 candidates;
+   large: stable top100 of the original .7395 incumbent), RRF/present at the matched parent columns, absent and
+   padding 0. Pool600 preserved, no gold injection, CE candidates must already be in the parent pool.
+  Folds: group = gold PRODUCT, seed 42, 5 folds, group disjointness asserted per fold.
+  Normalization: fold-train only, all real slots incl. missing-gold queries; std 0 -> scale 1; heldout never
+   contributes; transformed padding reset to 0.
+  Loss/gradient: mean per-query listwise softmax NLL over ALL real candidates for gold-in-pool training queries
+   + 0.5*0.01*sum(w^2); gradient sum z^T(softmax - onehot)/n + 0.01 w; no intercept; float64.
+  Optimizer: scipy L-BFGS-B, zero init, maxiter 100, gtol 1e-8, ftol 1e-12, maxls 20, maxcor 10, query batch 64,
+   threadpool 1; finite status 0/1 only; no heldout early stopping or search; environment pinned
+   (numpy 2.5.2 / scipy 1.18.0 / threadpoolctl 3.6.0, the same versions installed in .venv).
+  Gate: OOF R10 over ALL 2000 vs the earliest maximum of CONT (.7465 pack, recomputed and required equal to its
+   recipe, PM receipt and attestation) and accepted Base/Large CE fused (recomputed bit-exactly); strict '>' only.
+   R10 values are exact multiples of 1/2000, so exact float comparison is sound. Rejected/equal -> no final
+   fit, no TEST numeric load (TEST files stat-checked only; deferred_test_hashes_verified=false recorded).
+   Accepted -> SAME estimator refit once on all 2000, every deferred test hash verified, TEST featurized and
+   scored once in batches of 64, stable parent-position ties, standard header/release order/10 distinct valid
+   IDs, identical official copy.
+  Provenance: raw-SHA approval (exact keys, code/plan pins), origin d5fa/81e4 manifest and counts, labels dtype/
+   hash via the same array_sha definition as the child, original incumbent .7395 reproduced, every file record
+   raw-hashed (test deferred), per-producer PM attestation (protocol/source closure verified; audit/test/label-
+   feature flags false), exact kernel refs, CE completed_negative (8 ordered trials, earliest max, weight-0
+   .7395, 250 counters, accepted false, no scores) or formal prequality budget/resource rejection
+   (quality_evaluations 0, signed formal_rejection), never "missing". Dense producers are mandatory accepted.
+  Interop (metadata): the dense exports' data_hashes (input_manifest) EQUAL prepared split_proof.data_hashes, so
+   load_score's data-hash gate is satisfiable; prepared dev/test/incumbent npz member names match the loader.
+  No neural models/imports (numpy/scipy/threadpoolctl only), no source/cache data output, no network/API/submit.
+
+ADVISORIES (non-blocking; all fail-closed)
+  [A1] Large CE is not frozen yet: KINDS "ce_bge_large_incumbent100_rrf_addition", the fused kind derived by
+       replacing "_addition" with "_fused", cfg "base_prepared_sha256", and the float32 fused recompute are
+       ASSUMPTIONS about that future source. Confirm them in the MetaV2 delta once its source exists; a mismatch
+       aborts (7), it cannot silently pass.
+  [A2] The Large CE shortlist requires >= 100 real parent slots in EVERY dev/test row (need((p >= 0).all())); any
+       shorter row aborts. Confirm against the Large CE source's own top-100 rule.
+  [A3] oof_private.npz and final_estimator_private.npz are written with np.savez (not atomic or fsynced); the
+       JSON receipts are atomic and the attempt prevents retries, so this only affects crash forensics.
+  [A4] With every dense source mandatory, a non-accepted dense producer aborts the meta run by design (no zero
+       fallback). Relevant only if the infra changes affect a dense source; the Base/Large CE disposition rules
+       already cover the announced BGE changes (cancel-before-quality -> formal prequality rejection).
+
+VERDICT (f102686e / c8f3c74e): READY -- no blockers. Math, folds, normalization, loss/gradient, optimizer, gate,
+test deferral, provenance and bias labelling match the frozen plan. A1/A2 must be re-checked in the MetaV2 delta.

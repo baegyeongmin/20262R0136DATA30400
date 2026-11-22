@@ -1,0 +1,129 @@
+BGE LARGE COLLECTOR -- SOURCE/SYNTHETIC READY
+2026-11-23. Owned new collector and this note; appended only the requested
+CONT .76795 target update to PM_CURRENT_DEPLOYMENT_AUDIT.txt. Frozen Base,
+Large, packager, plans, prepared artifacts and active jobs were not modified.
+
+FROZEN COLLECTOR SHA256
+collect_kaggle_bge_large_result.py
+b81fafe3a27957cfc0b98620f5293952e38430b00024646ff4a9576ab6f07a5f
+
+EXACT DEPENDENCIES (checked before use)
+prepare_bge_large_kaggle.py
+7e127efa125cc344785b7aeca76b655627d7028837d816db88817059141bcda1
+collect_kaggle_e5_result.py (only generic OfficialSDK/path/hash/publish helpers)
+f98cfc8c7da64f1b39693337d007f6ce173fab81e493a5718c18d09222853e3e
+gpu_ce_bge_large_rank.py
+1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e
+GPU_CE_BGE_LARGE_PLAN.json
+8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a
+gpu_ce_bge_rank.py
+a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+GPU_CE_BGE_PLAN.json
+409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+PM_CE_BGE_LARGE_DECLARATION.json
+cd096ecb1d8b8146488bd99c52cf602cd9b8cad54028c9c6ab90122819a2314e
+The Base collector is neither imported nor edited. In normal collection the
+ML engines are NOT imported; four source payloads are verified as opaque bytes.
+Self-test alone imports the pinned producer/companion to exercise their writers.
+
+CLI (from final_project; placeholders are NOT existing launch receipts)
+python -B collect_kaggle_bge_large_result.py self-test
+python -B collect_kaggle_bge_large_result.py check-binding \
+ --launch-binding FUTURE_PM_BINDING.json \
+ --base-prepared-json output/kaggle_20261123/bge_prepared_v2/prepared.json \
+ --large-prepared-json PATH_TO_VERIFIED_SIDECAR/large_prepared.json
+python -B collect_kaggle_bge_large_result.py collect \
+ --launch-binding FUTURE_PM_BINDING.json \
+ --base-prepared-json output/kaggle_20261123/bge_prepared_v2/prepared.json \
+ --large-prepared-json PATH_TO_VERIFIED_SIDECAR/large_prepared.json \
+ --output-dir output/kaggle_20261123/collected/bge_large_rerank
+Optional --include-best downloads accepted selected best_model.pt ONLY.
+Rejected results remain metadata-only even when that flag is supplied.
+Never last.pt. Output directory is restricted below output/kaggle_20261123.
+All local metadata/wrapper paths must resolve inside final_project.
+
+FUTURE PM LAUNCH BINDING -- exact BINDING_KEYS, version never guessed
+version:1; kind:ce_bge_large; signed_by:PM; pm_config_approved:true;
+kernel:pure30101/data304-bge-large-rerank-20261123;
+kernel_version:ACTUAL_POSITIVE_INTEGER;
+source_sha256:four filename->raw SHA mappings above;
+raw_payload_sha256:the SAME four mappings (uncompressed embedded payloads);
+wrapper_path:actual pushed wrapper relative to final_project;
+wrapper_sha256:actual raw wrapper digest;
+packager_sha256:7e127efa... full digest above;
+kernel_metadata_sha256:exact stage kernel-metadata.json digest;
+base_prepared_sha256:d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695;
+base_prepared_fingerprint:81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4;
+sidecar_sha256:05b758d653177514c3a1fd00f8fb45a9a1cd54f6a0e0481eeb0e8cea637f8e40;
+sidecar_fingerprint:408cda3a37e9108cdb0a8af490ab671dd4e374658e7be5bea3f67bf9892d7e53;
+declaration_sha256:cd096ecb... full digest above;
+remove_completed_last:true; created_unix:finite numeric PM timestamp.
+This schema is newly declared here. Root must produce/approve the ACTUAL launch
+binding after the exact kernel version exists. No binding was created or read
+from a real run by the implementer.
+
+VERIFICATION/PUBLISH CONTRACT
+Local preflight reconstructs approved packager.wrapper_bytes(...,True) and
+requires byte equality, including all executable body bytes, caps, JSON config,
+retention mode and four decoded payloads. Canonical JSON makes dict/set ordering
+irrelevant. Origin/sidecar raw hashes and fingerprints must match immutable pins.
+Only OfficialSDK status/list/download are exposed, pinned kaggle SDK2.2.5.
+Exact positive version typed listing, paginated20, rejects duplicate names/tokens.
+Remote COMPLETE is required before any fetch. Bootstrap error, rank error or
+budget stop is incomplete/error, never a completed negative result.
+
+Fetch order: bootstrap then8 run JSON metadata, validate before score fetches.
+Validate identity Large vs Base, separate Large assets, Base origin and sidecar,
+runtime32/DDP/SDPA/bucket-view/zero-grad/foreach flags, benchmark3 updates with
+at least1 applied,3 post-Adam inference timings, full checkpoint restore,8x2
+resource checks, pristine reset and measured budget recalculation. Fixed wrapper
+fresh-run budget is250 attempts,2385800 inference pairs,16 checkpoint operations,
+3600 reserve; resumed/arbitrarily different budgets fail closed.
+Require done/cursor250/attempted250, applied+skipped250, skip streak<8,
+8 ordered epoch/weight trials, exact .7395 zero-weight baseline, earliest ties,
+strict gain, source selection/checkpoint/best-dev/benchmark/completion chain.
+Validate bootstrap argv/raw source chain and wrapper validation summary.
+
+Accepted: verify dev/test export receipt SHA/size from completion BEFORE payload
+fetches; verify four NPZ files against those receipts. Both addition100 and
+full600 fused configs must match the producer EXACTLY, with distinct correct
+kinds, unchanged split-independent metadata, shared tokenizer/fit/sidecar/
+benchmark/selection/checkpoint SHA. Check key set, shapes, numeric dtypes,
+query-order hash, data hashes, model/checkpoint scalar equality, finite valid
+scores, -inf/-1 pads, unique valid product positions and100 subset of600.
+No test labels are loaded. No local metric search or fusion rerun.
+Completed rejection requires NO dev/test score exports and collects metadata
+only. Retention receipt is fetched if present, SHA-linked from bootstrap and
+its raw validation summary must equal recomputed completion/export records.
+Require exact /kaggle/working/bge_large_run/last.pt target and removed/skipped/
+unlink-failed semantics; never require or download that last.pt file.
+All destination conflicts are checked before publishing ANY file. Hardlink
+publication is atomic and no-overwrite. Identical reruns are accepted.
+collection_receipt.json records identities, selected epoch/weight, configs,
+file SHA/size proofs, status and explicit no inference/job/Kaggle-claim flags.
+
+EXECUTED SYNTHETIC CHECKS (final bytes)
+Windows Python3.12 + existing final_project/.venv site-packages via PYTHONPATH:
+ python -B collect_kaggle_bge_large_result.py self-test
+RESULT self_test_passed1,checks52,actual_producer_writers1,
+ provided_data_used0,network_used0. Exit0.
+ ast.parse syntax check passed; final CLI --help exited0.
+Tests use actual frozen selection_for/export_scores/finish and approved wrapper
+validate_completion on tiny fabricated arrays/opaque weight sentinel. Real
+producer100/600 schema roundtrip, strict earliest-tie selection, complete
+negative, metadata-first order, optional best, no last, retention removed with
+absent last, source payload/body tamper, wrong version/mode/model/profile32/
+restore/resources/budget/counters/selection, record-chain tamper, hash-resigned
+query-order tamper, running/error no-fetch and no-overwrite conflict all covered.
+No training, real model load or parameter/NPZ payload from any actual run read.
+
+LIMITS / PM INTEGRATION
+Source/synthetic readiness only. No actual launch binding/version, remote SDK,
+network/download, private metadata/artifact validation, model inference or CSV
+generation was executed. Hashes attest the producer/wrapper writer chain;
+collector does not recompute logits/fused scores or deserialize model weights.
+Requires the two small immutable input JSON manifests locally, not token packs.
+Runtime collection needs numpy and authenticated pinned Kaggle SDK; self-test
+additionally needs the existing producer's torch/source dependencies. This is
+an independent Large collector, not an adapter for the existing Base controller.
+Root must review this binding schema before wiring the future staging utility.

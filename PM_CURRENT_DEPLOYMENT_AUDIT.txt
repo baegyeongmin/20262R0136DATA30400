@@ -233,3 +233,13 @@ Only PM_CURRENT_DEPLOYMENT_AUDIT.txt written. Read source,official documentation
 and whitelisted JSON fields/file stats only. No catalog/train/test/reviews/vocab,
 private NPZ/NPY contents,models,archives,inference,grid,network,downloads,staging,
 jobs or commits. All frozen/active source and artifacts untouched. AUDIT COMPLETE.
+
+PM VERIFIED TARGET UPDATE (2026-11-23; no repeated artifact inspection)
+Current official best is CONT public .76795, submission58741490, dev .7465.
+Server-downloaded CSV SHA256:
+6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d.
+CONT recipe raw SHA prefix724eadcb / fingerprint prefixdaf319 includes Large2
+and CONT2 with all parent weights fixed. PM reports the Large selected encoder
+and pristine catalog anchor (2 files,1541296717 bytes) downloaded/hash-verified
+under deployment/large_query; the approximately8MB dev reference remains pending.
+The cache-replay versus model-recomputation distinction above still applies.

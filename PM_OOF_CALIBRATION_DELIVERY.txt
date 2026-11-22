@@ -1,0 +1,207 @@
+FIXED LINEAR GROUP-OOF CALIBRATOR -- SOURCE/SYNTHETIC DELIVERY ONLY
+Owned:gpu_oof_calibration.py,GPU_OOF_CALIBRATION_PLAN.json,this note.
+No actual provided arrays/labels/tokenizers/bindings/quality/API/GPU/model or
+meta training run accessed. No other file changed. Only fabricated CPU fits.
+
+SCIENTIFIC FREEZE / SOURCE
+ Plan SHA:c8f3c74e750806f460c6ab06bb3df06699e1343b0cc01864437c53eda331f1f4
+ PM reports plan declaration d21ab35e6dadfda21edd325b4ff559f02cc35f8f8f474f502314c8057239d389,
+ recorded while exact BaseBGEv2 was QUEUED/quality0 and LargeBGEjobs0/quality0.
+ Source hardening after that declaration changes bindings/tests only; the
+ features/folds/optimizer/gate/scientific choices remain exactly the frozen plan.
+ Source SHA:f102686eda32e6dd5482cae8f2e6cbf1c0b2979da050cfc7d8532736371f4bf2
+ Root must independently review/pin the final source in its source declaration
+ before actual processing. This source delivery does NOT authorize a run.
+
+EXPLICIT DATA ROLE / BIAS -- NOT AN UNBIASED DEV ESTIMATE
+ The ORIGINAL provided-train DEV2000 labels are deliberately META TRAINING labels
+ now. Original FIT16000 remains component training only. Group OOF holds out
+ every query from its own meta fit and all queries with the same gold PRODUCT.
+ However, constituent checkpoints/hyperparameters were selected on GLOBAL DEV;
+ this OOF score remains selection-biased. Every new metric/receipt/output/error
+ carries exactly:
+ global_dev_selected_components;original_dev_repurposed_for_meta_training;NOT_UNBIASED
+ No audit label/row/array is opened. No test labels exist in this protocol.
+ Public scores never select a component/weight/feature/hyperparameter/incumbent.
+
+TESTS
+ .venv/Scripts/python.exe -B gpu_oof_calibration.py self-test
+ Result:56 checks PASS;provided_data_read=false,real_oof_run=false,network=false.
+ Actual fabricated objective/optimizer/group-OOF execution only. Includes finite
+ difference gradient error<1e-6; per-query masked listwise mean; missing-gold NLL
+ exclusion and OOF-zero denominator; product group separation/deterministic
+ folds; train-only column stats despite heldout shifts; padding/zero CE features;
+ exact11features/no IDs or gold arguments; stable ties; earliest incumbent ties;
+ weights/statistics roundtrip; source/file/provenance/order/pool/shape/data/config/
+ checkpoint mutations; mandatory dense/missing-test fail; explicit resource
+ rejection/no quality and completed negative CE; invalid disposition/later tie
+ rejects; numeric CONT incumbent adapter with actual recipe/PM/devreceipt/raw
+ fused pack, wrong source-data hash and false metric rejection; strict equality
+ and worse OOF -> no final refit/no TEST, strict gain ->1refit/1test via mocked
+ verified-input/OOF seams; no overwrite; genuine CSV header/order/unique items.
+ Only fake baseline/count seams are mocked in orchestration tests. Production
+ origin loader independently enforces2000/19858/50000,original label dtype/hash.
+ AST confirms no neural/model/API/legacy source imports.
+
+FIXED MATHEMATICS
+ Feature order is exactly11:original.7395 fused z; Main/query-full/E5Large/CONT
+ raw cosine z; BaseCE selected raw logit z/RRF/present; LargeCE same3features.
+ Dense per-query population z uses all REAL parent600 slots; padding excluded.
+ CE z uses only original selected shortlist, with absent/padding0. RRF uses
+ 1/(30+ONE-BASED rank),stable source position ties; float64 feature arithmetic.
+ BaseCE EXACT prepared K50 (sealed S/W/C first100 prefix50). LargeCE EXACT
+ original.7395 fused incumbent stable top100. No gold injection, deeper pools,
+ heldout-product exclusion, negative sampling, source interpolation or K search.
+
+ Groups are sorted unique gold PRODUCT ID strings, permuted default_rng42,
+ numpy.array_split5, assigned back to all queries. Candidate product IDs are
+ used only for exact array alignment and final catalog lookup, never features.
+ Train column mean/population std use ONLY fold-training real slots, including
+ missing-gold queries; std0 ->scale1. Heldout query slots never contribute.
+ Mean per-query full-real-candidate softmax NLL excludes ONLY missing-gold
+ training queries; all2000 count in OOF recall and missing gold yields zero.
+ Catalog candidates matching heldout products are NOT removed from training
+ negative lists; the grouping restriction concerns query-label groups only.
+
+ One float64 linear estimator,11weights,no intercept,zero initialization,
+ +0.5*.01*sum(w^2). scipy L-BFGS-B maxiter100,gtol1e-8,ftol1e-12,maxls20,
+ maxcor10,query gradient batches64,CPUthread1. Training-loss line search only.
+ Finite optimizer status0(converged) or1(fixed iteration cap) accepted; abnormal
+ line search/nonfinite stops. No heldout early stopping or extra optimization.
+ Environment PINNED:NumPy2.5.2,SciPy1.18.0,threadpoolctl3.6.0.
+
+ Exactly5OOF fits once. Fixed incumbent order:verified completed CONTfusion,
+ then accepted BaseCE fused,then accepted LargeCE fused. Earliest max by R10
+ over ALL2000. STRICT OOF gain only ->one same-estimator fit on all2000 and
+ TEST prediction once,batch64. Otherwise no final fit and no TEST array loading.
+ No quality claim or public-score improvement is made by this source delivery.
+
+FUTURE CLI -- ROOT ONLY AFTER APPROVAL
+ .venv/Scripts/python.exe -B gpu_oof_calibration.py run --approval PRIVATE_APPROVAL.json --approval-sha EXACT_RAW_SHA --output gpu_runs/oof_calibration_v1
+ NEW output below gpu_runs only; existing output fails BEFORE data processing.
+ A durable attempt is written BEFORE feature processing/OOF. No auto retry,
+ resume, model/API/network/submit command. Runtime provided data stay in Python.
+
+PORTABLE APPROVAL SCHEMA
+ FileRecord is EXACT:{"path":ABSOLUTE_READONLY_FILE,"size":INTEGER,"sha256":LOWERHEX64}.
+ Raw SHA-pinned approval EXACT top-level keys:
+ {
+  version:1,kind:"pm_oof_calibration_approval_v1",pm_config_approved:true,
+  code_sha256:CURRENT_APPROVED_SOURCE_SHA,plan_sha256:PLAN_SHA_ABOVE,
+  origin_manifest:FileRecord(exact prepared_v2/prepared.json d5faef1b...),
+  producers:{main:Producer,query_full:Producer,e5_large:Producer,
+             continue:Producer,base_ce:Producer,large_ce:Producer},
+  continuation_incumbent:ContinuationIncumbent
+ }
+ Original prepared fingerprint81e41f89... and raw d5fa... are fixed. The loader
+ opens ONLY order products/dev/test IDs,dev labels/candidates and original
+ incumbent pool/scores. It NEVER accesses fit/audit/encoded-token arrays, raw
+ text/reviews, parent models or historical source imports. All source/protocol
+ verification is supplied by PM-reviewed raw hash attestations, not re-created.
+
+ Producer EXACT keys:
+ {disposition:"accepted"|"completed_negative"|"prequality_resource_rejected",
+  verification:FileRecord(PMVerifierJSON),files:{FileKey:FileRecord,...},
+  scoring_config:FULL_EXACT_PARSED_PRODUCER_CONFIG_OBJECT_OR_NULL}
+ Mandatory file keys for ALL dispositions:binding,source_code,source_plan.
+ For completed dispositions also:selection,identity,completion.
+ Accepted also:dev,test; accepted CE also:fused_dev,fused_test.
+ Additional raw protocol/source-closure files may be included and are verified;
+ no file key containing"audit". No weight tensors need be included/deserialized.
+ Full config must match kind/source/plan/model/checkpoint/selected epoch/raw
+ selection SHA and EVERY embedded NPZ config field. Dev/test NPZ exact standard
+ seven fields with canonical pool/order/data identity. No implicit reordering.
+
+ PMVerifierJSON required fields (extra provenance allowed):
+ {version:1,kind:"pm_verified_calibration_source_v1",signed_by:"PM",
+  selection_bias:BIAS_STRING_ABOVE,producer:THE_EXACT_PRODUCER_KEY,
+  disposition:Producer.disposition,files:EXACT_Producer.files,
+  origin_prepared_sha256:d5fa...,data_hashes:origin.split_proof.data_hashes,
+  producer_protocol_verified:true,source_closure_verified:true,
+  audit_used:false,test_labels_used:false,features_use_labels:false,
+  source_code_sha256:files.source_code.sha256,plan_sha256:files.source_plan.sha256,
+  kernel:EXACT_OWNER_SLUG_VERSION_OR_NULL,completed:BOOL,before_quality:BOOL,
+  quality_evaluations:INTEGER,
+  checkpoint_sha256:SELECTED_CHECKPOINT_SHA_IF_COMPLETED,
+  model:EXACT_CONFIG_MODEL_IF_ACCEPTED}
+ This is an explicit PM attestation that the producer-specific COMPLETE/budget/
+ selection/split/tokenizer/model/export protocol has already been independently
+ verified. A self-asserted accepted flag or loose model name is insufficient:
+ the root approval pins the attestation and all its raw underlying records.
+ The calibrator does not duplicate six full producer validation implementations.
+
+ Binding adapter accepts either collection receipt kernel"owner/slug/version"
+ or PM launch kernel"owner/slug"+kernel_version integer>0. Exact fixed refs:
+ Main3,query-full2,E5Large2,CONT3,BaseBGE2 under their current PM-approved slugs.
+ LargeCE exact future ref comes from PM binding+attestation; no guessed version.
+ For DENSE completion file use the already verified COMPLETE COLLECTION RECEIPT
+ (remote_status COMPLETE,accepted true,kernel exact), not a nonexistent producer
+ completion.json. For CE completion use actual completion.json, which must bind
+ identity,selection rawSHA and accepted flag. All identities/selections pinned.
+
+ CE completed_negative requires completed=true,before_quality=false,quality>0,
+ actual complete selection with8ordered trials/earliestmax/zero-weight.7395,
+ counter250 and accepted=false. scoring_config=null; NOdev/test/fused file keys.
+ Features become exactly3zeros, not an absent/incomplete optional source.
+ prequality_resource_rejected requires completed=false,before_quality=true,
+ quality_evaluations0,scoring_config=null,NOselection/completion/scores, plus
+ files.formal_rejection PM JSON with signed_by PM,producer,before_quality true,
+ quality_evaluations0,reason_kind budget|resource,origin_prepared_sha256 d5fa,
+ source_code_sha256 andplan_sha256. A never-launched formal disposition may
+ use binding.kernel=null and attestation.kernel=null; no invented launchversion.
+ Unknown/missing/incomplete/ambiguous inputs always abort. Four dense accepted
+ sources are MANDATORY; no dense-zero fallback is implemented.
+
+ CONT INCUMBENT PORTABLE NUMERIC REQUIREMENT -- ROOT AGREED TO PACKAGE LATER
+ ContinuationIncumbent:{verification:FileRecord(PMContVerifierJSON),
+   files:{recipe:FileRecord,pm_receipt:FileRecord,dev_receipt:FileRecord,
+          dev:FileRecord(SEALED_CONT_FUSED_DEV_NPZ),...optional_raw_proofs}}
+ Required NPZ exact:{pool,scores,query_ids}; original2000x600pool/order,
+ float32 actual selected sum of fixed terms,pads-inf. Root must create this ONE
+ numeric pack from the ALREADY FROZEN .7465 CONT recipe (no grid/new selection/
+ model scoring). No such pack was generated or opened by this source task.
+ PMContVerifierJSON fields:
+ {kind:"pm_verified_oof_incumbent_v1",signed_by:"PM",producer:"continue_fusion",
+  selection_bias:BIAS_STRING_ABOVE,producer_protocol_verified:true,
+  origin_prepared_sha256:d5fa...,data_hashes:origin.split_proof.data_hashes,
+  files:EXACT_ContinuationIncumbent.files,audit_used:false,test_tuning:false,
+  dev_r10:EXACT_NUMERIC_PACK_RECALL}
+ Program verifies raw CONT recipe fingerprint/PM/devreceipt/plan6025d27a...,
+ grid,decisions and numeric R10 over same all2000 labels. Accepted CE fused-dev
+ scores are likewise raw/config/pool/order verified and mathematically
+ reproduced at their ALREADY SELECTED weight (float32 original math), then used
+ solely to validate their fixed incumbent R10. No new CE weight trial is run.
+
+TEST DEFERMENT / INPUT INTEGRITY
+ Every declared source file must exist with exact byte size before OOF, even
+ test artifacts: incomplete accepted input is not silently dropped. Test/fused
+ test numerical files are initially STAT-CHECKED ONLY, with declared PM hashes
+ and unchanged size/mtime, to honor no TEST processing on rejected OOF. All
+ metadata/dev/source bytes are raw-SHA checked. On strict gain, verify every
+ deferred test rawSHA and then load/test-feature once. Rejected receipt marks
+ deferred_test_hashes_verified=false explicitly; it makes no false test-byte
+ verification claim. Source_unchanged covers every read byte plus deferred
+ test stat invariance. This relies on PM's prior producer-protocol attestation.
+ No approval/source/parent file is written. No test label is ever read.
+
+PRIVATE OUTPUTS / RESOURCE USE
+ attempt.json; oof_private.npz(fold_ids,oof_top10,fold_weights,fold_mean,fold_scale);
+ metrics.json; pm_receipt.json. Acceptance only:final_estimator_private.npz
+ (weights,mean,scale),predictions.csv and identical2025320605_final.csv.
+ OOF arrays/fold IDs/normalizations/weights are PRIVATE and never printed.
+ Receipts include source/plan/input/order/checkpoint identities and all raw
+ verified file records,counts,optimizer status,explicit bias and meta label role.
+ Test features are batch64; never materialize TEST19858x600x11float64 tensor.
+ Dev tensor ~106MB; actual runtime/memory unmeasured. No duplicate corpus/term/
+ tokenizer/model cache or large archive extraction is created.
+
+LIMITATIONS / HANDOFF
+ Scientific plan is frozen before any BGE metrics per PM declaration. Source
+ awaits independent root acceptance/declaration. All56checks are fabricated;
+ real producer disposition schema/portable CONT pack integration remains unrun.
+ Root must generate/sign/hash verification JSON after actual component validation,
+ then authorize ONE actual meta OOF only after all preregistered dispositions
+ resolve. This changes the dev role intentionally; the resulting OOF estimate
+ cannot undo the constituent global-dev checkpoint/hyperparameter selection.
+ Manual PM submission only after actual candidate validation. No promised0.9 or
+ actual/public score improvement is claimed. Preserve official current baseline.

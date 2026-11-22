@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "experiment": "fixed_linear_group_oof_calibration_v1",
+  "authorization": "Source and synthetic tests only. PM must freeze protocol/source before any actual feature processing or OOF and record timing relative to first BGE quality evaluation.",
+  "label_role": "Original provided-train DEV2000 is deliberately repurposed for meta-training and group OOF. Original FIT16000 remains constituent training only. Audit and test labels are never read.",
+  "selection_bias": "global_dev_selected_components;original_dev_repurposed_for_meta_training;NOT_UNBIASED",
+  "origin_prepared_sha256": "d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695",
+  "origin_prepared_fingerprint": "81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4",
+  "counts": {"dev": 2000, "test": 19858, "products": 50000, "parent_width": 600},
+  "features": ["original_fused_z", "main_cosine_z", "query_full_cosine_z", "e5_large_cosine_z", "continue_cosine_z", "base_ce_logit_z", "base_ce_rrf", "base_ce_present", "large_ce_logit_z", "large_ce_rrf", "large_ce_present"],
+  "features_policy": "No product/query IDs as feature values. Dense per-query population z over real parent600 slots. CE z over its original shortlist only, absent/padding zero. RRF is 1/(30+one_based_rank), stable shortlist-position ties. Base CE uses sealed original S/W/C first100 prefix50; Large CE uses stable original .7395 incumbent top100. No candidate/model/K/feature/seed/hyperparameter search.",
+  "source_dispositions": "All four dense sources mandatory accepted/completed with exact fixed bindings. CE absent features may be zero only for PM-verified completed_negative or formal budget/resource rejection before any quality observation. Missing, incomplete, ambiguous or undeclared source aborts.",
+  "folds": {"count": 5, "seed": 42, "group": "gold PRODUCT ID", "partition": "sort unique product ID strings, default_rng42 permutation, numpy.array_split5, map every query in the group to that fold"},
+  "normalization": "Fold-train column population mean/std over ALL real candidate slots in fold-training queries, including missing-gold queries; zero std scale1. Heldout query slots never contribute. Per-query z is label-free. Padding excluded and transformed padding reset0.",
+  "loss": "Mean per-query listwise softmax NLL over ALL real parent600 candidates for queries whose own gold is in pool +0.5*0.01*sum(weights^2). No intercept. Missing-gold queries excluded only from NLL, remain in normalization and all2000 OOF metric denominator with zero hits.",
+  "optimizer": {"method": "L-BFGS-B", "dtype": "float64", "initial_weights": "all_zero", "l2": 0.01, "maxiter": 100, "gtol": 1e-8, "ftol": 1e-12, "maxls": 20, "maxcor": 10, "query_batch": 64, "threads": 1, "termination": "training-loss-only optimizer convergence or fixed100-iteration limit; finite status0/1 accepted; abnormal line search/nonfinite abort; no heldout early stopping"},
+  "environment": {"numpy": "2.5.2", "scipy": "1.18.0", "threadpoolctl": "3.6.0"},
+  "incumbent": "Earliest maximum R10 among verified completed CONT-fusion, then accepted BaseCE selected fused, then accepted LargeCE selected fused. Compare all2000 labels in identical frozen parent pool/order. Never compare or tune against public scores.",
+  "acceptance": "Exactly one five-fold OOF pass. Strict OOF R10 greater than incumbent only. Otherwise normal rejected/no final meta refit/no TEST numeric loading or prediction. If accepted, fit SAME estimator on all2000 originalDEV labels once and score TEST once in batches64 with stable parent-position ties.",
+  "portable_inputs": "PM raw-SHA approval pins source/plan/origin manifest and every producer's raw scores, selection, identity, exact binding, source/plan files and verified disposition. PM-signed/hash-pinned verification attestations bind full file records and protocol verification. No legacy/model imports, reconstruction, network/API/GPU or submission.",
+  "outputs": "PRIVATE fold IDs, fold weights/normalizations, OOF top10 positions; source/input/order/checkpoint hashes and explicit selection-bias in every metric/receipt. Accepted only: final weights/normalization and release-order19858x10 valid distinct catalog-ID CSV plus identical official copy. Durable new output/attempt, immutable receipts and source-unchanged proof. Manual PM submission only."
+}

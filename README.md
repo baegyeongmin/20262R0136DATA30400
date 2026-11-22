@@ -19,8 +19,15 @@ selection-biased. Earlier CSVs and unique assets are preserved.
 The shared-E5 continuation completed at standalone dev Recall@10 **0.6845**
 versus its parent's **0.6545**; its selected fusion was manually submitted once.
 A private BGE-base reranker job is queued, using a verified portable input pack.
-A separate BGE-large experiment with fixed incumbent top100 candidates passed
-source review and portable-input verification; GPU execution is pending.
+A separate BGE-large experiment with fixed incumbent top100 candidates ran on
+two T4 GPUs. Its fit-only benchmark passed memory/checkpoint checks but stopped
+before quality evaluation: estimated 41,260 seconds exceeded the 7-hour budget.
+A separately declared 12-hour variant preserves the scientific protocol and
+changes only runtime and provenance. It has not been launched; confirmed
+cancellation of the unstarted Base job and a fresh free-quota check are required.
+The fixed 11-feature group-OOF calibrator is source-tested but has not processed
+features or run OOF. Its original dev2000 becomes meta-training, and constituent
+global-dev selection means its eventual OOF estimate remains selection-biased.
 No audit or public-score weight tuning is used.
 See [PM_STATUS.txt](PM_STATUS.txt) and [PM_TEAM_OPERATION.txt](PM_TEAM_OPERATION.txt).
 

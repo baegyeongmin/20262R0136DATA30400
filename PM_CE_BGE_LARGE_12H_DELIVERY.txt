@@ -1,0 +1,116 @@
+BGE LARGE 12H -- RUNTIME-ONLY SOURCE AMENDMENT READY
+2026-11-23. Only NEW engine, NEW plan and this delivery note written.
+Source/synthetic preparation only. No declaration, sidecar preparation, model
+asset read/download, GPU, quality evaluation, API, job, cancellation or upload.
+
+FROZEN READY SHA256
+gpu_ce_bge_large_12h.py
+6fa8aa5879a98213f6003f10149034a880fdfde305ba5e9351399f86d930d50f
+GPU_CE_BGE_LARGE_12H_PLAN.json
+e6a23ba449b1430f090e0f34489853e83726777b34e0da6a28f52219b661474d
+
+PARENTS UNCHANGED AND RE-HASHED
+gpu_ce_bge_large_rank.py
+1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e
+GPU_CE_BGE_LARGE_PLAN.json
+8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a
+Companion gpu_ce_bge_rank.py remains
+a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+Companion GPU_CE_BGE_PLAN.json remains
+409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+Retired collector b81fafe3... and approved7h packager are untouched and are NOT
+compatible with this new source/plan identity without a separately reviewed
+new wrapper/collector. Do not bypass their old pins or reuse old sidecar identity.
+
+EXACT DIFF / SCIENTIFIC INVARIANCE
+Source is the original1bf byte stream with ONLY:
+ gpu_ce_bge_large_rank.py -> gpu_ce_bge_large_12h.py (CLI doc example);
+ GPU_CE_BGE_LARGE_PLAN.json -> GPU_CE_BGE_LARGE_12H_PLAN.json (two lookups);
+ PLAN_SHA old8e4 -> computed e6a23... actual new plan digest;
+ all FOUR 25200 -> 43200 occurrences (profile validation, train cap guard,
+ synthetic budget example and CLI default).
+Reverse exactly these substitutions: byte-for-byte equals original source.
+No arithmetic, loss, train/selection/export/resume implementation edits.
+
+Plan retains EVERY original scientific field unchanged. Only experiment label
+ce_bge_large_incumbent100_12h_20261123, budget.max_seconds43200, and the added
+runtime_amendment lineage object differ. Removing that object and restoring
+the old label/cap yields a Python dict exactly equal to original8e4 plan.
+Runtime amendment records PM-reported pre-quality7h rejection:
+ estimated41260.232s > remaining24321.36s; quality evaluations0;
+ resource/full-checkpoint benchmark passed; missing wrapper completion expected.
+This is calculated resource allocation, not quality-based protocol selection.
+
+UNCHANGED
+BAAI/bge-reranker-large pinned55611... pretrained scalar head/all parameters;
+provided seed42 product-disjoint split and D5fa portable Base origin; frozen
+fit16000 tokens/labels/seven negatives; globalB64;250 attempts/one epoch;
+8 epoch0/1 x[0,1,2,4] trials; fixed .7395 incumbent and earliest strict gain;
+top100 dev/test selected label-free from frozen incumbent600; full600 fusion;
+micro32 inference/GPU, SDPA, checkpoint RNG, DDP bucket views, zero_gradFalse,
+foreachFalse, same optimizer/loss/scheduler/scaler/AMP/checkpoint/resources;
+same actual budget formula and3600-second reserve. No adaptive batch/K/model.
+Exports keep the original addition/fused kinds and schemas, but necessarily
+bind the NEW source/plan and independently regenerated sidecar SHA/fingerprint.
+
+EXECUTED TESTS -- SYNTHETIC ONLY
+Existing Windows Python3.12 + final_project/.venv/Lib/site-packages PYTHONPATH;
+OMP_NUM_THREADS=1, MKL_NUM_THREADS=1. No installs/network/provided arrays.
+ python -B final_project/gpu_ce_bge_large_12h.py self-test
+Exit0: self_test_passed1,checks36,max_gradient_difference0.0,
+network_used0,provided_data_used0.
+
+Existing test_ce_bge_large_independent.py was NOT EDITED. Executed its source
+in memory with only import target changed to gpu_ce_bge_large_12h and the
+operational budget example changed25200->43200.
+Exit0: self_test_passed1,checks7;
+ddp_grad_diff_step1=1.4551915228366852e-11;
+ddp_grad_diff_step2=1.4551915228366852e-11.
+These cover two sequential synthetic two-rank accumulation/zero semantics,
+fixed-pair mapping, stable top100, unchanged outside100, zero-weight identity
+and exact unchanged budget formula. No distributed/GPU process started.
+
+Additional executed source checks: AST syntax; verify_plan actual raw SHA;
+exact canonical source and plan equality; original1bf/8e4 unchanged; cap43200;
+runtime32/grid/.7395 unchanged; reserve3600; wrapper43200-child42600=600,
+explicit setup570+shutdown30. All passed.
+
+CLI / PORTABLE FILE CLOSURE
+From final_project, self-test:
+ python -B gpu_ce_bge_large_12h.py self-test
+PM-only future preparation, AFTER declaration, with the same original Base:
+ python -B gpu_ce_bge_large_12h.py prepare \
+  --base-prepared-dir BASE_V2 --large-metadata LARGE_METADATA.json \
+  --large-metadata-sha ACTUAL_METADATA_SHA --output NEW_12H_SIDECAR
+Optional --base-code EXACT_COMPANION selects relocated unmodified Base source
+with its exact Base plan adjacent. No original Windows paths are required.
+
+PM-only future fixed wrapper command:
+ torchrun --standalone --nproc_per_node=2 gpu_ce_bge_large_12h.py train \
+  --base-prepared-dir BASE_V2 --input-dir NEW_12H_SIDECAR \
+  --sidecar-sha NEW_12H_SIDECAR_SHA --model-dir VERIFIED_LARGE_MODEL \
+  --base-code gpu_ce_bge_rank.py --run-dir NEW_12H_RUN --max-seconds 42600
+Own source guard/default permits43200; approved future wrapper MUST explicitly
+pass42600 (11h50m), outer43200 (12h), setup<=570s and shutdown30s.
+New private kernel ID: pure30101/data304-bge-large12-rerank-20261123.
+Core does NOT allocate/start kernels, cancel Base or check account quota.
+
+Packager must carry exact NEW engine+NEW plan+unchanged Base source+Base plan,
+the SAME D5fa Base prepared bytes, a NEW source-bound Large sidecar, and exact
+Large assets. The new sidecar candidate files must have identical bytes to
+old fixed top100; verify that in PM preparation. No retokenization. The old
+05b758 sidecar SHA cannot simply be re-signed/relabelled for the new source.
+Model metadata remains Large separately from immutable Base token provenance.
+
+LIMITS / EXTERNAL LAUNCH GATES
+Ready for source review/declaration, not an authorization or guarantee of run.
+PM must confirm the unstarted Base cancellation and recheck actual remaining
+FREE quota>=12.5h before any new Large execution. Paid=False, no13h or paid
+fallback. Declare before new sidecar/quality. Future benchmark must still
+PASS measured resource/time gate; this amendment does not force acceptance.
+No real model/sidecar/profile data was inspected by implementer. The reported
+old41260.232 estimate alone does not prove fit within42600 child after setup/
+benchmark; actual measured remaining time remains decisive. CPU synthetic
+checks do not prove NCCL/T4 performance, memory or model quality/public gain.
+Cooperative child timer still needs external bounded wrapper termination and
+safe retention/headroom. No completion receipt or accepted result exists yet.

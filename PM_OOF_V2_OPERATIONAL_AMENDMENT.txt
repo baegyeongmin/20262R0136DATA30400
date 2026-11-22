@@ -1,0 +1,139 @@
+OOF V2 -- OPERATIONAL LARGE12H INPUT LINEAGE ONLY
+Owned only gpu_oof_calibration_v2.py,GPU_OOF_CALIBRATION_V2_PLAN.json,this note.
+Original f102 source/C8 plan/declarations/parents/prepared/active files unchanged.
+No actual array,label,binding,API,model,quality or real training/OOF read/run.
+Only source/public declaration metadata and fabricated CPU tests used.
+
+FROZEN NEW ARTIFACT HASHES
+ gpu_oof_calibration_v2.py
+ 62a002f6279d7645f869ceacdd9c1468000d872d43325d2455ed219ba11a30a8
+ GPU_OOF_CALIBRATION_V2_PLAN.json
+ b15d1158482773fcf0a34f594f60b44723a2457afec2c792d0ab3008958267ff
+
+UNCHANGED SCIENTIFIC ANCESTRY
+ Original source f102686eda32e6dd5482cae8f2e6cbf1c0b2979da050cfc7d8532736371f4bf2
+ Original plan c8f3c74e750806f460c6ab06bb3df06699e1343b0cc01864437c53eda331f1f4
+ Original scientific declaration d21ab35e6dadfda21edd325b4ff559f02cc35f8f8f474f502314c8057239d389
+ Original source declaration5d91935d0c352e60e6c26700de37e4b94fbc947f4df6b7014616cc47e6c597fa
+ Original Large source1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e
+ Original Large plan8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a
+
+WHY THIS OPERATIONAL AMENDMENT EXISTS
+ PM reports original Large7h resource/profile/restoration passed but its budget
+ estimate exceeded remaining runtime BEFORE ANY quality evaluation,selection,
+ dev/export. Basev2 remained unstarted QUEUED and joint free quota cannot cover
+ Large estimated11.46h plus Base4h. These are PM-provided operational facts, not
+ model-quality results or independent observations by this source task.
+ The new12h source/wrapper allocation changes job identity/runtime only; model,
+ training schedule, candidates,K100,learning and selection stay unchanged.
+ Root redeclares V2 before actual meta OOF/new12h BGE quality.
+
+EXACT SCIENTIFIC EQUIVALENCE EVIDENCE
+ .venv/Scripts/python.exe -B gpu_oof_calibration_v2.py self-test
+ Result:88 checks PASS;provided_data_read=false,real_oof_run=false,network=false.
+ Includes original56 checks plus32 operational/equivalence checks.
+ Self-test verifies exact old f102/C8 raw hashes, compares source AST segments:
+ -29 shared function bodies are BYTE IDENTICAL, including all feature,group,
+  normalization,NLL/gradient,LBFGS,prediction/OOF,score/alignment/origin/CSV and
+  incumbent math/helpers. No old module is imported.
+ -run() is BYTE IDENTICAL after replacing ONLY old plan filename with V2 plan
+  filename. No change to OOF/refit/TEST gate,objective or outputs.
+ -validate_producer() is BYTE IDENTICAL after removing ONE inserted call to
+  operational_binding(name,spec,verification,binding).
+ -Every original C8 JSON key/value is SEMANTICALLY IDENTICAL. V2 plan adds ONLY
+  operational_amendment with exact ancestor references,newkernel/caps/proof rule.
+ -Module docstring,PLAN_SHA,new operational constants,plan() path/operational
+  hash checks,new binding helper and tests/fixture proof are the remaining delta.
+ Original56 tests pass with the prequality Base fixture extended by the new
+ mandatory cancellation evidence. No scientific choice or algorithm was tuned.
+
+PRESERVED SCIENCE / HONEST ROLE
+ All11features EXACT;original d5fa/81e4 origin;parent600;Base50/Large100;5gold
+ PRODUCT folds/seed42;foldtrain-only population stats including missing-gold
+ queries;mean listwise NLL excludes only missing-gold positives,all2000 OOF
+ denominator;float64 LBFGS/lambda.01/zero init/max100/fixed tolerances;earliest
+ incumbent policy;strictgain thenonefullmeta fit/testbatch64 ONLY. No audit.
+ OriginalDEV2000 deliberately becomes meta-training. Every metric/receipt/error
+ retains global_dev_selected_components;original_dev_repurposed_for_meta_training;NOT_UNBIASED.
+ Constituent global-dev selection bias remains. No public tuning or score claim.
+
+V2 OPERATIONAL BINDING ADDITIONS TO ORIGINAL PM SCHEMA
+ Approval kind remains pm_oof_calibration_approval_v1, but code_sha256 and
+ plan_sha256 MUST be the NEW V2 hashes above. Old source/plan approval fails.
+ All FileRecords remain exact{path:absolute,size:integer,sha256:lowerhex64}.
+ Source/plan fingerprints for the NEW Large child arrive through PM-verified
+ producer attestations after root freezes them. No new child SHA/plan SHA or
+ actual kernel_version is guessed/hardcoded by this calibrator.
+
+ large_ce.files.binding must be the RAW SHA-PINNED PM launch binding JSON:
+ {signed_by:"PM",pm_config_approved:true,
+  kernel:"pure30101/data304-bge-large12-rerank-20261123",
+  kernel_version:ACTUAL_POSITIVE_INTEGER,
+  child_source_sha256:EXACT_NEW_CHILD_SHA,
+  plan_sha256:EXACT_NEW_CHILD_PLAN_SHA,...}
+ Exact bare kernel prefix only; no old7h kernel/full-ref alias/latest/0/boolean
+ or string version. The parsed reference MUST match verification.kernel exactly.
+ Existing source file records and PM files map still raw-hash-verify binding,
+ child/source plan and all metadata/scores. v2 operational checks additionally
+ require these fields in large_ce verification JSON:
+  launch_binding_sha256:large_ce.files.binding.sha256
+  source_code_sha256:binding.child_source_sha256
+  plan_sha256:binding.plan_sha256
+  kernel:"pure30101/data304-bge-large12-rerank-20261123/ACTUAL_VERSION"
+  scientific_protocol_unchanged:true
+  scientific_source_parent_sha256:1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e
+  scientific_plan_parent_sha256:8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a
+  operational_limits:{model_cap_seconds:43200,child_max_seconds:42600,outer_max_seconds:43200}
+ New child/plan hashes must differ from the original7h hashes. Producer kind
+ stays ce_bge_large_incumbent100_rrf_addition. The SAME K100/model/science is
+ accepted; old7h stopped lineage cannot impersonate the new12h component.
+ This guard applies to every LargeCE disposition, including prequality failure;
+ it requires an actual signed positive-version launch, never a guessed future job.
+
+ BASE CE ZERO FEATURES REQUIRE CANCELLATION PROOF FIRST
+ OriginalBase2 may use prequality_resource_rejected ONLY after PM verified it
+ was canceled UNSTARTED with NO quality. Generic original formal rejection,
+ v.before_quality=true/quality0 and resource/budget reason remain required.
+ V2 additionally requires base_ce.files.cancellation_proof raw FileRecord,
+ included in EXACT verification.files map, pointing to JSON:
+ {version:1,kind:"pm_base_ce_cancel_noquality_v1",signed_by:"PM",
+  kernel:"pure30101/data304-bge-rerank-20261123/2",
+  cancel_verified:true,unstarted:true,no_quality_verified:true,
+  quality_evaluations:0,
+  source_code_sha256:EXACT_BASE_SOURCE_SHA,
+  plan_sha256:EXACT_BASE_PLAN_SHA,...optional_raw_evidence}
+ Source/plan values must equal the PM producer verification and underlying raw
+ source files. A merely queued/missing/incomplete Base is NOT a zero fallback.
+ Missing proof,wrongversion,started=true/no_quality false/positive or boolean
+ quality counter/source mismatch rejects. This script cannot cancel/query jobs.
+ Root must supply actual cancellation evidence; none was fabricated for runtime.
+
+CONT PORTABLE INPUT -- PROVIDED PM PINS, NOT OPENED HERE
+ Root reports ready output/.../meta_constituents/cont_fused_dev.npz,
+ size6984391B,SHA4936b0766bc57327fffa1ee1ddd44798702f8d08a275dd7a4c4df30943afeb5c;
+ receipt6891f27bf3008e882cf904ad14d78209917df28fc17774f2063bdcd95abd55a3.
+ Float32,2000x600,exact old CONT selected math/dev.7465 per root. Root will pin
+ this in the SAME original continuation_incumbent.files.dev and include its
+ pack receipt in the raw proof closure. No actual content inspected by us.
+
+EXACT FUTURE COMMAND -- NOT RUN / ROOT REVIEW REQUIRED
+ .venv/Scripts/python.exe -B gpu_oof_calibration_v2.py run --approval PRIVATE_V2_APPROVAL.json --approval-sha RAW_APPROVAL_SHA --output gpu_runs/oof_calibration_v2
+ Same source-only runtime boundary as original. No auto orchestration,network,
+ model imports,quality tuning,actual OOF,CSV generation or submission performed.
+ Full original portable schema remains PM_OOF_CALIBRATION_DELIVERY.txt; apply
+ only the V2 source/plan/new Large binding/Base cancellation additions above.
+
+NEW TEST COVERAGE
+ Original56;29function byte equivalence;normalized run/one-call validator delta;
+ all old plan values equal;valid synthetic new12h binding;oldkernel,0/latest/
+ boolean/mismatched versions,wrong signer/approval,old or wrong child/plan,
+ rehashed old7h aliases,launch SHA mismatch,wrong scientific ancestry/caps;
+ valid synthetic canceled Base proof and missing/notcanceled/started/quality/
+ wrongversion/source mismatches. All are fabricated metadata; no actual binding,
+ labels,model,quality,API or training read/run. Old f102/C8 hashes rechecked.
+
+STATUS
+ V2 scientific plan equivalence and source/tests ready for root delta review and
+ prequality operational declaration. Actual producer hashes/version/cancellation
+ proof and final root approval are still required; no fallback or guessed input.
+ Old meta plan/source and prior cohorts remain preserved.

@@ -1,0 +1,81 @@
+{
+  "acceptance": "Exactly one five-fold OOF pass. Strict OOF R10 greater than incumbent only. Otherwise normal rejected/no final meta refit/no TEST numeric loading or prediction. If accepted, fit SAME estimator on all2000 originalDEV labels once and score TEST once in batches64 with stable parent-position ties.",
+  "authorization": "Source and synthetic tests only. PM must freeze protocol/source before any actual feature processing or OOF and record timing relative to first BGE quality evaluation.",
+  "counts": {
+    "dev": 2000,
+    "parent_width": 600,
+    "products": 50000,
+    "test": 19858
+  },
+  "environment": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "threadpoolctl": "3.6.0"
+  },
+  "experiment": "fixed_linear_group_oof_calibration_v1",
+  "features": [
+    "original_fused_z",
+    "main_cosine_z",
+    "query_full_cosine_z",
+    "e5_large_cosine_z",
+    "continue_cosine_z",
+    "base_ce_logit_z",
+    "base_ce_rrf",
+    "base_ce_present",
+    "large_ce_logit_z",
+    "large_ce_rrf",
+    "large_ce_present"
+  ],
+  "features_policy": "No product/query IDs as feature values. Dense per-query population z over real parent600 slots. CE z over its original shortlist only, absent/padding zero. RRF is 1/(30+one_based_rank), stable shortlist-position ties. Base CE uses sealed original S/W/C first100 prefix50; Large CE uses stable original .7395 incumbent top100. No candidate/model/K/feature/seed/hyperparameter search.",
+  "folds": {
+    "count": 5,
+    "group": "gold PRODUCT ID",
+    "partition": "sort unique product ID strings, default_rng42 permutation, numpy.array_split5, map every query in the group to that fold",
+    "seed": 42
+  },
+  "incumbent": "Earliest maximum R10 among verified completed CONT-fusion, then accepted BaseCE selected fused, then accepted LargeCE selected fused. Compare all2000 labels in identical frozen parent pool/order. Never compare or tune against public scores.",
+  "label_role": "Original provided-train DEV2000 is deliberately repurposed for meta-training and group OOF. Original FIT16000 remains constituent training only. Audit and test labels are never read.",
+  "loss": "Mean per-query listwise softmax NLL over ALL real parent600 candidates for queries whose own gold is in pool +0.5*0.01*sum(weights^2). No intercept. Missing-gold queries excluded only from NLL, remain in normalization and all2000 OOF metric denominator with zero hits.",
+  "normalization": "Fold-train column population mean/std over ALL real candidate slots in fold-training queries, including missing-gold queries; zero std scale1. Heldout query slots never contribute. Per-query z is label-free. Padding excluded and transformed padding reset0.",
+  "operational_amendment": {
+    "authorization": "Source/synthetic only. PM redeclares operational V2 before actual OOF or new12h BGE quality. Old source/plan and artifacts stay immutable.",
+    "base_ce_absence": "Only explicit PM proof original Basev2 was canceled unstarted with zero quality, plus formal before-quality resource/budget rejection due insufficient joint free quota. Mere queued/missing/incomplete is not a zero fallback.",
+    "kind": "large_ce_12h_lineage_only_v1",
+    "large_ce_binding": "Exact PM-signed launch binding raw record with positive actual kernel_version and matching root-verified new child/plan hashes; never old7h lineage/latest/guessed future SHA/version.",
+    "large_ce_kernel": "pure30101/data304-bge-large12-rerank-20261123",
+    "operational_limits": {
+      "child_max_seconds": 42600,
+      "model_cap_seconds": 43200,
+      "outer_max_seconds": 43200
+    },
+    "original_calibrator_source_sha256": "f102686eda32e6dd5482cae8f2e6cbf1c0b2979da050cfc7d8532736371f4bf2",
+    "original_scientific_plan_sha256": "c8f3c74e750806f460c6ab06bb3df06699e1343b0cc01864437c53eda331f1f4",
+    "original_source_declaration_sha256": "5d91935d0c352e60e6c26700de37e4b94fbc947f4df6b7014616cc47e6c597fa",
+    "prior_large_plan_sha256": "8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a",
+    "prior_large_source_sha256": "1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e",
+    "scientific_choices_unchanged": true,
+    "scientific_plan_declaration_sha256": "d21ab35e6dadfda21edd325b4ff559f02cc35f8f8f474f502314c8057239d389",
+    "unchanged_science": "All11features,origin,600pool,K50/100,five group folds,seed42,label role,bias,foldtrain normalization,float64 LBFGS100/tolerances/lambda/zero init,incumbent/strictgate/finalfit/testbatch64 unchanged."
+  },
+  "optimizer": {
+    "dtype": "float64",
+    "ftol": 1e-12,
+    "gtol": 1e-08,
+    "initial_weights": "all_zero",
+    "l2": 0.01,
+    "maxcor": 10,
+    "maxiter": 100,
+    "maxls": 20,
+    "method": "L-BFGS-B",
+    "query_batch": 64,
+    "termination": "training-loss-only optimizer convergence or fixed100-iteration limit; finite status0/1 accepted; abnormal line search/nonfinite abort; no heldout early stopping",
+    "threads": 1
+  },
+  "origin_prepared_fingerprint": "81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4",
+  "origin_prepared_sha256": "d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695",
+  "outputs": "PRIVATE fold IDs, fold weights/normalizations, OOF top10 positions; source/input/order/checkpoint hashes and explicit selection-bias in every metric/receipt. Accepted only: final weights/normalization and release-order19858x10 valid distinct catalog-ID CSV plus identical official copy. Durable new output/attempt, immutable receipts and source-unchanged proof. Manual PM submission only.",
+  "portable_inputs": "PM raw-SHA approval pins source/plan/origin manifest and every producer's raw scores, selection, identity, exact binding, source/plan files and verified disposition. PM-signed/hash-pinned verification attestations bind full file records and protocol verification. No legacy/model imports, reconstruction, network/API/GPU or submission.",
+  "selection_bias": "global_dev_selected_components;original_dev_repurposed_for_meta_training;NOT_UNBIASED",
+  "source_dispositions": "All four dense sources mandatory accepted/completed with exact fixed bindings. CE absent features may be zero only for PM-verified completed_negative or formal budget/resource rejection before any quality observation. Missing, incomplete, ambiguous or undeclared source aborts.",
+  "version": 1
+}

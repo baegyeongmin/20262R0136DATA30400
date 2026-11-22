@@ -1,0 +1,17 @@
+{
+  "actual_oof_or_feature_processing_started": false,
+  "audit_used": false,
+  "base_bge_quality_evaluations_at_declaration": 0,
+  "base_bge_status_observed": "QUEUED",
+  "base_bge_status_observed_unix": 1795380686.9485466,
+  "bias_reason": "Constituent checkpoints/hyperparameters were selected using global original dev labels",
+  "declared_at_unix": 1795380687.484844,
+  "large_bge_jobs_launched": 0,
+  "large_bge_quality_evaluations_at_declaration": 0,
+  "oof_unbiased": false,
+  "original_dev2000_repurposed_for_meta_training": true,
+  "plan_sha256": "c8f3c74e750806f460c6ab06bb3df06699e1343b0cc01864437c53eda331f1f4",
+  "public_tuning": false,
+  "scientific_choices_frozen": true,
+  "source_implementation_in_progress_bugfixes_only": true
+}

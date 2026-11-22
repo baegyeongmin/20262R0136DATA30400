@@ -1,0 +1,80 @@
+PM_BGE_LARGE_PACKAGER_REVIEW.txt -- independent review of the BGE LARGE Kaggle packager / generated wrapper
+Reviewer: final-research (w10:p2). Source and synthetic only: no provided Base/sidecar bytes, staging, asset
+acquisition, network or job. Not edited by the reviewer. No model-quality claim.
+
+Reviewed: prepare_bge_large_kaggle.py 7e127efa125cc344785b7aeca76b655627d7028837d816db88817059141bcda1 (875 lines),
+ PM_BGE_LARGE_PACKAGER_DELIVERY.txt b819e64d...; against the frozen Large child gpu_ce_bge_large_rank.py 1bf6deb0... /
+ plan 8e4fb915... and Base companion gpu_ce_bge_rank.py a0a98747... / plan 409cbbd3... (all four re-hashed), and the
+ Large child's writers (identity, benchmark profile, budget_estimate, progress, selection_for, export_scores, finish).
+Tests (threads 1):
+ owner self-test 70/70 (real_staging_executed 0, network_executed 0, model_loaded 0);
+ reviewer fresh-process checks (scratchpad): wrapper_bytes built from the REAL four frozen sources plus the real
+  sidecar pins in two separate processes at PYTHONHASHSEED 3 and 9001 -> byte-identical (sha b33257004d6ba815...);
+  that wrapper exec'd as a non-main module in a third process (seed 4242): all 25 embedded constants equal the
+  packager's (sets compared as sets), CHILD_SECONDS/OUTER_SECONDS/WEIGHTS_SIZE stay int, REMOVE_COMPLETED_LAST
+  False, restore_sources writes all four real files at their pinned SHAs, bootstrap not run on import.
+
+Requirement checks
+ Code bytes: verify_sources requires exactly the four pinned files (regular, non-symlink, SHA) and cross-checks
+  the Large child's literal PLAN_SHA/BASE_SHA/BASE_PLAN_SHA/MODEL/REVISION/WEIGHTS/RUNTIME/PINS and the Base
+  PLAN_SHA. The wrapper embeds the four raw files compressed; restore_sources writes exactly those four into
+  /kaggle/working/bge_large_code (existing file must match, extras rejected), so the child finds its plan and
+  --base-code its sibling plan. No source rewriting, no Base patching.
+ Determinism (the CL1b class): constants are emitted as ONE canonical JSON string (sorted keys, sets ->
+  sorted lists) and loaded with globals().update; no repr(set) anywhere; function bodies via inspect.getsource.
+  Every runtime use of BASE_FILES/SIDECAR_FILES wraps them in set() (grep: no |, &, - on them), so the
+  list form is safe; the owner's mocked bootstrap runs the wrapper's own validate_origin/validate_sidecar.
+ Inputs: Base origin exactly the 11 files (raw prepared SHA d5faef1b == pin, fingerprint 81e41f89, every size+SHA,
+  child/plan, pins, counts, fresh/no-audit/no-test-label flags, Base metadata and tokenizer proof); sidecar
+  exactly 4 files (raw SHA 05b758d6 == pin, fingerprint 408cda3a, Large code/plan, Base source/plan/origin,
+  shared tokenizer identity rebuilt from the Base proof exactly as the child does, selector, fit record,
+  incumbent, Large metadata SHA 2dc037be + metadata pins). NPZs stay opaque. Only the sidecar is zipped
+  (flat, fixed timestamps, regular 0600, streamed, validated before and after, atomic). stage() takes the
+  expected SHAs explicitly and refuses any other value.
+ Runtime payloads: per kind, exactly one /kaggle/input mount may match the pinned manifest SHA (<= 1 root and
+  <= 1 archive, else code 8; no first-glob); ZIP, auto-extracted or both (cross-validated); extraction only of
+  the exact flat member set, no traversal/duplicates/symlinks/encryption/size mismatch, atomic, into
+  /tmp/pm_bge_large_cache outside /kaggle/working. Kernel metadata: private, GPU, no TPU, internet for the
+  public pinned snapshot, dataset_sources exactly [Base private inputs, new private sidecar], no kernel/
+  competition/model sources.
+ Model: snapshot_download of exactly the 5 metadata files (+ optional SPM by pin) at the pinned revision into
+  the /tmp cache (HF_HOME/HF_HUB_CACHE there, TRANSFORMERS_CACHE removed); snapshot basename == revision;
+  each file verified, COPIED to a regular file in cache/verified_large and re-verified, incl. the
+  2,239,618,772-byte weights (child's symlink rejection respected); never Base weights or config.
+ Launch: same interpreter -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node=2 child train with
+  --base-prepared-dir, --input-dir, --sidecar-sha, --base-code (restored companion), --model-dir, --run-dir
+  /kaggle/working/bge_large_run (new or empty), --max-seconds 24600; env copied (both T4s visible), offline
+  flags set before launch; only the 4 pinned libraries may be installed, never torch; exactly 2 T4 required.
+ Time: outer watchdog 25,200 s from wrapper start, kills the whole process group; launch only if setup +
+  24,600 + 30 fits (setup <= 570 s), no cap adaptation; torchrun bounded to deadline - 15.
+ Completion: budget_stop / error_rank0/1 -> 9; then the full identity (child/plan/model/weights/runtime/
+  sidecar/origin/Base/pins/metadata/selector/cap 24600), benchmark profile (3 attempts, >= 1 applied, 32/GPU,
+  512, post-Adam, restore passed, profile checkpoint removed, 8 two-rank resource checks with the same
+  thresholds as the child), budget accepted with 250 attempts / 2,385,800 pairs / 3,600 reserve, progress
+  done 250, selection counters, exactly 8 trials in order with the child's history key set, weight 0 == .7395,
+  earliest best, strict gain, best_model and best_dev hashes, completion -> selection chain; accepted: both
+  export receipts' configs (kind, Large model/weights, code/plan, Base companion/origin, sidecar, shared
+  tokenizer, selector, fit, incumbent, runtime, checkpoint, epoch, weight, selection and benchmark SHAs,
+  counters), the 4 NPZ records and dev config == test config; rejected: no export files. A budget rejection
+  has no completion.json and fails, so it is never a valid negative. Matches the real child writers key for key.
+ Retention (off by default, staged flag only): after workers exit AND full validation, only the exact
+  /kaggle/working/bge_large_run/last.pt (regular, non-symlink, single link, stable stat); hash + size receipt
+  fsynced BEFORE unlink; budget shortage skips; unlink failure is recorded, no retry or wider cleanup;
+  validation re-run afterwards must give the same summary. Best model, best_dev, receipts and exports untouched;
+  any incomplete run keeps last.pt for resume.
+ Privacy: stdout only single-level numeric JSON; worker stderr discarded; imports under redirected output;
+  failure receipts carry code, stage, type and frames only.
+
+Findings (no blocking finding)
+ [LP1][A] validate_completion checks the export receipts but not the config strings embedded in the NPZs
+  (opaque by design); the future collector must check them, as for Base (PKG4).
+ [LP2][A, disk] The HF blob cache (2.24 GB) and the regular copy (2.24 GB) both stay in /tmp. If /tmp and
+  /kaggle/working share a filesystem, that lowers the free space the child's disk gate sees (~16.7 GB needed);
+  the gate fails closed, so it costs a run, not correctness.
+ [LP3][A] There is no check that /kaggle/input holds only the two declared mounts; uniqueness per manifest SHA
+  makes extra mounts harmless unless they carry the same manifest.
+ [LP4][A] After a full-length child run, validation (hashing the 2.24 GB best model) and optional retention
+  (hashing 6.7 GB) must fit in the remaining ~30-45 s; retention skips on shortage, and a watchdog exit
+  leaves the run outputs intact. The child's 3,600 s reserve normally makes this moot.
+ [LP5][A] Rank-0-only child failures (LG2) still end at the NCCL timeout, then the outer watchdog.
+VERDICT (prepare_bge_large_kaggle.py 7e127efa...): READY. No blocking finding.

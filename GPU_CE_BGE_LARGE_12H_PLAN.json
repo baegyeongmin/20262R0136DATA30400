@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "experiment": "ce_bge_large_incumbent100_12h_20261123",
+  "status": "PREDECLARED SOURCE PREPARATION; no Large assets, real preparation, model-quality result or GPU job executed by implementer",
+  "base_companion": {"source": "gpu_ce_bge_rank.py", "source_sha256": "a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886", "plan": "GPU_CE_BGE_PLAN.json", "plan_sha256": "409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b", "policy": "Call unmodified hash-pinned Base load_prepared for token-origin verification. Never patch Base globals, rewrite its manifest or pass Base model metadata/config/weights as Large."},
+  "base_origin": {"prepared_sha256": "d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695", "fingerprint": "81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4", "policy": "PM-verified immutable portable Base v2; actual arrays are not inspected or processed by implementer."},
+  "model": "BAAI/bge-reranker-large",
+  "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+  "weights_sha256": "c5ae4e262c60ed2fb507ec587358285377ec36ee0a2e6da029f0534272b06d36",
+  "weights_size": 2239618772,
+  "architecture": {"model_type": "xlm-roberta", "layers": 24, "hidden_size": 1024, "intermediate_size": 4096, "heads": 16, "vocab_size": 250002, "max_position_embeddings": 514, "num_labels": 1, "preserve_pretrained_scalar_head": true},
+  "assets": {
+    "config.json": {"size": 801, "sha256": "25dda0319f57e9de243c32eb7ecefa0768271afac6b5d8a94ba7f779198ab102"},
+    "tokenizer.json": {"size": 17098107, "sha256": "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e"},
+    "tokenizer_config.json": {"size": 443, "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"},
+    "special_tokens_map.json": {"size": 279, "sha256": "d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535"}
+  },
+  "optional_sentencepiece": {"size": 5069051, "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"},
+  "shared_tokens": "Exact shared tokenizer file identities/native XLM-R packing/special IDs. Reference immutable Base prepared SHA/fingerprint/source/plan/compatibility proof, separately bind Large metadata. No retokenization or original Windows paths required on GPU.",
+  "selector": {"kind": "fixed_incumbent_top100_v1", "k": 100, "parent_width": 600, "ties": "stable_parent_position", "policy": "Dev/test only, stable descending score order of EXACT frozen .7395 incumbent parent600 scores. Never use labels to choose/fill candidates. Fit tokens/labels/seven negatives/candidates remain byte-identical Base origin."},
+  "incumbent": {"dev_r10": 0.7395, "recipe_sha256": "adb516ce84eeba0d978e58b6606861607f636d82afad3bc52affb4bda0318cce", "dev_receipt_sha256": "81f714395ea7ecec826dac5b8f4ea48f7c69cc03ad45fb44ab70ad7dc798aabe", "recipe_fingerprint": "23f8678a05e3e78784b4ce619b1b643c92744a84e4584e2205aad52bd19d2248", "policy": "All original weights frozen. No replacement by later Large/continuation/public results."},
+  "data": "Only provided original product-disjoint seed42 fit16000/dev2000/test19858,50000 products, approved Base numeric prepared pack. No audit, external data, test labels, vocabulary/token decoding or private content logs.",
+  "training": {"epochs": 1, "query_batch_attempts": 250, "effective_queries": 64, "world_size": 2, "queries_per_gpu_microbatch": 1, "pairs_per_gpu_microbatch": 8, "accumulation": 32, "positive_count": 1, "negative_count": 7, "loss": "FP32 grouped softmax cross-entropy gold column0", "optimizer": "fresh AdamW all encoder/head parameters", "lr": 0.00002, "weight_decay": 0.01, "foreach": false, "fused": false, "zero_grad_set_to_none": false, "clip_norm": 1, "schedule_max_updates": 250, "warmup_updates": 25, "schedule": "linear, applied updates only", "precision": "FP16 autocast plus GradScaler", "attention": "sdpa", "gradient_checkpointing": {"use_reentrant": false, "preserve_rng_state": true}, "gradient_as_bucket_view": true, "amp_skips": "Consume attempted batch without makeup; rank-consistent scaler/apply counters;8 consecutive skips abort."},
+  "inference": {"pairs_per_gpu_microbatch": 32, "pad_length": 512, "adaptive_batch_fallback": false, "model": "same selected Large scalar head", "planned_dev_pairs": 400000, "planned_test_pairs": 1985800, "planned_total_pairs": 2385800},
+  "dev_trials": {"epochs": [0, 1], "added_rrf_weights": [0, 1, 2, 4], "count": 8, "order": "epoch outer, weight inner; earliest tie", "metric": "final parent600 fused R10", "baseline_check": "weight0 exactly .7395", "acceptance": "strict .7395 gain; finish all250 attempts/eight trials before freeze; epoch0 can win; selected test only if accepted"},
+  "budget": {"max_seconds": 43200, "reserve_seconds": 3600, "planned_fit_pairs": 128000, "planned_inference_pairs": 2385800, "benchmark": "Before any dev:3 full grouped train attempts with at least1 applied Adam;3 fit-only end-to-end inference cycles at exact post-Adam32/GPU full512; measure both ranks GPU peaks, host peak and free RAM, working disk, full atomic checkpoint write/hash and staggered mmap restore. Discard profile optimizer/model/RNG; reload pristine and compare hashes.", "estimate": "remaining wall >= cold +249*max(last2 train times) +2385800/min(3 aggregate inference rates) +remaining full-checkpoint count*max(measured write,restore) +3600 reserve; subtract actual elapsed startup/profile. Resume uses remaining phases/attempts. Failed time/memory/disk/OOM gate stops before dev, no adaptive K/batch/model.", "gpu_headroom_bytes": 805306368, "host_available_min_bytes": 2147483648, "checkpoint_count_bound": 16, "disk_policy": "Require free space for2 measured full checkpoints (existing plus atomic replacement) plus selected-model bytes and1GiB reserve. Profile temp removed after verified restore. Rank0 streams checkpoint without whole-state CPU clone. Serialized mmap restore clones retained CPU optimizer scalars to release old file mappings; no simultaneous full host loads.", "quota": "PM must independently cap by remaining free quota/accounting before launch; no allocation or paid purchase API."},
+  "runtime": "Offline explicit Large model-dir and exact companion Base code/plan; new sidecar plus original Base prepared numeric files only. Never dereference original request/data/rankpack/parent Windows paths on GPU. No installs/download/network/API submission commands.",
+  "exports": "New ce_bge_large_incumbent100_rrf_addition and fused kind, top100 and preserved parent600 scores, identical dev/test model/config/source/plan/Base-origin/shared-tokenizer/Large-metadata/selector32-inference/selection/checkpoint/counter receipts. No CSV/submission command.",
+  "resume": "Atomic own-run model/optimizer/scaler/scheduler/state/permutation identity, rank-local RNGs and elapsed; periodic25 attempts/phase saves. Exact companion/Base-origin/sidecar/Large model/runtime identity required.",
+  "validation": "Synthetic-only native XLM-R head load/SDPA/checkpoint gradients, accumulation and bucket-view zero semantics, finite/skip/resume, immutable full-shape Base prepared verifier and relocation, selector stable100/no gold/frozen fit, sidecar/model-identity tamper,8 trials/strict baseline/exports, exact32 inference and budget/resource rejection. No real prep/model evaluation by implementer.",
+  "runtime_amendment": {
+    "kind": "runtime_only_12h_amendment_v1",
+    "parent_source": "gpu_ce_bge_large_rank.py",
+    "parent_source_sha256": "1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e",
+    "parent_plan": "GPU_CE_BGE_LARGE_PLAN.json",
+    "parent_plan_sha256": "8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a",
+    "trigger": {
+      "stage": "prequality_benchmark_budget_gate",
+      "estimated_seconds": 41260.232,
+      "remaining_seconds": 24321.36,
+      "quality_evaluations": 0,
+      "resource_and_full_checkpoint_benchmark_passed": true,
+      "old_wrapper_completion_missing_expected": true
+    },
+    "change": "Operational wall cap only:25200->43200. Model/head/all parameters/seed42/provided split/fit tokens and seven negatives/globalB64/250 attempts/one epoch/eight trials/grid/top100/runtime32/SDPA/bucketviews/foreachFalse/optimizer/loss/checkpoint/resource gates/reserve3600/budget formula unchanged. No quality-based choice.",
+    "wrapper": {
+      "kernel": "pure30101/data304-bge-large12-rerank-20261123",
+      "outer_seconds": 43200,
+      "child_seconds": 42600,
+      "setup_seconds_max": 570,
+      "shutdown_seconds": 30
+    },
+    "launch_prerequisites": {
+      "pm_declaration_before_new_quality": true,
+      "unstarted_base_cancelled_confirmed": true,
+      "remaining_free_quota_hours_at_least": 12.5,
+      "paid": false,
+      "auto_allocation": false
+    },
+    "sidecar": "After declaration PM creates a new own sidecar from the SAME D5fa Base origin; candidate bytes must be identical to old top100 sidecar. No retokenization. New own source/plan identity mandatory.",
+    "authorization": "Source/synthetic preparation only. No launch, API, allocation, download, real preparation, model/quality run, adaptive K/batch,13h or paid fallback by implementer."
+  }
+}

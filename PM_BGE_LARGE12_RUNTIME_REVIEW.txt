@@ -1,0 +1,49 @@
+PM_BGE_LARGE12_RUNTIME_REVIEW.txt -- independent source-only review of the BGE Large 12 h runtime amendment
+Reviewer: final-research (w10:p2), 2026-11-23. Source and synthetic only (plus the reviewer's own collected v2
+budget-stop metadata, PM_BGE_LARGE_BUDGET_STOP_REVIEW.txt); no data, assets, network, API or job. Originals
+untouched. No model-quality claim.
+
+Reviewed: gpu_ce_bge_large_12h.py 6fa8aa5879a98213f6003f10149034a880fdfde305ba5e9351399f86d930d50f (820 lines),
+ GPU_CE_BGE_LARGE_12H_PLAN.json e6a23ba449b1430f090e0f34489853e83726777b34e0da6a28f52219b661474d,
+ PM_CE_BGE_LARGE_12H_DELIVERY.txt dabe45db...; originals gpu_ce_bge_large_rank.py 1bf6deb0... and
+ GPU_CE_BGE_LARGE_PLAN.json 8e4fb915... re-hashed unchanged; companion a0a98747... / 409cbbd3... unchanged.
+
+Source delta (diff of 1bf6deb0 vs 6fa8aa58, run by the reviewer): exactly 8 changed lines --
+ docstring CLI example file name; PLAN_SHA 8e4fb915 -> e6a23ba4 (== the actual new plan SHA); the two plan
+ lookups in verify_plan -> GPU_CE_BGE_LARGE_12H_PLAN.json; and the four 25200 -> 43200 occurrences
+ (validate_profile's validation-only budget call, the train cap guard 0 < max_seconds <= 43200, the self-test
+ budget example, the CLI default). Nothing else differs: model, assets, config check, sidecar/origin,
+ fit/negatives, top-100 selector, pair packing, train_update, optimizer/scheduler/scaler, DDP, checkpoint/
+ restore, benchmark, resource_gate thresholds, budget_estimate (formula, 2,385,800 pairs, 16 checkpoints,
+ 3,600 s reserve), eval/trials/selection, export kinds and schema, finish -- all byte-identical.
+Plan delta (semantic JSON diff): only experiment label, budget.max_seconds and the new runtime_amendment
+ object. runtime_amendment records trigger estimated 41,260.232 / remaining 24,321.36 / quality evaluations 0
+ (== the reviewer's collected v2 proof), wrapper outer 43,200 / child 42,600 / setup max 570 / shutdown 30, and
+ a launch prerequisite of >= 12.5 free quota hours. Every scientific field is unchanged.
+
+Tests (OMP/MKL threads 1)
+ 12 h self-test 36/36 (max_gradient_difference 0.0, network 0, provided data 0).
+ Reviewer's test_ce_bge_large_independent.py run in memory against gpu_ce_bge_large_12h (import and the
+ cap example only; the file itself not edited): 7/7, DDP grad diff 1.5e-11 on both consecutive updates.
+ On the REAL v2 profile (benchmark.json 939c87b9...): budget_estimate identical between 12 h and original;
+ the 12 h validate_profile accepts it.
+
+Operational check against the measured v2 profile (same math)
+ Child cap 42,600, elapsed at the estimate ~278.63 s -> remaining 42,321.37 s vs estimate 41,260.23 s:
+ accepted with 1,061.14 s slack. Break-even minimum inference rate 77.742 pairs/s vs measured 80.527
+ (3.58% margin); equivalently about +4.3 s per steady training step. Wrapper: outer 43,200 = 570 setup +
+ 42,600 child + 30 shutdown.
+
+Findings (no source bug)
+ [R12-1][A, operational] The margin is thin: a T4 pair about 3.6% slower at inference (or training steps
+  about 4 s slower) makes the unchanged gate reject again after ~5 min of benchmark, fail-closed with no
+  quality computed. This is the intended behaviour; the cap cannot be raised further under a 12 h session.
+ [R12-2][A, future wrapper] An outer 43,200 s equals the 12 h session length; leave Kaggle's own shutdown/
+  output save some room and make sure the wrapper's deadline accounting matches the plan's 570/42,600/30
+  split exactly. If the rates hold, the child normally ends near elapsed + estimate - reserve (~37,940 s).
+ [R12-3][A] The sidecar binds the Large code and plan SHAs, so a NEW sidecar must be prepared for 6fa8aa58 /
+  e6a23ba4, and the 7 h packager and collector pins are incompatible; each needs its own reviewed version
+  (as the delivery states).
+ [R12-4][A] Quota prerequisite >= 12.5 h is recorded in the plan; no source enforces it (PM-side check).
+VERDICT (gpu_ce_bge_large_12h.py 6fa8aa58..., plan e6a23ba4...): READY. Exact runtime-only delta; no scientific
+ change; no blocking finding.

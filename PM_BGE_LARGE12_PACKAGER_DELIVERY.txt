@@ -1,0 +1,151 @@
+BGE LARGE12 PACKAGER -- FINAL OWNER FREEZE
+2026-11-23. Owned only prepare_bge_large12_kaggle.py and this delivery note.
+FINAL immutable source SHA256:
+c72a99445510eefec6860534bfccfe8409b2d1c2c94cba61d331162aaa3b1f69
+Collector owner may replace its pending pin with these EXACT bytes now.
+Owner76 synthetic PASS;PM independently76 PASS;independent packager review READY.
+PM reports freeze recorded in PM_BGE_LARGE12_PACKAGER_DECLARATION.json.
+No further code/dependency edits are pending or authorized by this delivery.
+
+EXACT FOUR SOURCE_PINS -- COMPANION CLOSURE UNCHANGED
+ gpu_ce_bge_large_12h.py:
+ 6fa8aa5879a98213f6003f10149034a880fdfde305ba5e9351399f86d930d50f
+ GPU_CE_BGE_LARGE_12H_PLAN.json:
+ e6a23ba449b1430f090e0f34489853e83726777b34e0da6a28f52219b661474d
+ gpu_ce_bge_rank.py:
+ a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+ GPU_CE_BGE_PLAN.json:
+ 409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+All restored source/plan BYTES are unchanged,not regenerated from Python globals.
+Old approved prepare_bge_large_kaggle.py remains byte-identical:
+7e127efa125cc344785b7aeca76b655627d7028837d816db88817059141bcda1.
+
+ACTUAL APPROVED INPUT PINS
+ Base prepared.json raw SHA:
+ d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695
+ Base fingerprint:
+ 81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4
+ SIDECAR_SHA (large_prepared.json raw SHA):
+ fd38204e7f0c8c067b5f13be7e6a1d1bab618c717895ffe7efa6a99dcfed6bd3
+ SIDECAR_FP:
+ f7c1867be140b4deb6a362dff2f99ccbff8d98f822b2094bbc297da2e7a42f4c
+ LARGE_METADATA_SHA:
+ 2dc037bee72e431918717ac7c41cf4df012122901fe0ce9d4013b516dcb3e8e5
+Strict SIDECAR_SHA/FP/LARGE_METADATA_SHA constants are PRESENT,as in approved7e.
+The provisional generic-sidecar draft was superseded before freeze. Raw expected
+SHA argument,manifest fingerprint/member hashes,source/plan/shared-token/Base/
+fit/incumbent/model identity closure all remain required. Old05b/408c cannot run
+under this utility. No invented future pins or unchecked metadata fallback.
+Only the explicitly permitted real sidecar JSON metadata was read for FP/source/
+plan/metadata hash/member count;NO real NPZ/token/label/asset content was opened.
+PM reports all three member bytes equal the old sidecar under equivalence proof
+d5ae4bbdc4238d06d3259b6a3beab7084baa942a9e846ae81a74e0739c62f446;
+that evidence is PM-provided,not an implementer array/data-quality run.
+
+COLLECTOR / REVIEWER INTERFACE -- FINAL
+ kernel=pure30101/data304-bge-large12-rerank-20261123
+ dataset_sources EXACTLY:
+  pure30101/data304-bge-private-inputs-20261123
+  pure30101/data304-bge-large12-sidecar-20261123
+ binding kind=ce_bge_large (same protocol;PM/collector owns the binding).
+ declaration filename=PM_CE_BGE_LARGE_12H_DECLARATION.json.
+ Packager accepts its full raw digest through --declaration-sha;does not impose
+ a filename or generate/rewrite a launch binding. No version/latest guessing.
+ RUN=bge_large_run
+ BOOT=bge_large_bootstrap_receipt.json
+ ERROR=bge_large_bootstrap_error.json
+ WATCHDOG=bge_large_watchdog.json
+ RETENTION=bge_large_retention_receipt.json
+ Code directory=bge_large_code,with exactly the four pinned files above.
+ child_seconds=42600;outer_seconds=43200;setup<=570;shutdown margin30.
+Root reports MetaV2 binding additionally binds child_source_sha256,plan_sha256,
+child_seconds42600,outer_seconds43200 and mutation checks;no packager dependency
+change is needed or made for that external binding fix.
+
+EXACT DELTA FROM APPROVED7e -- REPRODUCIBLE BYTE PROOF
+Production changes are only:
+ 12h child/plan names and hashes;utility/kernel/code-file/dataset names/titles;
+ 24600->42600 and25200->43200;new actual sidecar SHA/FP above.
+ Large metadata2dc037/model/weights/tokenizer/Base origin and Base closure stay
+ unchanged. Internal RUN/bootstrap/error/watchdog/retention paths stay unchanged.
+ Model/protocol/top100/250attempts/effective64/seven frozen negatives/eight trials/
+ runtime32/SDPA/optimizer/resource gates/reserve3600 and all archive/bootstrap/
+ completion/retention behavior are preserved. No new quality-based choice.
+Only test/audit additions outside production:parent hash constant,
+_clone_delta_proof(),six extra regression assertions. No runtime helper rewrite.
+_clone_delta_proof reconstructs approved parent with the explicit identity/cap
+replacement map and compares production prefix and main suffix BYTE-FOR-BYTE.
+It preserves original helper newlines;no repr(set)/source rewriting drift.
+ Proven production prefix SHA:
+ 53f7e63c3673a8c42155669dcfa6a6f3f8de0ce9df33491c98f7ef2237f5bb5d
+ Proven production main suffix SHA:
+ 0dde0fea7f6928cbc08bad39ef4b94e22e87c5ed71aeaa9d818700aee5c4c3cd
+Deterministic canonical sorted JSON wrapper still passes reversed-map and actual
+PYTHONHASHSEED1/271 rendering checks. The parent and all old sources/plans remain
+untouched. Parent file is needed only for local self-test delta proof,not by the
+staged utility command,wrapper or Kaggle worker closure.
+
+VALIDATION EXECUTED BY OWNER
+From final_project:
+ .venv/Scripts/python.exe -B prepare_bge_large12_kaggle.py self-test
+ Result:76 PASS,real_staging_executed=0,network_executed=0,model_loaded=0.
+Inherited70 checks cover safe Base11/sidecar4 ZIPs,opaque record/hash verification,
+source/shared-token tampering,unique payload discovery/ambiguity refusal,four-file
+restore,private metadata,two datasets,regular model-copy behavior,external caches,
+mocked4pin setup/noTorch reinstall,offline fresh twoT4 torchrun,fixed wall caps,
+completion/benchmark/export/counter validation,valid rejected completion,exact
+single-file completed retention,budget/incomplete/unlink-refusal protection.
+Six added checks cover exact production-byte delta,new42600/43200 margins,actual
+sidecar constants,old7h source-bound sidecar rejection even when re-signed,
+old7h child substitution rejection,and parent hash preservation.
+All tests use fabricated temporary files and mocked HF/torch/install/process/
+timer APIs;only owned synthetic last.pt fixtures were removed. No actual model,
+provided numeric arrays,authentication,API/network/job/cancel/upload was performed
+by this implementer. Static source/model/runtime/plan pin checks also passed.
+
+CLI / ARTIFACT CONTRACT
+Future PM-controlled staging syntax (owner did NOT execute actual staging):
+ .venv/Scripts/python.exe -B prepare_bge_large12_kaggle.py stage
+   --base-prepared-dir BASE_PREPARED_V2
+   --sidecar-dir output/kaggle_20261123/bge_large12_prepared
+   --expected-child-sha 6fa8aa5879a98213f6003f10149034a880fdfde305ba5e9351399f86d930d50f
+   --expected-plan-sha e6a23ba449b1430f090e0f34489853e83726777b34e0da6a28f52219b661474d
+   --expected-base-sha d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695
+   --expected-sidecar-sha fd38204e7f0c8c067b5f13be7e6a1d1bab618c717895ffe7efa6a99dcfed6bd3
+   --declaration-sha FULL_RAW_PM_12H_DECLARATION_SHA256
+   --output-dir NEW_PM_STAGING_DIRECTORY --remove-completed-last
+Shown lines document arguments,not executed shell continuation syntax.
+Four source/plan paths default to exact adjacent files;existing path override
+flags only relocate the SAME bytes. Output paths/input paths remain configurable.
+Stage publishes kernel/kaggle_bge_large12_rerank.py,kernel/kernel-metadata.json,
+dataset/bge_large_sidecar.zip,dataset/dataset-metadata.json,stage_receipt.json.
+Archive remains flat4;Base11 is verified but not copied/repackaged. Numeric files
+stay opaque,JSON bytes preserved;no raw reviews/parent/E5/model/source datasets.
+Metadata private/GPU/internetbootstrap=true,TPU=false;kernel/competition/model
+sources empty;new sidecar dataset licenseunknown. Root verifies remote privacy.
+
+WRAPPER STORAGE / TIMEOUT CONTRACT UNCHANGED
+All5 public Large files verified against pinned metadata;normal HF links copied
+to regular files. HF/cache/materialized model outside /kaggle/working. Base
+config/weights never fed to Large. Worker imports from exact4 code/plan files,
+fresh same Python distributed.run twoT4 with both devices visible,HFoffline,
+fixed child42600 and outer43200. No adaptive batches/K/epochs or Torch reinstall.
+Optional --remove-completed-last remains OFF unless explicitly supplied. When
+true,only after actual strict completed-child/selection/benchmark/best/export
+validation,record+fsync raw hash/size then unlink exact bge_large_run/last.pt;
+separate retention receipt,all selected weights/proofs retained. Errors/budgets/
+incomplete/budget shortage/refused unlink preserve it. No unrelated local cleanup.
+SERVER LIMIT IS SEPARATE:wrapper watchdog does NOT configure Kaggle session time.
+PM must set kernels_push timeout43200 for the separate private no_run draft and
+actual run so server session_timeout_seconds is43200. Utility contains no push,
+launch,cancel or quota API. No server timeout proof is inferred from wrapper cap.
+
+PM-REPORTED DEPLOYMENT STATUS / HANDOFF
+Root reports actual staging ZIP5867806B,private upload+NO-RUN draft verified:
+ wrapperd3befe4bdfcae2a5ad4f8d734747700afe48c64f99d4aedbc639827515f5d683,
+ private dataset13587250 ready,kernel146730668 version1. No GPU/quality job at
+ that report. These are PM receipts,not owner remote actions/independent checks.
+PM_BGE_LARGE12_PACKAGER_REVIEW.txt READY at exact frozen c72a. PM owns any
+remaining Base-cancel/privacy/server-timeout/quota/collector acceptance and run.
+Collector owner can pin c72a now;no wait for additional owner code changes.
+Status:DELIVERED/FROZEN. No score improvement or .9 result is claimed.

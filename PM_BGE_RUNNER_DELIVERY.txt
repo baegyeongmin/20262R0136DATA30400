@@ -1,0 +1,147 @@
+BGE CPU DELIVERY RUNNER -- SOURCE READY; REAL EXECUTION NOT RUN
+Owned only run_bge_delivery.py and this note. No frozen producer/plan/parent/
+packager/collector/request/prepared file edited. No private NPZ/raw data/tokenizer
+contents opened during implementation. No GPU/job/network/model/grid/submission.
+
+SOURCE SHA256
+ 69ba81896954e32f931959032d377246c64dd3b01d04a0b300468fb0c096911a
+
+TEST COMMAND
+ .venv/Scripts/python.exe -B run_bge_delivery.py self-test
+ Result:68 synthetic checks PASS; real_data=false,model_loaded=false,network=false.
+ Only approved child source bytes imported; no local collector/packager/legacy
+ model source imported. NumPy/stdlib plus approved child functions are sufficient.
+
+FROZEN PRODUCER PINS
+ gpu_ce_bge_rank.py a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+ GPU_CE_BGE_PLAN.json409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+ prepare_bge_kaggle.py6b65315ee9b8cb1b83d74486c09a2252cf9d01fbd4f2427147a8471bfeb5f7bd
+ Original S/W/C K100 pack f1a1e2526e803c19a233c7ab3b8ba9141249668e9bfa3db3060325757a9f967f
+ The collector SOURCE SHA is supplied in PM approval after its independent
+ acceptance, not guessed/frozen here. Current inspected collector receipt schema
+ is PM_BGE_COLLECTOR_DELIVERY.txt / source32c249b9...; source may still be audited.
+
+FUTURE COMMAND -- ROOT REVIEW BEFORE EXECUTION
+ .venv/Scripts/python.exe -B run_bge_delivery.py run --approval output/kaggle_20261123/bge_delivery_approval.json --approval-sha EXACT_RAW_APPROVAL_SHA --run-dir gpu_runs/bge_delivery_kaggle_v1
+ Requires a NEW output directory below final_project/gpu_runs, disjoint from
+ input directories. Existing output (even a partial attempt) is refused. No
+ collector command/remote wait/download/model call/grid/submit exists here.
+
+PM APPROVAL JSON -- EXACT KEYS; SHA-PIN THE RAW FILE ON CLI
+ {
+   "version":1,
+   "kind":"pm_bge_delivery_approval_v1",
+   "pm_config_approved":true,
+   "runner_sha256":"69ba81896954e32f931959032d377246c64dd3b01d04a0b300468fb0c096911a",
+   "collector_sha256":"PM_APPROVED_COLLECTOR_SOURCE_SHA",
+   "packager_sha256":"6b65315ee9b8cb1b83d74486c09a2252cf9d01fbd4f2427147a8471bfeb5f7bd",
+   "launch_binding":{"path":"ABSOLUTE_PM_BINDING_JSON","sha256":"RAW_BINDING_SHA"},
+   "prepared":{"path":"ABSOLUTE_PORTABLE_PREPARED_DIRECTORY","sha256":"RAW_PREPARED_JSON_SHA"},
+   "collection":{"path":"ABSOLUTE_COMPLETED_COLLECTOR_DIRECTORY","receipt_sha256":"RAW_COLLECTION_RECEIPT_SHA"}
+ }
+ All paths in the approval are absolute. The PM binding supplies the EXACT
+ actual kernel_version integer; no hardcoded guessed version or latest.
+ ROOT reported prepared_v2 d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695
+ and fingerprint81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4.
+ Those are not hardcoded or asserted verified by this runner's source tests;
+ PM supplies the approved actual bytes through the config after collection.
+
+VALIDATION FLOW
+ 1. Verify approval rawSHA/selfSHA, exact child/plan/packager, approved collector
+    sourceSHA. Import only the approved BGE child AFTER source verification.
+    Validate portable prepared manifest fingerprint/hash, exact10file set and
+    EVERY file size/SHA by bounded streaming, source/plan/counts/fresh flags,
+    original rank-pack/selector identity and fresh native tokenizer metadata
+    proof. This initial step treats NPZs as opaque bytes, not training inputs.
+ 2. Verify PM launch binding rawSHA, exact schema/kind/PM approval/kernel/version,
+    current child/plan/packager/prepared SHA+fingerprint; exact wrapper/source
+    bytes; wrapper literal pins and embedded child/plan payload hashes; native
+    BGE model identity and fixed14100s limit. Never import or run the wrapper.
+ 3. Verify collected receipt rawSHA and exact approved collector/launch/kernel
+    version COMPLETE/source/plan/prepared chain. Rehash every collected file;
+    reject unexpected files, missing/incomplete accepted artifacts or any
+    stale/edited receipt. Metadata identity/completion/selection/bootstrap chain
+    and progress done250 enforce attempted/applied/skipped/update/schedule
+    counters, benchmark discard/reset/runtime identity and budget acceptance.
+    Identity must bind fixed 2GPUs/64queries/8pairs/32accumulation/eval64,
+    model/revision/base weights/prepared/tokenizer/incumbent/pins and maxseconds.
+ 4. Revalidate EXACT8 ordered epoch0,1 x weights0,1,2,4 trials. All weight0
+    entries equal.7395 exactly; earliest maximum; accept only strict gain.
+    No audit/test tuning. No new trial is evaluated and no weight is changed.
+ 5. Completed REJECTED result: require metadata-only collection and no test
+    files; publish JSON recipe + PM receipt, no CSV and no numeric-array load.
+    This is a normal negative outcome, not a missing/incomplete-job fallback.
+ 6. ACCEPTED only: call the approved child's portable load_prepared. It checks
+    all token/negative/split/order/incumbent arrays within this directory. Never
+    re-open parent-model/data/source paths from provenance; no other source
+    module is imported. Test arrays have NO labels. Catalog/query order and
+    original proof hashes, fixed native pair template and K50 candidates are
+    bound to immutable prepared bytes and the CPU-verified K100 rank-pack seal.
+ 7. Reconstruct the complete exact producer scoring config, including model,
+    source/plan/prepared/tokenizer/packing/native template, original incumbent
+    recipe/devreceipt/engine/fixed weights/input receipts, rank-pack/selector,
+    split proof, selected checkpoint/epoch/weight/counters and selection SHA.
+    Both source and fused NPZs must have exact7keys and numeric/string types,
+    expected pools/order, same checkpoint and byte-identical embedded config
+    strings (fused differs ONLY in its declared kind). Export receipts AND
+    bootstrap exports must bind actual raw score file sizes/SHAs/config.
+ 8. Recompute ONLY THE ALREADY SELECTED fusion for dev AND test using the
+    child's unchanged fused_scores(parent600,prepared incumbent,K50,source
+    logits,selectedweight). Exact float32 equality with exported fused scores.
+    Stable RRF offset30; incumbent weights remain frozen. Reproduce selected
+    dev fusedR10,CEr10,CEr1,coverage and exact.7395 incumbent from dev labels.
+    No test labels, audit, K search, other trial evaluation or public tuning.
+ 9. Stable top10 of test parent600 -> original product IDs in original sealed
+    test query order. Validate header,19858rows,10distinctvalidcatalogIDs per
+    row and50000catalog count. Write byte-identical predictions.csv and
+    2025320605_final.csv. All IDs/arrays remain inside Python, never stdout.
+ 10. Raw input/source/binding/approval hashes rechecked unchanged before final
+    publication. Fsync/atomic attempt.json BEFORE array/fusion processing;
+    no automatic resume/retry. A failure leaves an attempt, never a completed
+    PM marker. No CSV is published until export/math validation passes.
+    recipe.json and pm_receipt.json bind raw hashes; final stdout gives only
+    candidate_ready,PMreceipt SHA and new_grid_executed0.
+
+CHECKPOINT / MODEL LIMIT
+ No checkpoint download/deserialization is required or performed. The default
+ collected receipt anchors selected checkpoint SHA through selection, bootstrap
+ and all export configs; the actual weight BYTES are NOT independently checked
+ unless the PM separately used the collector's opt-in weights acquisition.
+ If receipt weights_downloaded=true, the local weight file must match its record
+ and selected checkpointSHA, still WITHOUT torch.load/model instantiation.
+ PM receipt explicitly records weight_bytes_verified. This does not claim a
+ cryptographic proof that a remote model executed those logits; producer/code/
+ PM launch and collection provenance are the trust boundary.
+
+SYNTHETIC EVIDENCE
+ 68 checks: real approved child source verification/import; frozen arithmetic
+ weight0/stable ties; earliest trial tie/zero-baseline rules; actual metadata
+ selected/rejected counters/history/identity/bootstrap/reset/budget/progress
+ (22 separately mutated positive/negative cases); complete negative collector
+ raw hash chain, stale/latest-version and unexpected test-file rejection;
+ fabricated source/fused NPZ roundtrip using REAL child fused_scores and
+ phase_metrics; rehashed pool/order/dtype/NaN/checkpoint/native-template/fused
+ config/fused numeric mutations rejected; selected dev metric mismatch rejected.
+ Actual code-byte wrapper + PM binding positive and wrong model/embedded source/
+ timing/prepared identity negatives; raw approval/self/collector pin rejection;
+ opaque prepared metadata positive without np.load and changed file/native proof
+ negatives; mocked validated-negative end-to-end run writes ONLY3JSON files,
+ cannot enter any NPZ/model path and refuses repeated output; genuine tiny CSV
+ header/order/valid distinct IDs; immutable output/hash/traversal checks;
+ AST disallows training/model download/torch.load/search/submission calls.
+ Only synthetic baseline/count seams are patched for tiny arithmetic fixtures;
+ actual production .7395,2000/19858/50000 and model/source pins remain enforced.
+
+LIMITATIONS / ROOT NEXT STEP
+ No real prepared/collected NPZ, model, original review/text/tokenizer file or
+ GPU result was read. Full accepted delivery integration is NOT claimed tested.
+ The K50 prefix is checked against the exact sealed prepared candidates and
+ CPU-generated original K100 rank-pack identity, not regenerated from original
+ parents (portable delivery intentionally never reads those external paths).
+ Source-array equality and native packing proof reject alternate candidates,
+ reordered pools/IDs or another tokenizer/template. Stronger independent prefix
+ re-generation would require separately authorized parent/rank-pack input and
+ is outside this delivery-only protocol.
+ Root must approve collector/source, author and SHA-pin actual launch/receipt/
+ prepared approval, then invoke once after completed collection. All actual
+ runtime work, publication and any competition submission remain PM-owned.

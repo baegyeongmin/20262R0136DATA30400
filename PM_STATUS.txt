@@ -1,4 +1,14 @@
-CURRENT VERIFIED STATE - 2026-11-23 05:00 KST
+CURRENT VERIFIED STATE - 2026-11-23 05:20 KST
+- Official public best0.75183, submission58736341; target0.9 not achieved.
+- Both E5 children finished: Largequery selectedepoch3 poolR10 .6465/fullR10 .645; continuation selectedepoch2 poolR10 .6845/fullR10 .6825. Large backend still finalizing output; Largewatcher waits COMPLETE, then its fixed4grid. Continuationwaiter requires that LargePMdecision before its own fixed4grid/manual-only CSV.
+- Continuation20selectedfiles751129011B +two exactMainparentfiles589231373B collected and byteverified. No last/resume checkpoints downloaded; parent files are required lineage/replay assets.
+- BGEbase freshportablev2 COMPLETE and actualload_prepared PASS: d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695, fingerprint81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4;10files204281069B. Sealedint64 labelproof preserved,66+12testsPASS.
+- NewBGE privateinputdataset13585562 ready/private serververified;115127688B uploadZIP6c02db52... retained pending remote payload preflight. PrivateGPUkernel pure30101/data304-bge-rerank-20261123/2 QUEUED; exactserverwrapperc6a374ef... and soleprivatedatasetsource verified. Bindingdee6f137...; freeonlyT4x2/4hcap, no duplicatejob.
+- Numeric-only BGE monitora8dd70b8... root74syntheticsPASS and actuallyrunning, output/kaggle_20261123/bge_monitor_v2. Approveddeliveryrunner69ba8189... root68checks+independentREADY. Collectorf420... fixes reviewedpackager/body pin plus cross-process set-literal ordering; independentdelta re-review pending. No BGEquality yet.
+- Freeunreservedquota13.8786h atlaunch; paidFalse. Observed oneT4x2bundle consumed .9983quota-hours perwall-hour overtwo snapshots; recheck before every nextjob. SeparateLarge/top100source implementation inprogress, no LargeBGEassets/job/quality.
+- Obsoleteinvalidv1prepared copy204228516B NOTdeleted: automaticreview rejected both recursive and guarded explicitnonrecursive deletion as blocked by policy. Recorded output/kaggle_20261123/cleanup_policy_block.json; no further deletion attempts. Canonicalv2 and uniquev1source/manifest/request preserved.
+
+HISTORICAL SNAPSHOT - 2026-11-23 05:00 KST
 - Official public best remains0.75183 (submission58736341), target0.9 not achieved.
 - Continuationv3 COMPLETE/accepted: selectedadditionalepoch2 devpoolR10 .6845/fullR10 .6825, versus parent .6545/.651. Selectedoutputs being selectively collected; reviewed controller waits finalLargePMdecision before exactlyone4weightaddition. No continuationpublicsubmission yet.
 - Largequeryv2 running epoch3,720/750applied,0skips/replay0. Reviewed Largewatcher may submit exactlyone strictdevgain; continuationcontroller creates CSV only, manualPMsubmission remains required.

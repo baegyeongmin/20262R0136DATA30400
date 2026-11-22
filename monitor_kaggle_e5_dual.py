@@ -17,7 +17,9 @@ def stream():
     api.authenticate()
     OUT.mkdir(parents=True, exist_ok=True)
     seen = 0
-    for attempt in range(5):
+    failures_without_progress = 0
+    while failures_without_progress < 5:
+        seen_before = seen
         try:
             buffer = ''
             for index, event in enumerate(api.kernels_logs_stream(KERNEL)):
@@ -33,17 +35,21 @@ def stream():
                         except json.JSONDecodeError:
                             continue
                         if value and all(type(x) in (int, float) for x in value.values()):
-                            item = {'time_unix': time.time(), 'event': value}
+                            item = {'kernel': KERNEL, 'time_unix': time.time(), 'event': value}
                             text = json.dumps(item)
                             with (OUT / 'live_numeric.jsonl').open('a', encoding='utf-8') as f:
                                 f.write(text + '\n')
                             (OUT / 'live_latest.json').write_text(text, encoding='utf-8')
-                            print(text, flush=True)
+                            attempted = value.get('attempted')
+                            if attempted is None or attempted == 1 or attempted % 10 == 0:
+                                print(text, flush=True)
                 buffer = buffer[-16384:]
             print('{"stream_finished":1}', flush=True)
             return
         except Exception:
-            print(json.dumps({'stream_retry': attempt + 1}), flush=True)
+            failures_without_progress = failures_without_progress + 1 if seen == seen_before else 0
+            print(json.dumps({'stream_retry': 1,
+                              'consecutive_failures_without_progress': failures_without_progress}), flush=True)
             time.sleep(1)
     raise RuntimeError('Numeric stream unavailable')
 
@@ -57,17 +63,23 @@ def poll():
     (OUT / 'kernel_status.txt').write_text(status.stdout, encoding='utf-8')
     (OUT / 'kernel_logs.txt').write_text(logs.stdout, encoding='utf-8')
     records = []
-    for match in re.finditer(r'\{[^{}\r\n]+\}', logs.stdout):
-        try:
-            value = json.loads(match.group())
-        except json.JSONDecodeError:
-            continue
-        if value and all(type(x) in (int, float) for x in value.values()):
-            records.append(value)
+    try:
+        blob = json.loads(logs.stdout)
+    except json.JSONDecodeError:
+        blob = None
+    payloads = [str(e.get('data') or '') for e in blob if isinstance(e, dict)] if isinstance(blob, list) else [logs.stdout]
+    for payload in payloads:
+        for match in re.finditer(r'\{[^{}\r\n]+\}', payload):
+            try:
+                value = json.loads(match.group())
+            except json.JSONDecodeError:
+                continue
+            if value and all(type(x) in (int, float) for x in value.values()):
+                records.append(value)
     normalized = status.stdout.upper()
     state = next((s for s in ['COMPLETE', 'ERROR', 'CANCELLED', 'RUNNING', 'QUEUED']
                   if re.search(r'\b' + s + r'\b', normalized)), 'UNKNOWN')
-    result = {'time_unix': time.time(), 'state': state,
+    result = {'kernel': KERNEL, 'time_unix': time.time(), 'state': state,
               'status_command_ok': status.returncode == 0,
               'logs_command_ok': logs.returncode == 0, 'numeric_events': len(records),
               'latest': records[-3:]}
@@ -83,7 +95,14 @@ if __name__ == '__main__':
     parser.add_argument('--follow', action='store_true')
     parser.add_argument('--stream', action='store_true')
     parser.add_argument('--version', type=int)
+    parser.add_argument('--experiment', choices=('dual', 'query', 'large'), default='dual')
     args = parser.parse_args()
+    if args.experiment == 'query':
+        KERNEL = 'pure30101/data304-query-full-20261123'
+        OUT = OUT / 'query'
+    elif args.experiment == 'large':
+        KERNEL = 'pure30101/data304-large-query-20261123'
+        OUT = OUT / 'large_query'
     if args.version is not None:
         if args.version < 1:
             parser.error('version must be positive')

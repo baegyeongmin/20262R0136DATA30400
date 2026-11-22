@@ -1,3 +1,28 @@
+CURRENT LIVE STATUS - 2026-11-23 KST
+- Official public0.71819 remains verified; target0.9 not yet achieved.
+- Main shared E5 version3: epoch2 applied499/attempted500, skipped1 AMP update, replayerror0; currently evaluating fresh products. Epoch1 poolR10 .6375 vs actual fresh0 .5100.
+- Query-only full E5 version2 COMPLETE, selectedepoch2 poolR10 .6115 vs .5110; epoch3 .6110. Selected dev/test scores, best_dev and metadata downloaded and manifest/SHA verified; no new public score.
+- Free GPU slot reused by E5-large query-only version2 RUNNING. At mosttwo live kernels (main+Large). Large derives its own1024-D catalog anchors; no base768-D substitution.
+- Parallel consumer42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d accepted after root308checks, independent17delta checks, and real query production adapter2000x600/9terms PASS. No actual new fusion-grid yet.
+- HERDR visible4 subordinates: model diagnostics, next-ranking research, Large-fusion implementation, independent review. Internal helper updates accepted runner pin.
+- Immutable base/query grid[0,1,2,4]; wait main completion before one actual grid; test only strict gain over .711. No audit/public tuning.
+- Unneeded274MB upload ZIP removed only after remote input verification; canonical assets and original .71819 CSV preserved.
+
+TWO PRIVATE GPU KERNELS RUNNING - 2026-11-23 KST
+- Main shared-E5 kernel version3 AND query-full kernel version2 both RUNNING concurrently
+  (PM simultaneous snapshots1795366269.98). This verifies two live sessions for this account;
+  it is not a claim about an unlimited/global maximum.
+- Main passed all50000product/2000dev parity: mincos .9999929667/.9999986887;
+  actual fresh epoch0 poolR10 .5100, historical frozen .5105 is diagnostic only.
+  First epoch applied71/250 updates, skipped0, replayerror0 at snapshot.
+- Query-full child50e02e4d..., plan2df3e14d..., wrapper783bf7c4... verified before launch:
+  PM53implementation/21independent/10packaging tests passed; source+plan exact embeddedbytes,
+  private server metadata verified, frozen products and offline child supplied by public-E5 bootstrap.
+- Query quota immediately before push:9.94h used/20.06h remaining; free only.
+- Monitors: monitor_kaggle_e5_dual.py --version3 --stream (use --version 3 as separateargs);
+  query: monitor_kaggle_e5_dual.py --experiment query --version 2 --stream.
+- Official public still0.71819. No new public score; target0.9 not achieved.
+
 V3 RUNNING / VISIBLE TEAM EXPANDED - 2026-11-23 KST
 - User requested more visible agents and parallel Kaggle GPU work. HERDR subordinates4:
   final-model(w10:p3), final-research(w10:p2), final-next(w10:p4), final-delivery(w10:p5).

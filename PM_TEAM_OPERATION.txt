@@ -63,3 +63,11 @@ Its owned files are gpu_nine_dual_fusion.py, run_kaggle_dual_fusion.py and
 analyze_e5_dual_parity.py; it completed the single-addition runner and parity analysis.
 Parallel resource/grid declaration: GPU_PARALLEL_DENSE_PLAN.json. PM alone launches
 remote jobs and submits. Do not modify another owner's files or unrelated workspaces.
+
+CURRENT FOLLOW-UP OWNERSHIP - 2026-11-23 KST
+- final-model: PM_DUAL_DIAGNOSTICS.txt, numeric-only running-model diagnosis.
+- final-next: PM_NEXT_RANKING_PROPOSAL.txt, code/primary-source research for next experiment.
+- final-delivery: NEW GPU_LARGE_FUSION_PLAN.json and gpu_large_dense_fusion.py.
+- final-research: PM_LARGE_FUSION_REVIEW.txt, independent Large integration review.
+- Internal helper: run_parallel_dense_fusion.py accepted pin; no actual grid/test.
+- Existing model sources, plans, parity amendment and dual/query grid stay frozen.

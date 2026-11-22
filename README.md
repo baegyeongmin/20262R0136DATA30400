@@ -1,22 +1,30 @@
 # DATA304 Final Project: Review-to-Product Retrieval
 
-## Selected submission and reproduction
+## Verified submission and active experiments
 
-The selected **development Recall@10 is 0.7110**, combining sparse retrieval,
-word embeddings, category coherence, CE200, the selected neural reranker,
-the original LGBM, frozen E5 and query-only LoRA E5. NN training completed;
-the selected epoch-12 raw model reached 0.6865 alone. These repeatedly selected
-dev results are **not Kaggle scores**. The older public best **0.66018 is
-user-reported**; the new system's public score remains unmeasured.
+The verified Kaggle public Recall@10 is **0.71819** for submission **58664191**.
+The submitted file is output/submission_20261121/2025320605_final.csv;
+SHA-256: 4cc2cf33e50f7a82ed6cde9366a3e27d9deadcd7c37796d49defaafa8784ce48.
+Authenticated official Kaggle CLI verification also downloaded the server artifact
+and confirmed that hash. The target **0.9** has not been achieved.
 
-Use [README_NOV20.md](README_NOV20.md) for the selected eight-source saved-score
-replay and its required verified artifacts. [run_submission.sh](run_submission.sh)
-runs that replay without source modifications. It uses precomputed component
-scores, not a fresh model forward or a full retraining. The older
-[run_nov20.sh](run_nov20.sh) documents the prior pipeline's sequential rebuild.
-Final test export, real replay verification and private artifact release are
-being completed; no completion is claimed here before their receipts exist.
-The remaining notes below describe earlier experiments and are historical.
+The selected eight-source development Recall@10 is **0.7110**. See
+[README_NOV20.md](README_NOV20.md) for saved-score replay and required artifacts;
+
+un_submission.sh replays precomputed component scores. Repeated development
+selection makes this dev estimate selection-biased; it is separate from public score.
+The original submitted CSV and unique reproduction assets are preserved.
+
+Two private, bounded Kaggle experiments currently run: full shared query/product
+E5 and query-only E5-large with separately derived large-model product vectors.
+A completed full query-only E5 experiment selected epoch2 at dev pool Recall@10
+**0.6115**, compared with its actual fresh epoch0 **0.5110**. Its selected dev/test
+scores and manifests were downloaded and hash-verified. These component results
+are not a new Kaggle score. Frozen fusion plans control subsequent dev selection;
+no audit or public-score tuning is used. See [PM_STATUS.txt](PM_STATUS.txt) for
+current evidence and [PM_TEAM_OPERATION.txt](PM_TEAM_OPERATION.txt) for ownership.
+
+The notes below describe historical experiments.
 
 ## November 20 active experiment
 

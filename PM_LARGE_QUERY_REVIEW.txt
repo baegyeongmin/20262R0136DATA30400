@@ -1,0 +1,66 @@
+PM_LARGE_QUERY_REVIEW.txt -- independent source-only audit of the E5-LARGE query-only GradCache child
+Reviewer: final-research (w10:p2). Owner: final-next (w10:p4). Not edited by the reviewer.
+Audited: gpu_e5_large_query.py 730a03c8615802e380bfb7fbe30567d2cd8dc64aec9c76debb9ff576375b4464 (after the
+PM eval-batch/budget change; first read at bf926ec8...), plan GPU_E5_LARGE_QUERY_PLAN.json
+9171fe05c185dfc73f80aaec0b0eac9681645f621cef8685780de22c85557015 (PLAN_SHA in source == file SHA).
+No data, models, downloads, GPU or jobs. No model-quality claim. [B] blocking, [A] advisory.
+
+Delta vs the accepted query-full child (50e02e4d...) -- verified in source
+ Model: intfloat/e5-large-v2 rev f169b11e..., weights SHA d741c1a6... size 1,340,616,616; config must be
+   BERT 24 layers / 1024 hidden / 16 heads / vocab 30522 / >= 512 positions; offline snapshot dir named
+   REVISION, local_files_only, eager attention.
+ Tokenizer reuse: embedded proof bytes == output/kaggle_20261123/e5_large_metadata_compatibility.json
+   (reviewer checked byte equality and SHA c4c56ad3...); base and large tokenizer.json /
+   tokenizer_config.json / special_tokens_map.json hashes identical; the REAL input manifest's e5_meta
+   passes verify_tokenizer_compatibility (reviewer ran it on the metadata file only). No tokenization.
+ Anchors: before the benchmark, the PRISTINE large encoder (parameter hash gated before, between and
+   after) encodes all 50,000 products and the 2,000 dev reference queries once; per-chunk receipts; final
+   1024-D arrays sealed in anchors/derivation.json, chmod read-only, reloaded as read-only memmaps and
+   re-verified at every evaluation, before training phases and before export. The provided 768-D
+   products are never used as loss or scoring anchors (1024-D shape and read-only enforced in
+   training_batches, evaluate and export_scores).
+ Mining: only the supplied BASE 768-D fit/product vectors (shape-checked) choose the 16 negative
+   INDICES; large anchors only look up those rows. Gold/content-duplicate groups excluded.
+ Epoch 0: fresh large dev queries (after the benchmark and pristine reload) vs the pristine large
+   reference, both against the same sealed products; separate cache folders, so the fresh pass truly
+   re-encodes. Fresh epoch 0 is the selection baseline; v2 policy unchanged (strict .9999 / .005, row
+   min .99999, integer <= 4 of 2,000); product parity is identity with derived-file identity.
+ Training: query-only GradCache identical to the accepted child (documents detached constants, replay
+   abort 8, one scale per surrogate); train micro-batch 4 per T4 (8 on two).
+ PM delta 1 (eval batch): EVAL_BATCH = 64, independent of the train micro-batch, used for the
+   reference derivation, every epoch's dev encode and the test encode; recorded in the reference key,
+   preparation identity, amendment and environment. Same path before/after the benchmark.
+ PM delta 2 (budget): cold first benchmark step charged once + max(last two) x (remaining - 1) + full
+   5,400 s reserve; zero remaining charges only the reserve; requires exactly 3 finite durations;
+   elapsed derivation/benchmark time is persisted in runtime_budget.json and charged to the 14,400 s cap.
+ Selection/export: unchanged rules (minimum 2 epochs, epoch 3 iff epoch 2 > epoch 1, strict gain over
+   actual fresh epoch 0, test only if accepted). Export config (identical dev/test) adds kind
+   e5_large_query_full_gradcache, embedding_dimension 1024, derived_products_sha256,
+   anchor_receipt_sha256, epoch0_reference_sha256, tokenizer_compatibility_sha256, model_config_sha256,
+   pristine_parameter_hash, provided_base_products_sha256, provided_base_fit_sha256, plus plan,
+   original dataset plan, input and receipt SHAs.
+
+Findings (no blocking finding)
+[LA1][A, deployment] run_experiment requires ROOT/GPU_E5_LARGE_QUERY_PLAN.json with PLAN_SHA: the
+     wrapper must stage the exact plan bytes beside the child (same as QF2) and supply --model-dir /
+     E5_MODEL_DIR (snapshot named REVISION).
+[LA2][A] The tokenizer proof comes from public API metadata; at runtime the child verifies weights SHA,
+     size and config but does not hash the snapshot's tokenizer files (not needed: no tokenization).
+     If the wrapper downloads them, hashing them against the proof is a cheap extra check.
+[LA3][A] Training memory (335M params, AdamW FP32 states, DataParallel replica, eager attention, no
+     checkpointing, 4 x 512 tokens per T4) is not proven by source; an OOM fails in the first benchmark
+     step (code 1, numeric payload), before any training state, after derivation.
+[LA4][A] A future consumer must bind the large-specific export fields above and the derived anchor
+     identity; neither the dual nor the query-full consumer may be reused unchanged.
+
+Independent synthetic test: test_e5_large_query_gradcache.py (efcb9c3a...).
+ Command: python -W ignore test_e5_large_query_gradcache.py -> 13/13 on 730a03c8...:
+ query-only GradCache == uncached reference (max grad diff 0), documents untouched; 1024-D read-only
+ anchors looked up exactly, 768-D or writable anchors refused in training and evaluation; mining
+ from 768-D BASE vectors only (gold excluded) and 1024-D mining inputs refused; tokenizer proof pass,
+ altered proof / mismatched base metadata / 768-D config refused; budget rule incl. cold-once,
+ remaining 1/0/100 and wrong duration count; pristine derivation: moved parameters refused, sealed
+ read-only anchors, reload by receipt, wrong pristine hash refused, same-model re-encode equals the
+ reference exactly (max abs 0), tampered anchor file detected. Owner self-test: 82/82 here.
+VERDICT (730a03c8..., plan 9171fe05...): LAUNCH-READY from the independent correctness review, conditional
+ on the wrapper staging the exact plan and pinned offline snapshot (LA1). No blocking finding.

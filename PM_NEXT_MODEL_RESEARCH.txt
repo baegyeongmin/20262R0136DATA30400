@@ -1,0 +1,126 @@
+PM NEXT-MODEL RESEARCH -- 2026-11-23 KST
+Scope: three conditional options if the two running E5 experiments disappoint.
+Public primary cards/papers/config metadata only; usage examples omitted. No
+weights/data downloads, examples/token rows, quality runs, code changes or jobs.
+Official public baseline 0.71819; fixed-eight dev 0.711. Target 0.9 is unproven.
+
+DECISION / AMAZON PROVENANCE GATE
+Policy: no Amazon-PRODUCT-FINE-TUNED public checkpoint, as in PM_STATUS.txt;
+generic web pretraining does not require proof of zero Amazon text. E5-large-v2
+and MiniLM-L12-v2 are EVIDENCE-ELIGIBLE under the same policy as the accepted
+E5-base-v2: their documented supervised fine-tuning uses NLI/MS MARCO/NQ and
+MS MARCO respectively. This is a provenance assessment, not Amazon-free
+certification or permission to run. Exact v2/teacher lineage limits remain
+documented below without creating an additional exclusion requirement.
+Mixedbread's incompletely documented supervised corpus remains uncertain and
+NOT APPROVED. No new experiment, model acquisition or job is authorized here.
+
+1. MS MARCO MiniLM-L12-v2 cross-encoder -- conditional practical priority 1
+Official checkpoint: cross-encoder/ms-marco-MiniLM-L12-v2, revision
+7b0235231ca2674cb8ca8f022859a6eba2b1c968; Apache-2.0. Metadata/config show
+33,360,897 parameters, 12 layers, hidden384, 512 positions, a pretrained
+single-logit sequence-classification architecture. Its card identifies MS MARCO
+Passage Ranking training and upstream microsoft/MiniLM-L12-H384-uncased.
+Supervised fine-tuning provenance: MS MARCO documented; no Amazon-product
+fine-tuning dataset identified. EVIDENCE-ELIGIBLE under the existing policy.
+Separately, the upstream MiniLM paper describes its in-house UniLM
+teacher/student pretraining corpora: Wikipedia, BookCorpus, OpenWebText, CC-News
+and Stories. Exact teacher lineage is less fully specified than the reranking
+task; generic web exposure is not an Amazon-product fine-tuning disqualifier.
+
+Likely complementarity: medium relative to dense E5, lower relative to the
+already present L6 cross-encoder. The same official comparison reports L12/L6
+MS MARCO MRR@10 39.02/39.01 and TREC-DL19 nDCG@10 74.31/74.30. This is a
+capacity upgrade with weak evidence for a large gain, not a demonstrated
+stronger product-review ranker. Reported 960/1800 docs/s were on V100 and are
+not T4 forecasts. Pair truncation can discard product/review evidence.
+
+2. E5-large-v2 query-only, anchored products -- conditional practical priority 2
+Official checkpoint: intfloat/e5-large-v2, revision
+f169b11e22de13617baa190a028a32f3493550b6; MIT. Metadata/config: 335,142,400
+parameters, BERT, 24 layers, hidden/output1024, 512 positions. The card delegates
+training details to the E5 paper. That paper describes CCPairs contrastive
+pretraining from Reddit, StackExchange, Wikipedia, scientific papers, Common
+Crawl and news; supervised fine-tuning uses NLI, MS MARCO and Natural Questions,
+with cross-encoder distillation for the retrieval datasets. Its large model
+starts from BERT-large whole-word-masking. Supervised fine-tuning provenance:
+NLI/MS MARCO/NQ documented by the card's cited paper; no Amazon-product
+fine-tuning dataset identified. EVIDENCE-ELIGIBLE on the same basis as current
+E5-base-v2. Limitation: the original paper is not an exhaustive v2-specific
+corpus/teacher manifest. Generic web pretraining is separate from supervised
+product fine-tuning and does not require total Amazon-text exclusion.
+
+Likely complementarity: low-to-medium; same E5 family and anchor strategy as
+current work, with greater capacity. Crucial incompatibility: existing E5-base
+768-D product vectors cannot be used directly. A separately declared, pinned
+large model would first encode supplied products once, then freeze its own
+1024-D matrix (50,000 rows, FP32 204.8 MB). Neither a silent projection into the
+old matrix nor replacing current frozen inputs is part of this option.
+
+3. mxbai-rerank-base-v1 -- higher potential novelty, provenance-blocked
+Official checkpoint: mixedbread-ai/mxbai-rerank-base-v1, revision
+800f24c113213a187e65bde9db00c15a2bb12738; Apache-2.0. Metadata/config:
+184,422,913 parameters, DebertaV2 sequence classifier, 12 layers, hidden768,
+512 positions. Publisher describes training with real search queries and their
+top-ten search results, ranked by an LLM. This is NOT documented MS MARCO-only
+training; the supervised query/document source inventory is incomplete, so
+Amazon-product fine-tuning cannot be ruled out. NOT APPROVED for that reason.
+Its publisher-reported BEIR aggregate is not evidence of a gain
+on this task. Likely complementarity: potentially highest of these three due
+to a different architecture/training signal, but blocked regardless of memory.
+
+T4x2 FEASIBILITY -- ESTIMATES, NOT MEASUREMENTS
+Two T4s do not form one 32-GB address space. Conventional FP32 parameters,
+gradients and two Adam moments cost roughly 16 bytes/parameter before encoder
+activations, autocast copies and framework overhead. Approximate state floors:
+L12 0.53 GB; E5-large 5.36 GB; Mixedbread 2.95 GB. DataParallel keeps optimizer
+states on the primary GPU. All are plausible with bounded microbatches; E5-large
+at 512 tokens may need smaller per-device microbatches/checkpointing and cannot
+be certified to fit the current microbatch or two-hour cap without a later
+authorized benchmark. Mixedbread's attention adds uncertainty beyond the floor.
+L12 has the easiest memory fit; existing L6 throughput does not transfer exactly.
+
+E5-large layer*hidden^2 arithmetic is about 3.56x E5-base; this estimates dense
+encoder compute, not measured wall time. One-time product encoding, epoch-zero
+parity, selection, test encoding and checkpointing also consume the budget.
+For any future 2-hour run, step limit is (7200 - all nontraining seconds)/updates;
+no assumption here establishes that 500 or 750 large-model updates will fit.
+
+CROSS-ENCODER COVERAGE / INFERENCE BOUND -- CONCEPTUAL ONLY
+For 19,858 test queries, full600 = 11,914,800 pairs; top100 = 1,985,800;
+top50 = 992,900. Necessary aggregate rates to finish inference in 2 hours with
+ZERO overhead/training: respectively 1,655 / 276 / 138 pairs/s, rounded upward.
+If only one hour remains, rates double to 3,310 / 552 / 276 pairs/s. Full600
+therefore has substantial budget risk even for L12. These are requirements,
+not claimed T4 throughput. Training/dev/tokenization/transfer add further work.
+
+For a reranker restricted to topK, Recall@10 <= candidate gold coverage@K.
+Reaching 0.9 requires coverage@K >=0.9 and realistically ranking-error headroom;
+coverage alone is insufficient. If unchanged eight-source scores retain the
+outside-K fallback, that topK bound applies to the reranker's possible rescues,
+not necessarily the entire fused output. Any future top50/top100 choice needs
+provided-dev-only coverage and timing evidence, frozen retrieval without gold
+injection, the same seed42 product-disjoint fit16000/dev2000 and no audit or
+test labels. Nothing was measured or selected here; no extra labels are proposed.
+
+PRIMARY SOURCES (inspected cards/config metadata; examples skipped)
+[E1] https://huggingface.co/intfloat/e5-large-v2/blob/f169b11e22de13617baa190a028a32f3493550b6/README.md
+[E2] https://huggingface.co/intfloat/e5-large-v2/blob/f169b11e22de13617baa190a028a32f3493550b6/config.json
+[E3] E5 paper, sections3,4.2,5.1,appendixA: https://arxiv.org/abs/2212.03533
+     HTML rendering read: https://ar5iv.labs.arxiv.org/html/2212.03533
+[C1] https://huggingface.co/cross-encoder/ms-marco-MiniLM-L12-v2/blob/7b0235231ca2674cb8ca8f022859a6eba2b1c968/README.md
+[C2] https://huggingface.co/cross-encoder/ms-marco-MiniLM-L12-v2/blob/7b0235231ca2674cb8ca8f022859a6eba2b1c968/config.json
+[C3] https://huggingface.co/microsoft/MiniLM-L12-H384-uncased
+[C4] MiniLM paper, teacher/model training sections: https://arxiv.org/abs/2002.10957
+     HTML rendering read: https://ar5iv.labs.arxiv.org/html/2002.10957
+[M1] https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v1/blob/800f24c113213a187e65bde9db00c15a2bb12738/README.md
+[M2] https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v1/blob/800f24c113213a187e65bde9db00c15a2bb12738/config.json
+[M3] https://www.mixedbread.ai/blog/mxbai-rerank-v1
+Parameter counts/revisions/license fields checked via official metadata only:
+https://huggingface.co/api/models/intfloat/e5-large-v2
+https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L12-v2
+https://huggingface.co/api/models/mixedbread-ai/mxbai-rerank-base-v1
+
+Status: research policy corrected; E5-large-v2/L12 evidence-eligible, Mixedbread
+uncertain/not approved. No new run authorized or score predicted. Primary links
+and capacity estimates retained; frozen query engine/plan unchanged. Await PM.

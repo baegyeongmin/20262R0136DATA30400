@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "status": "Declared before any trained-epoch dev result from either model; numeric logs checked at1795366697.5824554",
+  "original_parallel_plan_sha256": "689df4e6c0ff719edc1f9c0f90ac73e4c1f75861c71b11517c4c1bd2f303d150",
+  "previous_added_weight_grid": [0, 0.25, 0.5, 1],
+  "added_weight_grid": [0, 1, 2, 4],
+  "reason": "The eight frozen RRF sources have total weight7.0. New fully trained encoders need a meaningful influence range; a maximum added weight1 may prevent a strong new encoder from correcting an established consensus. This decision uses the fusion formula and frozen weights, not new dev or public scores.",
+  "trials": "Still16 total combinations when both models are eligible, dual outer/query-full inner;4 when only one is eligible; earliest tie and strict gain over0.711 unchanged.",
+  "unchanged": "All eight accepted weights, candidate/model/epoch selection, training, provided data, no audit, no public tuning, hash provenance, private/free resource caps and at mostone dev-selected public submission remain unchanged.",
+  "evidence": "output/kaggle_20261123/pre_learned_dev_grid_check.json: dual epoch1 step135, query epoch1 step125, zero trained-epoch dev results for either model. Keep this amendment immutable after declaration."
+}

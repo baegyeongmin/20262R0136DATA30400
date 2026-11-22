@@ -1,0 +1,97 @@
+PM PARALLEL DELIVERY PLAN - final-delivery (HERDR w10:p5) - 2026-11-23 KST
+Owner of ONLY: gpu_parallel_dense_fusion.py, PM_PARALLEL_DELIVERY_PLAN.txt.
+No real data, grid, model, download, GPU, Kaggle job, submission or commit was run.
+Official public remains 0.71819. Fixed eight-source dev .711 (selection-biased). Target 0.9 NOT achieved.
+
+FILES (SHA256 at hand-off)
+- gpu_parallel_dense_fusion.py  42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d  (FINAL: grid amendment + query-full best_dev binding;
+  previous d3af6e28... (amended grid), 975e64e2... (original grid))
+- pins GPU_PARALLEL_DENSE_PLAN.json 689df4e6c0ff719edc1f9c0f90ac73e4c1f75861c71b11517c4c1bd2f303d150 (immutable)
+- pins GPU_PARALLEL_GRID_AMENDMENT.json cc04c68d8d76bd760a0436793c35b75fade4a0aa3d1753546a6ac284891b7976
+  (supersedes ONLY the added-weight grid: {0,.25,.5,1} -> {0,1,2,4}; amendment must name the original plan
+  SHA and list exactly GRID. Its SHA is in code_hashes, provenance, recipe, dev_receipt and prediction_receipt.)
+- live sources read (NOT edited): gpu_nine_dual_fusion.py 45e28eac..., gpu_e5_dual.py ae389ddf...,
+  gpu_e5_query_full.py 50e02e4d... (FROZEN per PM), GPU_E5_QUERY_FULL_PLAN.json 2df3e14d...
+
+TEST (CPU, fabricated arrays only)
+  .venv/Scripts/python.exe -B gpu_parallel_dense_fusion.py self-test
+  -> {"checks": 308, "engines_interoperable": 2, "self_test_passed": 1}   (~16 s)
+  Plus 9 in-memory source mutants (pool gap 5, epoch0 kind, latest tie, pinned cfg, product identity,
+  non-strict accept, candidate gate, engine pin, loop order): all 9 killed. CLI with no paths: error_code 2.
+  Grid-amendment delta mutants (old grid, amendment SHA, amendment grid, recipe binding, loop order, tie,
+  strict, pool gap, candidate gate): killed. One equivalent survivor: dropping the amendment's
+  original-plan field check (already fixed by the pinned amendment SHA; defense-in-depth only).
+  Grid tests use {0,1,2,4}: 16 dual-outer trials, earliest tie (0,1), single source 4 trials;
+  old grid or stale amendment/plan SHA rejects.
+  Covered: dual/query-full ordering 16 trials (dual outer), 4 trials when one source eligible;
+  (0,0) == exact old eight fusion and must equal .711; earliest-grid tie; strict > baseline; eight weights
+  unchanged (mutating them rejects); recipe/receipt/plan/grid/sources/public_tuning mutations reject;
+  per-kind cfg/source/plan/checkpoint/input/order/pinned mutations reject; swapped kinds reject; identical
+  checkpoint for both kinds rejects; selection (updates 750, epoch3 rule, later tie, candidate gate,
+  actual fresh epoch0) and parity (policy, row cosine, NaN/inf/bool, integer pool gap +-4 ok/+-5 and
+  non-integer reject) mutations reject; REAL gpu_e5_dual.py and gpu_e5_query_full.py export_scores/
+  parity_receipt run on fabricated arrays and their outputs pass; dev/test configs byte-identical;
+  rejected/tied recipe cannot export test; overwrite refused; 8 invalid CSV shapes rejected.
+  Generic dual checks were cross-checked against the CURRENT nine.dual_identity/selection_identity (same verdicts).
+
+RUN SHAPE (PM only, after both outputs exist; same eight paths as gpu_nine_dual_fusion.py)
+  ... --dual-scores D/dev_pool_scores.npz --dual-selection D/selection.json --dual-parity D/epoch0_comparison.json \
+      --query-full-scores Q/dev_pool_scores.npz --query-full-selection Q/selection.json \
+      --query-full-parity Q/epoch0_comparison.json --run-dir NEW dev
+  then the SAME command with test NPZs and subcommand test (only if accepted). Either source triple may be
+  omitted (4-trial grid); half a triple -> error 2. One dev selection; at most one submission, by the PM.
+  NEW REQUIRED FILES (query_full only): best_dev.npy and checkpoint_manifest.json from the SAME run folder,
+  placed as siblings of the --query-full-selection selection.json (about 6MB for best_dev.npy). Missing -> error 3.
+
+PER-KIND CONTRACT ENFORCED
+  both: standard load_extra NPZ + model_sha256 == checkpoint_sha256; pool identical to parent600; cfg
+  code_sha256 == live engine digest, plan_sha256 == live plan digest, and the engine text must pin that
+  PLAN_SHA and PARITY_AMENDMENT_SHA (d2e0eefc..., shared); input 5045d483.../manifest 56d7ba8b...;
+  epoch0_comparison v2, products 50000, dev 2000, policy {.9999,.005,.002}, min row cosine .99999,
+  integer pool gap <= 4/2000 for both fresh groups; selection 750 updates, epoch3 iff epoch2 > epoch1,
+  earliest max, selected > its own actual epoch0.
+  dual (e5_dual_gradcache): history[0] == fresh_product_metrics; product_identity_only must be absent.
+  query_full (e5_query_full_gradcache): history[0] == fresh_query_frozen_product_metrics ==
+  fresh_product_metrics; product_identity_only true; product_parity exactly {1,1,0};
+  frozen_products_sha256 == 0d57d7d3... (from PM-verified input_manifest.json) and original_dataset_plan
+  b718d280... in cfg, identity and parity.
+
+QUERY-FULL BEST RECORD (fixed 2026-11-23 after root integration found a real blocker)
+  Producer gpu_e5_query_full.py state["best"] = epoch + 4 metrics + checkpoint_sha256 + dev_vectors_sha256.
+  The old exact best gate would have rejected an accepted query-full run. Now best keys are exact per kind:
+  dual = base keys only; query_full = base + dev_vectors_sha256 (64 lowercase hex). The digest of the sibling
+  best_dev.npy must equal best.dev_vectors_sha256 and checkpoint_manifest.json files[best_dev.npy]
+  {size, sha256}; manifest files[best_encoder.pt].sha256 == selected checkpoint. Digests only; arrays are never loaded.
+  Split-independent provenance holds ONLY dev_vectors_sha256 + the stable best_dev {size, sha256} record.
+  The whole manifest SHA changes when test exports are added, so it is split-specific evidence only
+  (inputs receipt checkpoint_manifests_sha256). Tests: the real engine save_npy/sha/write_manifest/export_scores;
+  dev->test manifest growth keeps provenance identical; tampered, missing, re-signed (manifest-only or
+  selection-only), size, checkpoint, entry-removed and not-a-file all reject. A source-text check pins each
+  producer state["best"] key set to SPECS. Delta mutants: 10 killed (incl. old exact gate); 1 equivalent
+  survivor (hex check, implied by the digest equality).
+
+REMAINING INTERFACE BLOCKERS / NOTES
+1. gpu_e5_query_full.py is FROZEN at 50e02e4ddd87d0ddb13fb020966258cebd7b33d03811f882847850fc455ef30b (PM).
+   The 308-check self-test passed against exactly this SHA. Fusion binds to the live digest at run time, so any later edit fails closed.
+2. gpu_e5_dual.py is now ae389ddf, not the version2 launch SHA 2e013e8f. Any new dual run needs a new PM freeze.
+3. code_sha256 is the child-source hash only. The wrapper/bootstrap hash and E5_MODEL_DIR provenance are in
+   the PM's receipt and are NOT checked here.
+4. Interface question sent to final-next (w10:p4) via herdr; SPECS were derived from its source instead.
+   No reply was needed to proceed; a reply that contradicts SPECS must change this file before any real run.
+
+KAGGLE CAPACITY (read-only; no auth, config or token read)
+- Installed kaggle CLI 2.2.5 / kagglesdk: `--accelerator NvidiaTeslaT4` help text = "GPU T4 x2", i.e. ONE
+  session with two T4 devices. PM version2 receipts: machine_shape NvidiaTeslaT4, runtime gpus=2.
+- SDK quota object: weekly GPU hours (time_used, total_time_allowed) plus time_reserved, "Quota reserved by
+  currently-running sessions" (plural), refresh weekly. Pre-launch receipt: GPU 9.56h used / 30h, refresh
+  2026-11-28T00:00Z (stale; version2 consumed more since).
+- NO SDK/CLI field or doc exposes a concurrent-session limit (kaggle.com/docs pages render client-side).
+- OBSERVED (PM, 2026-11-23 01:51 KST): TWO private GPU kernels RUNNING at the same time.
+  pure30101/data304-private-e5-dual-20261123 version3 and pure30101/data304-query-full-20261123
+  version2. Receipts output/kaggle_20261123/version3_monitor/monitor.json and
+  output/kaggle_20261123/query/version2_monitor/monitor.json both read state=RUNNING,
+  status_command_ok=true, time_unix 1795366269.98 / 1795366269.98 (4 ms apart). Kernel names come from
+  the PM report and the folder layout; the receipts do not name their kernels. Read-only check by final-delivery.
+  Each run requested NvidiaTeslaT4 (T4x2). Query-kernel actual device count still pending at runtime.
+  This shows two concurrent runs were accepted for this account at that time; it is NOT a claim about
+  any universal maximum. No further jobs are authorized. Both kernels draw on the shared weekly GPU quota.

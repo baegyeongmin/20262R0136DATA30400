@@ -5,25 +5,31 @@
       "file": "output/2025320605_final.csv",
       "sha256": "a4acd29b7cefb32d453aecea2b03f1e98a3229cb459a464bf43ee3101844d907",
       "public_recall_at_10": 0.58747,
-      "source": "User reported score on 2026-10-19; not independently fetched from Kaggle",
-      "private_score": null
+      "source": "Authenticated official Kaggle CLI submission metadata; public score verified. Historical local file/server artifact equality not rechecked in this metadata refresh.",
+      "private_score": null,
+      "submission_ref": 57395674,
+      "verified_at": "2026-11-22T17:54:28.925991+00:00"
     },
     {
       "version": "strong",
       "file": "output/strong/2025320605_final.csv",
       "sha256": "970e76b1832249b3963ee04db46f3cc6e0e97c8b814275f2018728c8bf16d264",
       "public_recall_at_10": 0.63128,
-      "source": "User reported score with Kaggle submissions link; not independently fetched from Kaggle",
+      "source": "Authenticated official Kaggle CLI submission metadata; public score verified. Historical local file/server artifact equality not rechecked in this metadata refresh.",
       "source_url": "https://www.kaggle.com/competitions/big-data-analysis-final-project-1/submissions",
-      "private_score": null
+      "private_score": null,
+      "submission_ref": 57395750,
+      "verified_at": "2026-11-22T17:54:28.925991+00:00"
     },
     {
       "version": "oct28",
       "file": "output/oct28/2025320605_final.csv",
       "sha256": "5094c5cc5e49555816a4dbbe32a16e9287c1faf0f34b361472e188b9b2304874",
       "public_recall_at_10": 0.66018,
-      "source": "User reported score on 2026-10-28 for the latest delivered candidate; not independently fetched from Kaggle",
-      "private_score": null
+      "source": "Authenticated official Kaggle CLI submission metadata; public score verified. Historical local file/server artifact equality not rechecked in this metadata refresh.",
+      "private_score": null,
+      "submission_ref": 57725271,
+      "verified_at": "2026-11-22T17:54:28.925991+00:00"
     },
     {
       "version": "eight_lora_20261121",

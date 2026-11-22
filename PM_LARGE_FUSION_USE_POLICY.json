@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "consumer_sha256": "97696c6152e06e43d96b8f6a7b1da624b83d270ddba16f4461a55bff5f4beab1",
+  "plan_sha256": "837afd3792433b780e69a060b912b0c233e636e5d55b419428010ea467589c01",
+  "review_finding": "LF1",
+  "resolution": "PM operational precondition: this experiment MUST pass --incumbent-run gpu_runs/parallel_e5_kaggle_v1 and consume its validated accepted or rejected recipe. Omitting --incumbent-run is forbidden. If the prior recipe is missing, abort; never use eight fallback by omission.",
+  "required_incumbent_run": "gpu_runs/parallel_e5_kaggle_v1",
+  "query_full_already_eligible": true,
+  "query_selection_sha256": "b3339050bd5aeeee3cede4820da2d34779516c8f3e41b46f6f3e58c3bc889ef0",
+  "large_real_grid_executed": false,
+  "declared_at_unix": 1795370644.4498715
+}

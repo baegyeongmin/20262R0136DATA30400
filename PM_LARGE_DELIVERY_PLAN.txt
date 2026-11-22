@@ -1,0 +1,61 @@
+PM LARGE DELIVERY PLAN - final-delivery (HERDR w10:p5) - 2026-11-23 KST
+Owns: gpu_large_dense_fusion.py (FROZEN) and this notes file. The plan GPU_LARGE_FUSION_PLAN.json is FROZEN by PM.
+No real data, grid, test, model, job, network, submission or commit. Public remains 0.71819; target 0.9 not achieved.
+
+FROZEN SHA256
+  gpu_large_dense_fusion.py     97696c6152e06e43d96b8f6a7b1da624b83d270ddba16f4461a55bff5f4beab1
+  GPU_LARGE_FUSION_PLAN.json    837afd3792433b780e69a060b912b0c233e636e5d55b419428010ea467589c01
+  read only, not edited: gpu_parallel_dense_fusion.py 42d07afc..., gpu_e5_large_query.py 730a03c8...,
+  GPU_E5_LARGE_QUERY_PLAN.json 9171fe05..., parallel plan 689df4e6..., grid amendment cc04c68d...
+
+TESTS (CPU, fabricated arrays only; single-thread recommended)
+  OMP_NUM_THREADS=1 .venv/Scripts/python.exe -B gpu_large_dense_fusion.py self-test
+  -> {"checks": 242, "large_engine_interoperable": 1, "self_test_passed": 1}
+  .venv/Scripts/python.exe -B gpu_large_dense_fusion.py dev      (no paths) -> {"error_code": 2}
+  Uses the REAL gpu_e5_large_query.py save_npy / parity_receipt / export_scores / write_manifest on tiny
+  fabricated 1024-D arrays (vector shapes patched down), and REAL frozen cohort dev() recipes (accepted and rejected).
+  Mutants: 21 tried, 20 killed. 1 equivalent survivor: the dev() exact-incumbent check, which
+  validate_recipe enforces identically.
+
+RUN SHAPE (PM only, after Large export exists; same eight paths as the cohort consumer)
+  eight incumbent:  ... --large-scores L/dev_pool_scores.npz --large-selection L/selection.json \
+                        --large-parity L/epoch0_comparison.json --run-dir NEW dev
+  cohort incumbent: add --incumbent-run COHORT_RUN plus the SAME --dual-*/--query-full-* triples the cohort used.
+  Then the same command with TEST NPZs and subcommand test, only if accepted. At most one submission, by the PM.
+  REQUIRED siblings of L/selection.json: best_dev.npy, checkpoint_manifest.json, anchors/derivation.json
+  (products.npy NOT needed; it is bound through the receipt and manifest records).
+
+POLICY ENFORCED
+  Incumbent (no weight choice in code): accepted cohort recipe -> its sealed weights and dev; cohort recipe rejected
+  or absent -> frozen eight .711. A rejected or absent cohort forbids cohort arguments.
+  Cohort mode re-runs the frozen parallel validate_recipe + dev_receipt, and requires the re-derived provenance and
+  dev inputs to equal the sealed ones. Records mode, cohort recipe fingerprint/SHA (or null) and the eight identity.
+  Large grid {0,1,2,4}: weight 0 == incumbent dev exactly; earliest tie; strict gain; rejected -> no test export.
+  Large source: kind/model/revision/weights, dim 1024, tokenizer proof (embedded literal hashes to c4c56ad3),
+  engine code/plan pins, provided base products 0d57d7d3 and base fit c7f45fa1, derived == frozen product SHA,
+  != base. Selection: 750 updates, epoch3 rule, earliest strict max, selected > actual fresh LARGE epoch0, exact best
+  keys + dev_vectors_sha256. Parity v2: pristine LARGE reference, product identity {1,1,0}, products encoded once
+  and 0 during training, policy, integer pool gap <= 4/2000. Large checkpoint != any cohort checkpoint.
+  Sibling binding: best_dev digest == best == manifest {size,sha256}; npy HEADER (2000,1024) <f4;
+  anchors/derivation.json digest == cfg == identity; sealed, untrainable, pristine-derived, dimension 1024, rows,
+  preparation fingerprint, 1024-D npy sizes; manifest anchors entries == receipt records.
+  Split-independent provenance excludes the whole manifest SHA (split-specific receipt only).
+  BASE-768 substitution is rejected on each route independently; the real engine itself refuses 768-D anchors.
+
+ACTUAL LIMITATIONS
+  1. Eight mode with --incumbent-run omitted relies on PM attestation that no cohort recipe exists (recorded null).
+  2. products.npy content is trusted via the remote sealed derivation receipt and manifest; not re-hashed locally.
+  3. No real Large run was executable here; interoperability is the engine's own writers on fabricated arrays.
+  4. Engine pins are checked by reading source text (no import at run time). A later engine edit fails closed
+     and needs a new PM-declared plan.
+
+KAGGLE PARENT-KERNEL SOURCE SYNTAX (installed kaggle 2.2.5 source, read-only; for the conditional packager)
+  - kernel-metadata.json "kernel_sources" entries are validated by validate_kernel_string:
+    '{username}/{kernel-slug}' or '{username}/{kernel-slug}/{version}' (at most 3 parts, slug >= 5 chars,
+    version non-empty if present).
+  - kernels push forwards those strings UNCHANGED as kernel_data_sources. The SDK docstring for that field
+    documents only '{username}/{kernel-slug}', so server-side honouring of a pinned '/3' is UNVERIFIED.
+  - For output/status the API expects the version label 'v<N>' (_kernel_version_label prefixes bare digits).
+  - Packager recommendation: do not rely on version syntax alone. Verify the mounted parent version3 outputs by the
+    recorded file SHA256/size receipts inside the child, and fail closed on any mismatch.
+  The conditional packager prepare_dual_continue_kaggle.py is NOT started; it waits for the continuation source-ready hashes.

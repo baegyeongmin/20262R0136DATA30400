@@ -1,0 +1,171 @@
+PM NEXT RANKING PROPOSAL -- 2026-11-23 KST
+Recommendation: ONE conditional MiniLM-L12 reranker experiment, with
+deployment-matched hard negatives and a fixed top100 score addition. Await
+current dual/LARGE results and a free slot; this memo authorizes no execution.
+Public0.71819, fixed-eight dev0.711; dev is selection-biased. No promise of0.9.
+
+CURRENT ACCEPTED CROSS-ENCODER -- SOURCE + RECEIPTS
+gpu_ce_pretrained.py loads cross-encoder/ms-marco-MiniLM-L6-v2, revision
+233902d25c440f23af6f7d6e94d2946bac0bee0a, through
+AutoModelForSequenceClassification. Relevance.forward returns the pretrained
+single classification logit; every parameter trains. Official config is BERT,
+6 layers, hidden384,12 heads, intermediate1536,512 positions. The accepted
+checkpoint is original epoch1, SHA
+0b1287915f697025b546b3aed2a566ab4fe57c6fd58aee9b3517d71e93efe2c8.
+The later gpu_ce_view_continue.py exists, but that wrapper is NOT the accepted
+checkpoint in the six-source recipe inherited by fixed-eight.
+
+Inputs: up to512 joint tokens, query351 + product160 + final separator.
+The query reserves69 tokens for each of5 reviews, applying head-tail shortening;
+product tokens are truncated to their first160. No actual truncation rates or
+content were inspected. A single joint forward supplies cross-attention.
+
+Objective: for each query, softmax cross-entropy over1 gold logit +7 negative
+logits, targeting the gold column. Negatives are sampled without replacement
+from eligible top30 sparse candidates, with catalog fallback; no content-group
+multi-positive handling is implemented here. Original sparse400 is a label-free
+RRF of rare/presence retrieval; gold is injected only into fit training groups.
+The legacy sampler also excludes a prepared held-out-product forbidden set;
+this is not audit scoring, but that label-derived exclusion is not proposed for
+the new experiment. No audit labels/arrays will be consulted in its sampling.
+
+Actual recorded run: fit16000/dev2000 seed42 product-disjoint,2 epochs;
+AdamW lr2e-5,wd.01,10% warmup then linear decay,clip1,FP16,gradient checkpointing.
+Microbatch2 queries x8 pairs, accumulation8: effective16 queries/update,
+1000 updates/epoch. Dev scoring used64 pairs/forward. Earliest strict maximum
+devR10 includes epoch0. Receipt history: epoch0 .2565; epoch1 .566; epoch2 .550.
+
+Deployment: gpu_postrank_subset.py selects200 from parent600 using fixed
+S1/W1/C.25 reciprocal ranks. The CE scores those200; its within-subset ranks
+become1/(31+rank), aligned to parent600, absent items receiving0. Fixed-eight
+weights are S1,W1,C.5,CE1.5,NN1,E5.5,tree1,LoRA.5. Raw CE score margins are
+discarded. This provides a stable fallback but is not end-to-end final-rank
+training. Training negatives came from sparse retrieval, not this deployment
+selector. Two epochs' regression suggests more unchanged training is risky.
+
+MEASURED BOTTLENECK / WHAT AGGREGATES CANNOT ESTABLISH
+Parent600 coverage .987 =1974/2000; fixed-eight R10 .711 =1422/2000.
+Thus552 golds are already in the parent pool but outside the fused top10,
+versus26 absent from the pool. Coverage expansion alone can recover at most
+those26; another retriever can ALSO improve in-pool ordering, so this does NOT
+bound its total fusion benefit. Reaching .9 on this dev split would require
+378 net additional hits: about68.5% of the552 in-pool misses, if coverage stays
+fixed. That is a demanding ranking improvement, not a forecast.
+
+The deployed CE200 has coverage .9645 and standaloneR10 .5655; the larger
+original sparse400 has coverage .9505 and CE R10 .566. More candidate coverage
+has not itself solved ordering. CE200 omits45 golds present in parent600; other
+fusion sources retain them. The query-full completed model selected epoch2,
+poolR10 .6115 versus actual own epoch0 .511. Its gain cannot be added to .711:
+hit overlap and fusion benefit are unknown. Dual/LARGE outcomes remain pending.
+No per-query failures, score arrays, oracle ensembles, new grids or audits were
+computed. Input truncation, false negatives and RRF margin loss are source-level
+risks; their empirical contributions are not identified by these aggregates.
+
+RETRIEVER VERSUS RERANKER
+An independent facebook/contriever-msmarco signal is evidence-eligible: its
+official repository documents CC-net/Wikipedia contrastive pretraining, then
+MS MARCO fine-tuning; no Amazon-product fine-tuning is identified. Generic web
+pretraining is allowed under the course policy. Its repository license is
+CC-BY-NC4.0. It would need its own product embedding space and full-catalog
+retrieval, with unknown incremental coverage/rank complementarity. Encoding
+about70000 catalog+test sequences is a smaller inference workload than millions
+of cross pairs, but no evidence here establishes it as stronger than current
+E5 on this task. Another retriever is not the selected next experiment: pool
+coverage is already high and two retrieval-training signals are still pending.
+
+L12 adds pairwise interaction capacity with fewer new parameters and a smaller
+implementation change than another large encoder. However, official L12/L6
+MS MARCO MRR10 is39.02/39.01; this is weak evidence for a backbone-only gain.
+The proposed treatment combines L12 capacity with deployment-matched negatives;
+any benefit would not isolate architecture from negative selection. It also
+retains the512-token context limitation and may be highly correlated with L6.
+
+ONE PROPOSED DECLARATION -- NO SWEEP
+Model: cross-encoder/ms-marco-MiniLM-L12-v2, revision
+7b0235231ca2674cb8ca8f022859a6eba2b1c968, Apache-2.0,33,360,897 parameters.
+Public metadata lists model.safetensors133469020 bytes, SHA
+1ed84b90cdf3518f76ec9bb93a16f97887eea7c4e7ee5dfb03cc297e394fbbc3.
+The card documents MS MARCO training: evidence-eligible under the same existing
+no-Amazon-PRODUCT-fine-tuning policy. No additional MS MARCO or other labeled
+dataset is imported for local training. All local supervision is supplied fit.
+
+Before any future run, PM freezes one incumbent and its score/source receipts;
+currently the recorded comparator is fixed-eight .711. Resolve current jobs'
+fusion decisions before that declaration; never change incumbent after seeing
+new reranker dev scores. Retain all incumbent terms/weights, including old CE.
+Use exactly the existing SWC200 selector's FIRST100 candidates on dev/test.
+No topK sweep, pool expansion or gold injection. Top100 coverage is UNKNOWN;
+the old sparse100 .8525 is a different selector and cannot stand in for it.
+Before training, report only future numeric coverage and how many incumbent
+misses have gold in these100. With a positive-only addition, that eligible-miss
+count is an optimistic rescue ceiling; if below378, this addition cannot alone
+raise the current1422 hits to1800. Keep K100 fixed regardless of that diagnostic.
+
+Fit protocol: same seed42 product-disjoint16000; derive fit shortlists using the
+same frozen S/W/C models and rule, without dev/audit labels. Sample7 negatives
+from eligible top32, excluding own gold and content-equivalent products; add
+gold ONLY to fit groups. All8 pairs share the full5-review query. Preserve
+pretrained relevance head, train all L12 parameters for exactly ONE epoch:
+same grouped cross-entropy,lr2e-5,wd.01,clip1,10% linear warmup/decay,FP16,
+gradient checkpointing. DDP2T4: one8-pair query group/GPU/microstep, accumulation32
+=effective64 queries/update,250 updates. No review-view augmentation or new
+loss/temperature grid. Keep512/351/160 token budgets. Prove tokenizer compatibility
+before reusing old CE arrays, or prepare supplied text privately with the pinned
+L12 tokenizer; no text/token/vocabulary output to any LLM.
+
+Dev protocol: score the fixed100 with frozen-pretrained epoch0 and trained
+epoch1. Select earliest strict maximum FINAL fusedR10 at a SINGLE predeclared
+new-source weight1.0, using within-top100 RRF and0 outside. Standalone CE R1/R10
+and coverage are diagnostics only. Accept only if this fixed addition strictly
+beats the frozen incumbent; otherwise retain incumbent. No weight search,
+extra epochs, audit selection or test labels. Encode test only after acceptance;
+old CE200/incumbent remains the outside100 fallback, so total-system coverage
+ceiling is parent600's, not top100's. Bind source/model/plan/pool/split/tokenizer/
+checkpoint/selection hashes to identical dev/test scoring config in a new run.
+
+FREE TWO-T4 COST -- ESTIMATES + FAIL-CLOSED GATE
+L12 conventional FP32 parameters+gradients+Adam moments have a0.534-GB floor
+per DDP GPU, plus activations/autocast/workspace. Eight512-token pairs/GPU with
+checkpointing should plausibly fit a T4's usable memory; peak is UNMEASURED.
+Use64 pairs/GPU for no-grad inference, two independent fixed model replicas;
+avoid DataParallel broadcasts on every small forward. Two GPUs do not pool RAM.
+
+One fit epoch =128000 training pairs. Dev epoch0+1 =400000 inference pairs;
+accepted test =1985800 pairs; total inference =2385800. Full600 test alone would
+be11914800 pairs and is outside this proposal. Official V100 docs/s numbers do
+not establish two-T4 throughput at512 tokens or CPU packing/shard-write speed.
+
+Four-hour cap14400s, only free quota after a slot opens. Before dev scoring,
+future PM-authorized benchmark measures end-to-end inference throughput r and
+3 training-update durations. Reload pristine model/reset optimizer/RNG after
+benchmark. Gate using elapsed time + cold-once/249 steady-update estimate +
+2385800/r +900s checkpoint/tokenization/I/O reserve <=14400s. Charge preparation
+and profiling to the cap; include packing/transfers in r. No batch/HPO sweep.
+For illustration ONLY, if training takes1800s, r must exceed about204 pairs/s
+before other elapsed preparation. At250 pairs/s the formula is about3.40h;
+at200 it is about4.06h and must fail. These are conditional arithmetic scenarios,
+not measured timings or a guarantee of feasibility. Benchmark OOM/budget/quota
+failure means reject/defer; do not silently shorten the split, K or protocol.
+
+EVIDENCE / PRIMARY LINKS
+Local code: gpu_ce_pretrained.py (Relevance/load_relevance/run_training),
+gpu_crossencoder.py (pair_inputs/sample_negatives), gpu_experiment.py (query_ids),
+gpu_postrank_subset.py, gpu_late_fusion.py, gpu_eight_lora_fusion.py.
+Numeric receipts: output/pretrained_ce_v1_recovery_backup/{selection,prepared}.json;
+output/swc200_score_backup/dev_scores.json;
+gpu_runs/postrank_{nov20_v1,swc200_nov20_v1}/pool.json;
+gpu_runs/multi_ce200_nn_e5_pipeline_v1/{recipe,dev_receipt}.json;
+gpu_runs/eight_lora_resume2_v1/recipe.json;
+output/kaggle_20261123/query_completed/e5_query_full/selection.json.
+https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/blob/233902d25c440f23af6f7d6e94d2946bac0bee0a/config.json
+https://huggingface.co/cross-encoder/ms-marco-MiniLM-L12-v2/blob/7b0235231ca2674cb8ca8f022859a6eba2b1c968/README.md
+https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L12-v2/revision/7b0235231ca2674cb8ca8f022859a6eba2b1c968?blobs=true
+https://huggingface.co/facebook/contriever-msmarco
+https://github.com/facebookresearch/contriever
+https://github.com/facebookresearch/contriever/blob/main/LICENSE
+https://arxiv.org/abs/2112.09118
+
+Status: proposal only; no frozen edits, arrays/text/examples inspected, real grid,
+quality run, model acquisition, audit/test inference, GPU job or commit performed.
+PM alone decides declaration, implementation and any future execution.

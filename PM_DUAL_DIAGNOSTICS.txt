@@ -1,0 +1,178 @@
+PM DUAL NUMERIC DIAGNOSTICS -- 2026-11-23
+VERDICT: no observed numerical/runtime blocker; final selection and exports pending.
+Scope: source plus authorized numeric monitor receipts only. No frozen source,
+run artifact, model, data array, grid or hyperparameter was changed. No network,
+remote job, inference, model download, test evaluation or public tuning occurred.
+
+FROZEN IDENTITIES / SNAPSHOT
+gpu_e5_dual.py SHA256:
+ae389ddf8688de681c15f519a793abdddd1b15405858186699c272bf3161c928
+gpu_parallel_dense_fusion.py SHA256:
+42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d
+The parallel adapter review is unchanged; PM's actual query adapter acceptance
+is separate evidence, not a real-input check executed for this diagnostics task.
+
+Read directory: output/kaggle_20261123/version3_monitor.
+Analyzed live_numeric.jsonl snapshot:99782 bytes,680 wrapped numeric events.
+SHA256:57110deb47fde2764ce1a2297f7deceb2aca4271f3b29da968835247eb9f06c9
+First receipt timestamp:1795365368.046704.
+Last receipt timestamp:1795369711.1938863.
+This is a moving monitor file; these numbers describe that snapshot, not a
+later completion. Last event: epoch2 catalog encoding26880/50000; epoch2 dev
+metrics, final selection, and complete exports are NOT present in this snapshot.
+
+MONITOR INTEGRITY / NUMERICAL HEALTH
+-500 unique training attempts, contiguous1..500,499 applied,1 skipped. All
+ counters satisfy attempted=applied+skipped. There are72 duplicate training
+ event records, with0 conflicting copies. They were deduplicated by attempted
+ counter;572 step records do NOT mean572 optimizer attempts or a restart.
+- The monitor appends events with local receipt time. Its seen cursor is process
+ local, so stream replay/restart can duplicate prior events. The observed repeat
+ of epoch0/benchmark and first72 steps is consistent with that behavior. It is
+ not evidence that the model repeated those optimizer updates. Earliest copies
+ were used for timing; replay timestamps must not be treated as device timings.
+- All500 observed training losses are finite. GradCache replay_max_abs=0.0 for
+ every observed training step and all3 benchmark steps; no replay abort/error,
+ budget rejection or budget-stop numeric event appears in the snapshot.
+- Epoch1 loss: first20 mean2.257566, last20 mean.598619, range .332940 to3.272495.
+  Epoch2 loss: first20 mean.432250, last20 mean.436586, range .221842 to .775840.
+ The latter plateau/fluctuation is not a numerical failure or a reason to change
+ the frozen run. These are training losses with dropout/random negatives, not
+ held-out retrieval metrics or a guarantee of improvement at epoch2.
+
+SINGLE AMP SKIP: NOT A CURRENT BLOCKER
+Attempt498: applied498/skipped0.
+Attempt499: applied498/skipped1, finite loss.6087594, replay0.0.
+Attempt500: applied499/skipped1, finite loss.4360935, replay0.0.
+Source optimizer_update (lines149-156) unscales, clips norm1, invokes GradScaler
+step/update, and counts an applied update only if the scale did not decrease.
+Thus the observed isolated skip is consistent with one fp16 nonfinite-gradient
+backoff, followed immediately by recovery. A finite latent loss alone does not
+guarantee finite scaled parameter gradients. The log does not expose actual
+scale or gradient norm; do not claim those quantities were measured.
+The skipped update does NOT advance the scheduler. The query cursor DOES advance
+by64, so that batch is not retried. Schedule length remains750; with no further
+skips and3 epochs, the result would be750 attempts/749 applied updates. With
+early stop after epoch2 it is500/499. This is expected skip handling, not an
+instruction to add a make-up update or alter the fixed schedule.
+
+OBSERVED DEV RETRIEVAL -- NO AUDIT / NO PUBLIC CLAIM
+                full R1   full R10   full R200   parent600 R10
+fresh epoch0     .2285     .4990      .9090       .5100
+epoch1           .3095     .6350      .9730       .6375
+absolute gain    .0810     .1360      .0640       .1275
+With2000 dev queries, epoch1 has619/1270/1946 full-catalog hits at1/10/200;
+parent600 top10 has1275 hits. Gains are162/272/128 full-catalog hits and255
+parent600 hits. Full R10 and pool R10 improve together, so the observed gain is
+not solely a pool-restricted metric effect. No uncertainty/significance claim.
+
+The full retrieval routine ranks against all50000 re-encoded products, with
+lower catalog-index ties. Pool R10 ranks only the fixed supplied600 candidates,
+stable on pool order, with no gold injection. It can exceed full R10 by removing
+global competitors and can also miss a gold outside the pool. Its net epoch1
+advantage here is5 queries (.0025), versus22 (.0110) at epoch0. These metrics do
+not establish parent600 coverage or prove future fusion/public improvement.
+
+Accepted epoch0 portability diagnostics in the numeric stream:
+calibration128 min cosine .9999972582;
+all-product min .9999929667; all-dev min .9999986887;
+recomputed frozen pool .5105; fresh-query/frozen-product pool .5110;
+all-fresh pool .5100. Both pool gaps are1/2000, inside the approved4-hit bound.
+Training after epoch0 implies the source's pass-only parity gate/receipt path
+completed. Mean/max-absolute parity values and receipt bytes are not in these
+numeric events; verify the actual epoch0_comparison.json on download. Selection
+must compare with the ACTUAL all-fresh .5100 baseline, not historical .5105.
+
+RUNTIME BUDGET -- HEALTHY OBSERVED PACE, NOT A COMPLETION GUARANTEE
+Benchmark3 timings:7.964021,6.079482,5.864685 seconds; median6.079482.
+The frozen gate uses median*750 +3600 seconds eval/export/checkpoint reserve:
+8159.6117 seconds (about136 minutes) versus declared/default14400-second cap.
+This is a pre-training estimate after startup, not a measurement of total time.
+Training proceeding implies that gate passed; its actual remaining_seconds
+receipt is not available in this monitor directory and is not independently
+verified here. An explicit --max-seconds override cannot be inferred from logs.
+
+Deduplicated epoch1 adjacent-step median6.2853s / p90 6.4727s;
+epoch2 median6.3146s / p90 6.5018s. First-to-last step spans are1636.0s and1639.9s
+for249 intervals each, including checkpoint/stream overhead. Epoch1 catalog/dev
+evaluation spans roughly361s between first dev-encoding event and metric event.
+The observed stream spans4343.1s (72.4min) after the first content-group event;
+this excludes unknown earlier startup and uses receiver timestamps, not the
+engine's authoritative monotonic elapsed timer.
+
+At the cutoff, at most250 further training attempts remain. At observed pace,
+that is roughly27min, plus the rest of epoch2 evaluation, a possible epoch3
+catalog/dev pass (roughly6min at prior pace), test encoding/export and I/O. No
+current pace/budget blocker is apparent. This projection is not an elapsed-time
+receipt or guarantee: shared-GPU speed, checkpoint hashing/writes and final
+export can vary. The source checks the hard Deadline throughout training and
+encoding; a budget stop saves resumable state and emits budget_stop.json. A
+partial test export is not a completed result and must not be treated as one.
+
+SELECTION LOGIC VERIFIED FROM FROZEN SOURCE (lines571-611)
+- Each evaluated epoch uses fresh query AND fresh50000 product embeddings.
+- best is replaced only on STRICT parent600 R10 improvement; ties retain the
+  earlier epoch, including epoch0. Full R1/R10/R200 are diagnostics, not selector.
+- Epoch2 always evaluates. Epoch3 runs ONLY if epoch2 pool R10 > epoch1 pool R10;
+  otherwise the loop stops after epoch2. No epoch2 metric is available yet.
+- selection.json is written after the declared training/evaluation loop; selected
+  best must strictly beat actual epoch0 to set accepted=true. Test is encoded
+  ONLY after that selection is written and accepted. No test labels are loaded
+  or consulted in selection. Epoch1 is provisional best, not yet final selection.
+- Fixed scheduler horizon750 is unchanged even when epoch3 is skipped. Training
+  uses fit labels; dev labels enter only evaluation/selection, not the batch or
+  negative-mining functions. Audit is not used by this run.
+
+UPCOMING DOWNLOAD / FROZEN CONSUMER CONTRACT
+1 Obtain completed selection.json, epoch0_comparison.json, identity.json,
+  amendment.json, environment.json, benchmark.json, budget_estimate.json and
+  checkpoint_manifest.json. Check exact source/plan/input/amendment hashes.
+  Manifest files entries are {size,sha256}; step is APPLIED updates, so499 at
+  epoch2 evaluation is consistent with500 attempted. Do not require step750.
+2 Require history[0] == parity.fresh_product_metrics; correct2-or3-epoch rule;
+  earliest strict maximum, selected_epoch>0, accepted=true, audit_used=false,
+  selection_biased_dev=true, fixed_schedule_updates=750. Dual best has epoch,
+  four metrics and checkpoint_sha256; query-full's extra dev digest is NOT a
+  field required in this dual best record.
+3 Hash best_encoder.pt (weights-only) and selected best_products.npy/best_dev.npy
+  against the manifest. Dual exports use its SELECTED re-encoded product vectors,
+  not the original public frozen_products.npy. Keep last.pt separately for
+  resume; it can be a later epoch than best and contains optimizer/scaler/
+  scheduler/state/all-device RNG. Do not substitute last for selected best.
+4 Require completed dev_pool_scores.npz (2000x600) and test_pool_scores.npz
+  (19858x600), plus dev_export.json/test_export.json and final manifest size/SHA
+  bindings. Expected NPZ keys: pool,scores,query_ids,model_sha256,
+  checkpoint_sha256,data_hashes_json,scoring_config_json. Valid candidates have
+  finite scores; pads have -inf. Query IDs/order and pools must match the provided
+  split, without printing IDs or arrays. Both model/checkpoint fields equal the
+  actual selected best_encoder.pt SHA, distinct from base public weights.
+5 Dev/test scoring_config_json must be identical: kind=e5_dual_gradcache,
+  version1, model, revision, code_sha256, plan_sha256, base_weights_sha256,
+  selected_epoch, pool_fingerprint, catalog_order_sha256, input_fingerprint,
+  selected_checkpoint_sha256, similarity=cosine, amendment_fingerprint,
+  selection_receipt_sha256, epoch0_parity_sha256, parity_amendment_sha256.
+  Split token/pool file SHAs belong to the separate export receipts. Verify
+  data_hashes_json as well; reserialized JSON is not the receipt-byte hash.
+6 The engine emits pool scores, not a submission CSV. The unchanged parallel
+  consumer verifies source/selection/parity identity and frozen-eight contracts
+  before its separately authorized grid/CSV stage. This review ran no grid and
+  makes no claim about its eventual .711 baseline, fused gain or Kaggle result.
+
+GENUINE BLOCKERS VS CURRENT LIMITS
+No blocker observed in this snapshot. An isolated recovered AMP skip, lower
+applied counter, duplicated monitor events, and pool/full metric differences
+are explained above and do not justify changing the frozen experiment.
+Actual nonfinite loss, replay-tolerance abort, repeated unrecovered skips,
+budget rejection/exhaustion before required exports, absent/stale checkpoint or
+score receipts, broken order/hash/config binding, or unaccepted final selection
+would block the corresponding completion/deployment claim. None is observed
+here, but final selection/test export is still pending and therefore unverified.
+
+EXECUTED CHECKS / LIMITS
+Executed Python stdlib-only parsing of the allowed JSON/JSONL receipts: numeric
+event schemas, finite losses, counters, duplicate consistency, timings, epoch
+metrics, skip recovery and SHA snapshot. Source paths above and monitor source
+were read to interpret event timestamps and control flow. No model/score/vector
+NPY/NPZ, token data, vocabulary, archive or raw review text was read. No ML test,
+training job, network call or independent model-quality experiment was run.
+Only PM_DUAL_DIAGNOSTICS.txt was written for this task. STATUS: COMPLETE.

@@ -1,3 +1,9 @@
+LATEST MEASUREMENTS - 2026-11-23 KST
+- Main epoch2 fullR1 .311/fullR10 .640/fullR200 .974/parent600R10 .6460 (epoch1 .6375), so declared epoch3 running. Officialpublic still .71819.
+- Root real query selective-collector test passed: exact completedv2,111703609bytes/8verifiedfiles, reused8; only2small bootstrapfiles transferred. Collector f98cfc8c7da64f1b39693337d007f6ce173fab81e493a5718c18d09222853e3e.
+- Frozen Large fusion plan837afd3792433b780e69a060b912b0c233e636e5d55b419428010ea467589c01 declared with0Large trained-dev results; policy/consumer review pending.
+- Conditional next-source preparation: full-dual warmstart hard-negative continuation and MiniLM-L12 reranker. Neither launched; active GPUs remain main+Large only.
+
 CURRENT LIVE STATUS - 2026-11-23 KST
 - Official public0.71819 remains verified; target0.9 not yet achieved.
 - Main shared E5 version3: epoch2 applied499/attempted500, skipped1 AMP update, replayerror0; currently evaluating fresh products. Epoch1 poolR10 .6375 vs actual fresh0 .5100.

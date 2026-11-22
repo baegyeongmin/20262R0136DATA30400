@@ -1,4 +1,59 @@
-USER PAUSED ? 2026-11-21 (supersedes all active/resume statements below)
+KAGGLE EXPERIMENT RUNNING - 2026-11-23 KST
+- Private kernel pure30101/data304-private-e5-dual-20261123 version2, server RUNNING.
+- T4x2 requested, server timeout14400 seconds, no paid compute. Actual GPU environment
+  and metric parity are runtime checks, not yet measured or claimed.
+- Frozen source gpu_e5_dual.py SHA2e013e8ff84c4a298147429f6a8aa0cfb63eae3cb014fe1f630372e366a600c7.
+- Independent review launch-ready; PM final CPU synthetic checks13/22/60 all passed.
+- Receipts: output/kaggle_20261123/{launch_receipt,acceptance_tests,input_preflight}.json.
+- Monitor: .venv/Scripts/python.exe -B monitor_kaggle_e5_dual.py
+- Baseline official public remains0.71819. New score unknown. Target0.9 is not achieved.
+
+USER RESUMED - 2026-11-23 KST (overrides historical pause/cleanup-only notes)
+- Target: improve actual public0.71819 toward0.9 using free Kaggle compute.
+- User clarified reference project is about managing subordinate agents, not ML methods.
+  Team roles, owned files and acceptance queue: PM_TEAM_OPERATION.txt.
+- Kaggle OAuth/CLI verified. Submission58664191 downloaded and SHA matches local CSV;
+  actual public0.71819 confirmed. Verification: output/kaggle_20261123/verified_submission/.
+- Codex w10:p3 implements gpu_e5_dual.py; Claude final-research independently reviews;
+  PM owns integration, private Kaggle execution, quota, submission and cleanup.
+- New shared-E5 experiment is declared, NOT yet trained. No improved score claimed.
+- Reference coverage investigation stopped on user clarification; no data processing ran.
+
+SUBMISSION CSV COMPLETED - 2026-11-21 (supersedes historical active/pause entries)
+- USER REPORTED submitted score 0.71819 for the delivered submission. Recorded in
+  KAGGLE_RESULTS.json and output/submission_20261121/submission_result.json.
+  User report only; not independently fetched, leaderboard split unspecified.
+  Development .7110 remains a different, selection-biased measurement.
+- Post-score cleanup: removed 20 files / 1,586,260,214 bytes. Inventory, SHA checks,
+  retained-source references and deletion receipt: output/storage_cleanup_postscore_20261121/.
+  Removed E5 unpacked transfer arrays (retained original verified .tar.gz), a third
+  duplicate CE checkpoint, superseded frozen pilot weights, an old repair probe,
+  regenerable PDF PNGs and bytecode. Primary models, all selected score exports,
+  submitted CSV and the unique 6.29GB training-feature archive remain intact.
+  The local retrieval_assets.tar.gz was removed ONLY AFTER confirming the private
+  GitHub release asset's uploaded state, size and server-side SHA256 match exactly.
+  The primary retrieval models remain local, and retrieval_assets.manifest.json is kept.
+  Before future prepare_eight_replay stage/pack, restore that exact archive with:
+    gh release download submission-20261121 --repo baegyeongmin/20262R0136DATA30400 --pattern retrieval_assets.tar.gz --dir output/release_assets
+  Restore removed E5 transfer arrays when needed with: python -B unpack_e5_transfer.py
+  No training, inference, browser or Kaggle action was started during this cleanup.
+  User requested score bookkeeping and unnecessary-file cleanup ONLY; no training,
+  new experiments, report edits or Kaggle actions are authorized by this request.
+- Final selected eight-source CSV was actually generated and validated for all 19,858
+  release-order queries, exactly ten distinct valid catalog products per row, official header.
+  User delivery: output/submission_20261121/2025320605_final.csv plus validation_receipt.json.
+  Source publish: output/nov20_final_resume2/; completion: output/finalize_resume2/completed.json.
+  ALL seventeen CPU model/score/attestation exports are local in output/finalize_resume2/cpu.
+  Original LTR test prediction and original NN forward are complete. The NN CLI initially
+  missed prepare_nov20_replay.py; dependency was added and unchanged wrapper.predict was
+  invoked with explicit normalized paths, full original test verifier and same math.
+  The old submit_error.json is historical startup failure, not final prediction status.
+  User asked specifically to create and notify about the CSV. At CSV creation no new
+  Kaggle score had been reported; the latest user-reported result is recorded above.
+  The .7110 figure remains selection-biased dev. Do not present it as public score.
+  Saved-score replay/private dynamic asset packaging and report public-score table remain
+  separate unfinished delivery work. GitHub draft release holds verified static retrieval
+  assets; keep private. No active local finalizer or remote model jobs are required now.
 - USER RESUMED 2026-11-21: finish the submission. Earlier pause entries below are historical.
 - Old Colab session expired. New free CPU session final-submit-20261121,
   assignment m-s-usw1b9-36f1a9ct64lm1. active_gpu.json records CPU explicitly.
@@ -13,8 +68,10 @@ USER PAUSED ? 2026-11-21 (supersedes all active/resume statements below)
   It retains output/finalize_resume2 and publishes output/nov20_final_resume2 after actual
   completion. Old partial test rows were lost on runtime expiry; no completion claimed.
   Temporary 1.083GB local transfer tar removed after exact feature + model parity gates.
-  Once final CSV, saved-score replay and private artifacts verify, retire the no-longer
-  needed original 6.29GB training-feature backup to honor the storage cleanup request.
+  Latest user request: create the final submission CSV and notify only after it actually
+  exists and passes validation. Do not start new training or selection experiments.
+  Retain the unique 6.29GB training-feature archive for future NN training/reproduction;
+  clean duplicate transfer/staging copies after verified use, rather than unique evidence.
 - Actual storage cleanup 2026-11-21: removed 99 files / 5,313,739,909 bytes.
   Hash-verified receipts and deleted-file inventory: output/storage_cleanup_20261121/.
   Removed duplicate transfer fragments/staging tar, completed CE optimizer states,

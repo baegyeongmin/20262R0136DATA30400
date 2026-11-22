@@ -1,0 +1,54 @@
+PM TEAM OPERATING RULES - 2026-11-23
+
+User goal: improve the verified Kaggle public baseline 0.71819 toward 0.9.
+0.9 is a target, not an achieved or guaranteed score.
+User clarification: inspect the reference project's MANAGEMENT of agents, not
+copy its model approach. Reference: Desktop/서브프로젝트/멀티모달리즈닝/docs/{ORG,PM}.md.
+Reference rules apply only as examples; this project's authorization and rules govern.
+
+ROOT / PM
+- Own scope, task queue, experiment declarations, integration and evidence.
+- Read the actual files and run acceptance checks; do not accept verbal completion.
+- Own Kaggle dataset/kernel privacy, quota, remote execution, submission, cleanup.
+- Preserve the submitted baseline and all unique reproduction artifacts.
+- Record measured dev and actual public separately. Never claim an unmeasured gain.
+
+IMPLEMENTER: Codex, pane w10:p3
+- Own gpu_e5_dual.py only, including its synthetic self-test.
+- Read GPU_E5_DUAL_PLAN.json and reviewer issues; no frozen baseline edits.
+- Deliver runnable code, exact test commands/results and known limitations.
+- No real-data runs, downloads, GPU launches, submissions, git commit or push.
+
+INDEPENDENT REVIEWER: Claude final-research, pane w10:p2
+- Own PM_E5_DUAL_REVIEW.txt and test_e5_dual_gradcache.py only.
+- Audit gradients, duplicate positives, dropout replay, resume, leakage,
+  epoch selection and export provenance independently of the implementer.
+- Report blockers with file/line and a concrete acceptance check.
+- No core implementation edits or real-data/model-quality runs.
+
+FUSION IMPLEMENTER: collaboration agent reference_workflow
+- Reference management investigation completed; coverage investigation stopped.
+- Own NEW gpu_nine_dual_fusion.py only, fixed eighth-source baseline plus ninth signal.
+- Deliver fabricated-data self-tests and documented dual-output interface assumptions.
+- No real dev/test selection, dataset examples, remote jobs, commits or frozen edits.
+
+TASK MESSAGE CONTRACT
+1. State objective, exact input paths and owned output paths.
+2. State what may be executed and what is outside scope.
+3. State measurable completion criteria and review evidence.
+4. Report a blocker promptly with the attempted check and next decision needed.
+5. Finish with artifact paths, tests, unresolved issues, and one-line status.
+
+ACCEPTANCE / EXECUTION QUEUE
+1. Implementer completes source and local synthetic tests.
+2. Reviewer independently checks the source and tests; PM resolves every blocker.
+3. PM verifies hashes, private input visibility, pinned model/config and free quota.
+4. PM alone launches the bounded private Kaggle run and checks numeric receipts.
+5. PM compares dev results under the declared rule, then generates and validates
+   one candidate submission if the improvement gate passes.
+6. PM verifies the actual Kaggle result and updates score history.
+7. Remove redundant staging only after a verified retained copy exists.
+
+No idle busy polling by agents: finish independent work and report readiness;
+PM sends a follow-up when a dependent artifact is available. No simultaneous
+ownership of the same source. Only PM integrates and commits selected files.

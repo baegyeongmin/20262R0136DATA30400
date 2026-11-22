@@ -1,0 +1,265 @@
+PM_E5_DUAL_REVIEW.txt -- independent source-only audit of the E5 dual-encoder GradCache experiment
+Reviewer: final-research (w10:p2). Owner of gpu_e5_dual.py: Codex (w10:p3). Not edited by the reviewer.
+Inputs read: GPU_E5_DUAL_PLAN.json, prepare_kaggle_e5_dual.py (source only). No data, tokens,
+vocabulary, reviews or artifacts were read. No model-quality claim is made; nothing has been measured.
+Labels: [B] blocking (must hold before a real run), [A] advisory, [Q] question for Codex/Root.
+
+======================================================================================================
+PART 1 -- PLAN-LEVEL REVIEW (GPU_E5_DUAL_PLAN.json, 2026-11-23, before code exists)
+======================================================================================================
+
+Facts derived from source (not measurements)
+ - prepare_kaggle_e5_dual.py asserts 16,000 UNIQUE fit gold products, 2,000 dev, fit/dev gold
+   disjoint, audit excluded. So in a batch no two fit queries share a gold ID.
+ - 16,000 / 64 = 250 updates per epoch, 750 for 3 epochs; no partial last batch.
+ - Per update the encoder sees 64 queries + 64 positives + 64 hard negatives = 192 sequences
+   (fewer if duplicate IDs are de-duplicated).
+
+[B1] GradCache replay must be RNG-exact under dropout, autocast and DataParallel.
+     - Before the no-grad pass of EACH micro-batch capture CPU RNG and torch.cuda RNG of EVERY
+       device (get_rng_state_all), restore them before that micro-batch's grad pass. DataParallel
+       replicas draw dropout from their own device generators; capturing only the current device
+       is not enough.
+     - Same micro-batch composition/order, same scatter split, same autocast dtype and the same
+       model mode in both passes.
+     - Training-time replay check on every micro-batch: max|rep_grad_pass - rep_cached| <= a
+       declared tolerance (fp16: report the maximum; abort on violation). A one-off test is not
+       enough because nondeterministic kernels can appear on real hardware only.
+     - If gradient checkpointing is used inside BERT: non-reentrant, preserve_rng_state=True;
+       confirm it composes with DataParallel replicas (the replay check covers this).
+
+[B2] Scaled surrogate backward must scale exactly once and match the full-batch gradient.
+     - Loss on detached leaf representations in FP32 (no GradScaler here); rep.grad obtained.
+     - Per micro-batch: surrogate = (rep_recomputed.float() * rep.grad).sum();
+       scaler.scale(surrogate).backward(). No division by the number of micro-batches (the loss
+       already averages over the batch once). Then scaler.unscale_, clip_norm 1.0, scaler.step.
+     - Scheduler and "applied update" counters advance only if the step was applied (detect via
+       scaler scale decrease / found_inf), as in gpu_e5_query_lora.optimizer_step.
+     - Gradient equivalence test: tiny random BERT with dropout > 0, FP32 on CPU, cached vs
+       uncached reference with identical RNG: parameter gradients allclose (see Part 3).
+
+[B3] Positives must be defined by product identity, and the plan's "duplicate products" must be
+     made precise.
+     (a) ID duplicates inside a batch: query i's hard negative can be query j's gold. For query j
+         both columns (j's positive and i's hard negative) are the same product -> both positive
+         (or de-duplicate IDs before encoding, then one column). For query i that column is a
+         negative. Build masks from IDs, never from column positions.
+     (b) Content duplicates: different catalog IDs whose token rows are identical produce the same
+         target text. As negatives they are false negatives, and frozen-E5 top-16 mining will find
+         them first. Hash each product token row privately; exclude hard negatives whose hash
+         equals the gold's hash and treat equal-hash in-batch documents as positives (q2d and d2q).
+         Report counts only.
+     (c) d2q term (0.25): rows = positive documents, columns = queries; mask by ID/hash likewise.
+
+[B4] Leakage: mining excludes only each fit query's own gold (consistent with the earlier
+     fit-only negative rule). Dev gold products may therefore appear as hard negatives; that uses
+     no dev label. Required test: permuting/replacing dev labels leaves the training stream
+     (epoch permutations, sampled negatives, RNG states, first-update gradients) bit-identical.
+     Dev labels may enter only evaluation/selection. Audit never loaded.
+
+[B5] Benchmark isolation. After the benchmark, reload pristine weights (verify safetensors SHA
+     d0d559c4...), recreate optimizer/scaler/scheduler, reset every RNG, and assert the
+     parameter-state hash equals the pristine one before the epoch-0 evaluation.
+
+[B6] Epoch-0 gate. Epoch 0 is the unmodified frozen E5. Its dev numbers must reproduce the existing
+     frozen-E5 receipts (full catalog R@10 .4995, R@1 .2295, R@200 .909; parent600 pool R@10
+     .5105) exactly or within a tolerance declared now; otherwise tokens/prefix/pooling/precision
+     differ from the frozen pipeline and the run must stop.
+
+[B7] Resumable state completeness: model, optimizer, GradScaler, scheduler, attempted and applied
+     update counters, epoch, position within epoch, the epoch permutation, sampled hard negatives
+     (or the sampler RNG), Python/NumPy/torch CPU + all CUDA RNG states. Atomic writes; best
+     reconciled if ahead of last; checkpoint_manifest.json {files:{name:{sha256,size}}, step,
+     epoch} with metadata also under "files". Test: interrupted+resumed == uninterrupted (CPU).
+
+[B8] RESOLVED by Root 2026-11-23: epoch 3 runs only if epoch 2 pool R10 strictly beats epoch 1;
+     LR schedule fixed at 750 updates. (Original note:) Selection rule is ambiguous: "Minimum 2 epochs, stop if epoch2 fails to improve". Define:
+     run epochs 1 and 2; run epoch 3 only if R10(epoch 2) > R10(epoch 1) strictly? or > best so
+     far? Choose and record before training. The LR schedule length must stay fixed at 3 epochs
+     (750 updates) whether or not epoch 3 runs, so epochs 1-2 are identical in both branches.
+     Test encoding only if the selected epoch strictly beats epoch 0 pool R10 (plan: yes).
+
+[A1] Trained-product attractor diagnostic. Updating the document tower moves the 16,000 fit gold
+     products (and mined negatives) while dev/test gold products are disjoint and never positives.
+     Report per evaluated epoch the share of dev full-catalog top-10 slots occupied by fit gold
+     products versus epoch 0 (numeric only). A rise indicates the model favours trained products.
+[A2] Evaluation must re-encode all 50,000 products with the current encoder at every evaluated
+     epoch (4 times); never mix frozen product vectors with trained query vectors here.
+[A3] Weight decay on LayerNorm/bias is unconventional (usually excluded); declare either way.
+[A4] Fusion grid {0, .25, .5, 1} with the eight-source recipe fixed is another dev selection;
+     keep the stated rule (submit only on strict improvement over .711) and report it as biased.
+[A5] Privacy: the token arrays are reversible to the original text with the public tokenizer, so
+     the Kaggle dataset/kernel must be treated like raw review text: private dataset AND private
+     kernel, no public versions/outputs, numeric logs only, no token/ID printing.
+[A6] Test provenance: test pool scores must carry the selected checkpoint SHA, config fingerprint,
+     tokens_test.npz SHA, pool_test fingerprint and data hashes; dev and test scoring configs
+     identical except split.
+[Q1] Is gradient checkpointing used? Is DataParallel or DDP used for the 2 T4s?
+[Q2] Are query/product prefixes and max lengths exactly those of tokens_*.npz (no re-tokenizing)?
+
+======================================================================================================
+PART 2 -- CODE REVIEW (gpu_e5_dual.py)  audited 1db14097... (532 lines), re-checked beaeebc5... (575)
+ Plan items verified in source: B1 per-micro-batch rng_state (python/numpy/cpu/ALL cuda devices),
+ replay check every micro-batch, abort code 8, post-pass-1 RNG restored (B9); B2 unscaled FP32 latent
+ loss, one scaler.scale per surrogate, no /n_micro, scheduler only on applied steps; B3 positives by
+ private content group (token+mask SHA) so ID and content duplicates are positive, negatives exclude
+ the gold's group (mining and per batch); B4 training_batches/mining never read dev labels; B5 pristine
+ parameter hash after benchmark + reset; B6 epoch-0 gate tolerance 1e-12; B7 checkpoint = model,
+ optimizer, scaler, scheduler, state (epoch, cursor, permutation, counters, history), all RNG; B8 rule
+ epoch3 only if epoch2 > epoch1, 750-update schedule; B9 identity stores gpus/microbatch/encode order
+ and resume refuses a different identity. Test encoding only if selected epoch beats epoch 0.
+ Fixed by Codex during audit: PLAN_SHA had 65 hex chars (would abort load_inputs and break fusion);
+ now 64 and equal to GPU_E5_DUAL_PLAN.json and the zip member. Export now carries
+ selection_receipt_sha256.
+ Open:
+ [C2][B] Epoch-0 validates a different product path than epochs 1-3 (l.434-436): epoch 0 scores dev
+     against FROZEN product vectors, epochs 1-3 against products re-encoded by encode_all (fp16, batch
+     64, trimmed width). Acceptance "selected beats epoch 0" therefore compares two pipelines, and the
+     re-encode path is never gated; only products[:128] are cosine-checked and fresh dev queries are
+     never compared with frozen_dev. Acceptance check: at epoch 0 ALSO encode products with encode_all;
+     gate the frozen-path metrics against REFERENCE (as now) AND require the re-encoded epoch-0 metrics
+     to equal them (or use the re-encoded metrics as the selection baseline, declared); emit min cosine
+     fresh-vs-frozen over all 50,000 products and all 2,000 dev queries. Cost: one 50k encode.
+ [C3][A] replay_tol 1e-5 under fp16 + DataParallel assumes deterministic kernels; the benchmark runs
+     gradcache_backward 3 times first, so a violation aborts early (code 8) before real training.
+ [C4][A] catalog_order_sha256 = signature(order products ids list) must equal the fusion's
+     pool.json order_sha256.catalog (same json.dumps(sort_keys) signature, same element TYPE: str vs
+     int). query_ids dtype must give the same Python values as the eight-fusion ids. PM to verify on
+     the real export schema (pending alignment).
+ [C5][A] Runtime pip install of pins and the HF download require kernel internet; inputs stay private.
+PART 3 -- SYNTHETIC GRADCACHE TEST (test_e5_dual_gradcache.py)
+ Reference harness (independent of the core API), run 2026-11-23 on CPU, fabricated tensors:
+ tiny random BERT (2 layers, hidden 32, dropout .1, eager attention), plan loss (multi-positive q2d +
+ 0.25 d2q, temperature .03, ID-based positives incl. "hard negative of i == gold of j").
+ Result: 7/7 checks; max parameter-gradient difference cached vs uncached 9.5e-7 (FP32).
+ Negative controls fail as required: replay without RNG restore; surrogate divided by n_micro.
+ Finding [B9]: GradCache is exactly equivalent only to an uncached run with the SAME micro-batch
+ split and order, because dropout masks depend on how the RNG stream is consumed. A full-batch
+ single-forward reference differs (expected). So the micro-batch split and the encode order
+ (queries/documents) must be fixed by config, recorded in checkpoints, and identical on resume.
+ Deterministic resume (added): reference trainer (AdamW + 5% warm-up/cosine over a fixed total,
+ GradCache, clip 1) interrupted after 3 of 6 updates and resumed into a differently initialised
+ model is bit-identical to the uninterrupted run; control with a replaced dropout RNG state differs.
+ Command (PM may rerun independently): python -W ignore test_e5_dual_gradcache.py
+   -> {"checks": 9, "reference_max_grad_diff": 9.5e-07, "self_test_passed": 1}; passes with the
+   system interpreter (torch 2.15.0+cpu, transformers 5.23.0) and .venv (transformers 4.57.3).
+ Not covered on CPU: fp16 autocast + GradScaler and 2-GPU DataParallel RNG; they require the core's
+ own GPU self-test or the per-micro-batch replay check (B1) in the real run.
+ Core-API adapter (connected 2026-11-23, core beaeebc5...): 13 further checks on the REAL functions with
+ a tiny random BERT: loss == independent formula; gradcache_backward == uncached same-micro-batch
+ reference for micro 1/3/4 (max grad diff 1.9e-6) and the RNG stream afterwards equals the uncached
+ run; non-reproducible forward aborts with code 8; skipped scaler step does not advance the scheduler,
+ applied step does; save/load_checkpoint resume with numpy negative sampling is bit-identical and a
+ wrong identity is refused (7); training_batches stream identical under different dev labels;
+ content_groups merges identical rows; epoch3 rule; baseline gate refuses .4990 (9).
+ Command: python -W ignore test_e5_dual_gradcache.py -> {"checks": 22, ..., "self_test_passed": 1}
+
+STATUS 2026-11-23: plan review complete (B1-B9, A1-A6); B8 resolved; blockers sent to w10:p3;
+independent synthetic test 22/22 on the real core API; core review done, C2 open (see Part 2);
+fusion F1/F2 open (Part 4).
+======================================================================================================
+
+======================================================================================================
+PART 4 -- READ-ONLY AUDIT: gpu_nine_dual_fusion.py (sha 3c790e63..., 364 lines), 2026-11-23
+======================================================================================================
+Read: gpu_nine_dual_fusion.py, gpu_eight_lora_fusion.inputs/constants, gpu_late_fusion
+(load_extra, source_rrf, align, fuse, recall, rank_term), gpu_seven_fusion.validate_csv.
+Ran only its fabricated self-test: python -W ignore gpu_nine_dual_fusion.py self-test -> 32 checks pass.
+Not edited (owner: reference_workflow). No data, artifacts or selection touched.
+
+Verified correct (source):
+ - Base 8 fixed: weights come from the validated eight recipe (dev .711, 4-trial receipt, selection
+   SHA); dev inputs must equal the accepted eight dev receipt (l.105); recipe weights must equal
+   base + dual (l.151); test re-validates against the current eight identity (l.195).
+ - RRF: 1/(31+rank), rank 0-based inside the dual source's own 600-list, stable ties in pool order
+   (glf.source_rrf); aligned by product ID; weight 0 omits the term, and trial 0 must equal .711
+   exactly (l.147, l.175), so the 0-weight trial is the untouched eight-source fusion.
+ - Strict gate: accepted only if best > .711; Python max keeps the earliest grid weight on ties;
+   rejected recipes refuse test export (code 4, l.196).
+ - No test leakage: labels are loaded only in dev(); test() uses query rows only; gold_used False.
+ - Dev/test identity: test provenance (incl. dual metadata: checkpoint SHA, scoring_config_json
+   string, data hashes) must equal the sealed dev provenance (l.199), so the scoring config is
+   split-independent and the same checkpoint is used for both splits.
+ - Dual export pool must be byte-equal to the parent600 pool for that split (l.113); file hash
+   unchanged while read; query order equals the eight inputs.
+ - CSV: header, 19,858 rows in test query order, 10 distinct valid catalog IDs per row, official
+   copy byte-identical, atomic move, never overwritten.
+ - Numeric stdout; exceptions reduced to error codes.
+
+Findings:
+[F1][B] input_fingerprint is only format-checked (l.93: sha_value). data_hashes are the ORIGINAL
+     data-file hashes, identical for any derived token set, so nothing pins which token arrays /
+     private input bundle the engine used. Acceptance: compare cfg["input_fingerprint"] to the
+     pinned private-input identity (e.g. input_upload_receipt.json sha256 or the manifest's
+     prepared_tokens_fingerprint from prepare_kaggle_e5_dual.py) and add a mutation test.
+[F2][B] The engine's own selection is not verified: any checkpoint SHA != base with selected_epoch
+     in 1..3 passes (l.90-92). Acceptance: the adapter contract adds selection_receipt_sha256 (or
+     the fields) and fusion checks epoch-0 gate passed, per-epoch parent600 R10, selected epoch
+     strictly > epoch 0 under the declared rule (epoch 3 only if epoch 2 > epoch 1),
+     audit_used False, and that the selected checkpoint SHA matches; mutation tests for each.
+[F3][A] engine_hashes() compares against the LOCAL gpu_e5_dual.py / GPU_E5_DUAL_PLAN.json (l.53-56,
+     88-89). Any later local edit or plan amendment (e.g. B3b content-duplicate rule) after the
+     Kaggle run invalidates the export (fail-closed, correct). PM must freeze both files before
+     the run and record their SHAs in the launch receipt.
+[F4][A] The engine must export dev/test scores for exactly the parent600 pool rows, same order,
+     same -1 padding, query_ids in pool order, data_hashes_json = original data hashes, and
+     scoring_config_json byte-identical for dev and test (fusion requires all of these).
+[F5][A] Pending engine alignment (stated in the fusion docstring): kind/version/model/revision/
+     base_weights/code/plan/pool/catalog keys must be emitted by gpu_e5_dual.py exactly; there is
+     no fallback. Re-run this audit against the real engine export schema once it exists.
+
+======================================================================================================
+PART 5 -- RE-REVIEW AND LAUNCH VERDICT, 2026-11-23
+======================================================================================================
+Sources: gpu_e5_dual.py beaeebc506a417e63d07407e6aa969daeb1d40ab1e59c843661f0bea0602f1c8 (575 lines)
+         gpu_nine_dual_fusion.py eac941c65d230de6c3138b0da73c2a7901d0a11186c869239638e65adbe3209c (533)
+         GPU_E5_DUAL_PLAN.json b718d280b6992862aa095cd0514d0ae8edfdcfda38f5ecd3f7168ef161f06079
+Tests (CPU, fabricated): engine self-test 11/11; fusion self-test 60/60;
+         test_e5_dual_gradcache.py 22/22 (13 on the real engine API).
+F1 RESOLVED: input_fingerprint pinned (INPUT_FINGERPRINT 5045d483...; INPUT_MANIFEST_SHA 56d7ba8b...).
+   Reviewer recomputed both from output/kaggle_20261123/input_manifest.json (signature and file SHA):
+   both match; that file equals the zip member.
+F2 RESOLVED: --dual-selection required; selection.json SHA must equal the config's
+   selection_receipt_sha256; accepted/audit/biased/750 flags; history length 3 or 4 exactly per the
+   epoch-3 rule; history[0] == frozen REFERENCE (1e-12); chosen = earliest max pool_r10, > 0 and
+   strictly > epoch 0; checkpoint SHA consistent across selection, NPZ and config; identity
+   code/plan/input/manifest/base/amendment consistent.
+   Coordination note: if C2 is fixed by adding re-encoded epoch-0 metrics INTO history entries, the
+   fusion's set(h) == set(EPOCH_ZERO) check must be updated in the same change (or record them in a
+   separate selection field).
+Core launch blocker remaining: [C2] (Part 2). Everything else in B1-B9 verified in source and tests.
+VERDICT: NOT launch-ready until C2 is fixed (one extra 50k-product encode at epoch 0 with the
+   re-encode path gated against the frozen path), or PM explicitly accepts C2 with a recorded
+   rationale. No model-quality claim; nothing measured.
+
+PART 6 -- C2 DELTA REVIEW, 2026-11-23
+ Source: gpu_e5_dual.py 5205ed52b465f289e7d70deb625b9973ec3a452feb1a3af2d1a5ce71967fc770 (616 lines).
+ Epoch 0 now encodes dev AND all 50,000 products with encode_all (same path as epochs 1-3), then:
+   1. frozen-product metrics (fresh dev x frozen products) must equal REFERENCE within 1e-12;
+   2. cosine_minimum(fresh, frozen) >= .99999 over all 50,000 products and all 2,000 dev queries
+      (chunked, finite-checked, code 9 otherwise);
+   3. fresh-product metrics (the selection baseline) must ALSO equal REFERENCE within 1e-12.
+ Any failure raises code 9 before training. history[0] holds the fresh metrics with the unchanged
+ four keys, so the fusion's EPOCH_ZERO check is consistent. A separate receipt
+ epoch0_comparison.json records both metric sets, both minimum cosines, counts, tolerance, threshold
+ and selection_baseline; it is in the checkpoint manifest. (Root asked for an "epoch0_parity"
+ receipt: the file is named epoch0_comparison.json; rename only if the PM tooling expects that name.)
+ Tests rerun: engine self-test 13/13 (adds cosine_minimum identical-pass / negated-fail);
+ test_e5_dual_gradcache.py 22/22 on this source.
+ C2 RESOLVED.
+VERDICT (5205ed52...): LAUNCH-READY from the independent correctness review. No blocking findings
+ remain; advisory C3-C5 unchanged. Fusion eac941c6... must be re-checked by its own tests if the
+ engine SHA pin it compares (code_sha256 == local gpu_e5_dual.py) is what the run uses: launch
+ exactly this engine file. No model-quality claim; nothing measured.
+
+PART 7 -- FINAL FREEZE DELTA, 2026-11-23
+ Source: gpu_e5_dual.py 2e013e8ff84c4a298147429f6a8aa0cfb63eae3cb014fe1f630372e366a600c7 (623 lines,
+ +7 vs 5205ed52). Delta reviewed: numeric failure diagnostics only.
+  - baseline_gate: on failure emits gate_failed=1 and the four aggregate metrics, then raises 9.
+  - cosine_minimum: on failure emits failed_min_cosine, then raises 9.
+ Thresholds, tolerance, codes, gate order and epoch-0 flow are unchanged. Emitted values are dev-level
+ aggregate floats only (no IDs, tokens, paths or messages). A non-finite metric would raise 6 inside
+ emit instead of 9: still fail-closed before training.
+ Harness rerun once on this source: 22/22 (its gate check now also shows the diagnostic line).
+FINAL VERDICT (2e013e8f...): LAUNCH-READY from the independent correctness review; no blocking
+ findings. Launch exactly this file. Advisory C3-C5 unchanged. No model-quality claim; nothing measured.

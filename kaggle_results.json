@@ -24,6 +24,21 @@
       "public_recall_at_10": 0.66018,
       "source": "User reported score on 2026-10-28 for the latest delivered candidate; not independently fetched from Kaggle",
       "private_score": null
+    },
+    {
+      "version": "eight_lora_20261121",
+      "file": "output/submission_20261121/2025320605_final.csv",
+      "sha256": "4cc2cf33e50f7a82ed6cde9366a3e27d9deadcd7c37796d49defaafa8784ce48",
+      "reported_recall_at_10": 0.71819,
+      "leaderboard_split": "public",
+      "source": "Authenticated official Kaggle CLI; downloaded submitted artifact hash verified.",
+      "reported_at": "2026-11-21T11:37:54.466155+00:00",
+      "private_score": null,
+      "public_recall_at_10": 0.71819,
+      "submission_ref": 58664191,
+      "verified_at": "2026-11-22T15:42:39.903947+00:00"
     }
-  ]
+  ],
+  "latest_user_reported_score": 0.71819,
+  "latest_verified_public_score": 0.71819
 }

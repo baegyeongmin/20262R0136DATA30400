@@ -1,0 +1,170 @@
+BEST .76795 GRADING REPLAY -- PLANNING ONLY, NO IMPLEMENTATION/RUN
+Only this note written. Inspected source,README,filtered JSON receipts,filenames/
+sizes and source hashes. NO NPZ/NPY/model/vocab/review/token contents,archives,
+replay/inference/grid,network/download,job,submission,deletion or existing edits.
+
+RECOMMENDATION
+ Commission a NEW compact cached-COMPONENT replay release,not a copy-CSV runner.
+ Read existing9 raw neural/ranker score pairs plus canonical S/W/C rank arrays,
+ recompute source RRF+alignment+the frozen12-term sum and stable top10,then write
+ the official CSV. Be explicit that neural scoring and S/W/C ranks are CACHED;
+ this supports the known release queries,not new raw-review inference.
+ Keep old run_submission.sh historical. Its replay_eight_nov20.py target is
+ dev.711/public.71819,so it currently cannot reproduce the actual best .76795.
+ Existing package_submission.py's old whitelist also needs a NEW bundler/profile.
+
+EXACT CURRENT RELEASE TARGET -- SMALL JSON HASHES CHECKED
+ Official public.76795/submission58741490 per PM evidence; selecteddev.7465
+ (selection-biased). Target CSV reference6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d.
+ gpu_runs/continue_e5_kaggle_v1/recipe.json rawSHA
+ 724eadcb46fa99fa2767a29fff5fa5199ac8c4cddd01001bccada7ad974b6009
+ fingerprint daf319ab8f2453492bd58903674fc997c5943972c675dfeba466a441ef41491c
+ devreceipt59c94f86035dd7db0d5f92f1369884f5bd33734a07d3f26b4358fb9bd9068ec1
+ predictionreceipt12bcc5ab538003c57448d3ad25e67afb8c1c6b5f9c2e56e0c5e3a9279a4e6a7f
+ PMreceiptbbb51604af04631aebf08f15daf574eb4877e823d61dfc6644684edaf44068b6
+ Immutable sum order/weights:
+ sparse1,word1,category.5,CE2001.5,NN/ltr1,frozenE5.5,originaltree1,
+ oldqueryLoRA.5,sharedMain2,query_full0,E5Largequery2,CONT2. Offset30.
+ Preserve original TERM INSERTION order,float32 operations,padding and stable
+ source/parent-position ties. Query_full0 remains a mandatory bound source.
+ Current BGE rerankers/OOF are NOT part of this selected release. After Large
+ outcome,PM first fixes the actual official best release profile; do not mix
+ unselected sources or automatically choose a recipe from public scores.
+
+ALL REQUIRED COMPACT NUMERIC INPUTS EXIST LOCALLY -- STAT/RECEIPTS ONLY
+ Mapping to term;DEV/TEST raw bytes:
+ ce:output/swc200_resume2_backup/{dev,test}_scores.npz 4865028/48224252
+ ltr:output/finalize_resume2/cpu/nn/{dev,test}_scores.npz 6462996/64108620
+ tree:output/finalize_resume2/cpu/ltr/{dev,test}_scores.npz 6465040/64110664
+ e5:output/gpu_colab/e5_{dev,test}_pool_scores.npz 9662780/95881204
+ lora:output/e5_query_lora_resume2_backup/{dev,test}_e5_lora_pool_scores.npz 9663212/95881636
+ dual:output/kaggle_20261123/collected/e5_dual/{dev,test}_pool_scores.npz 9664068/95882492
+ query_full:output/kaggle_20261123/query_completed/e5_query_full/{dev,test}_pool_scores.npz 9665240/95883664
+ large:output/kaggle_20261123/collected/e5_large_query/{dev,test}_pool_scores.npz 9668456/95886880
+ continuation:output/kaggle_20261123/collected/e5_dual_continue/{dev,test}_pool_scores.npz 9668020/95886444
+ Nine pairs total827530696B;TEST only751745856B. Raw TEST SHA anchors are already
+ nested under current prediction_receipt.inputs; no payload hash/read performed:
+ ce043d80f9...,NN2a052d8f...,treee6c103d2...,E5ccd15f85...,LoRA3cd12a67...,
+ Main88fb0ad5...,query9ddc7f0e...,Largebf05e266...,CONT2f5ccae5....
+
+ S/W/C exact canonical numeric pack:
+ output/kaggle_20261123/swc_rank_pack/rank_pack.json
+ rawSHAf1a1e2526e803c19a233c7ab3b8ba9141249668e9bfa3db3060325757a9f967f
+ dev.npz20057522B/SHA410b8413692445f7338f7b0c55f02b1a24696e25d003869767c8696714a1a2ed
+ test.npz199137546B/SHAb4cb965ab662fcac0365ace2fa7d7933923419b8d23ddb0dbc477d37520933fc
+ These files already contain canonical pool+all3 ranks+query IDs. Keep bytes;
+ do not regenerate word/category cosine or retokenize. Sparse rank may exceed
+599 (union of two400lists); preserve ranks up to799,never clip/reindex.
+ Original order.npz2261042B/SHAea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4
+ is retained in gpu_runs/e5_seal_v1 and bound by input_manifest56d7ba8b....
+ Dev+TEST scores+ranks+order total1048986806B BEFORE small JSON metadata.
+ TEST-only baseline~953144444B; recommend keeping dev pair too for fixed
+ verification,never a fresh grid. Compression/actual pack size remain unmeasured.
+ A single<1.2GB raw-budget numeric asset pack is feasible; measure before publish.
+
+MINIMUM SOURCE / EVIDENCE CLOSURE
+ Proposed NEW runtime:replay_best_components.py,prepare_best_replay.py,
+ run_best_submission.sh,BEST_REPLAY_RELEASE.json,requirements-replay.lock,README.
+ Runtime numerical dependency can be NumPy2.5.2+stdlib only. Copy the FOUR frozen
+ gpu_late_fusion.py math function bodies (rank_term,source_rrf,align,fuse) EXACTLY
+ into the new narrow standalone adapter and prove byte equivalence in tests;
+ never import live controllers or mutate their ROOT to make portability work.
+ This avoids original model/cache requirements without claiming those omitted
+ bytes were reverified at grading time. New replay receipt must say
+ cached_component_replay=true,model_forward=false,ancestor_model_bytes_verified=false.
+ Original production validators are NOT weakened or altered:PM uses them ONCE
+ during private packaging to seal the component snapshot and exact target SHA.
+
+ Audit/source evidence closure currently49files/1286452B,all recorded hashes
+ match local source. Include byte-exact copies (not necessarily runtime imports):
+ Plans:GPU_CE_L12_PLAN,GPU_DUAL_CONTINUE_FUSION_PLAN,GPU_E5_DUAL_CONTINUE_PLAN,
+ GPU_E5_DUAL_PARITY_AMENDMENT,GPU_E5_DUAL_PLAN,GPU_E5_LARGE_QUERY_PLAN,
+ GPU_E5_QUERY_FULL_PLAN,GPU_E5_QUERY_LORA_PLAN,GPU_LARGE_FUSION_PLAN,
+ GPU_PARALLEL_DENSE_PLAN,GPU_PARALLEL_GRID_AMENDMENT,PM_LARGE_FUSION_USE_POLICY(.json).
+ Python:common,gpu_category,gpu_ce_l12_rank,gpu_ce_pretrained,gpu_crossencoder,
+ gpu_dual_continue_fusion,gpu_e5_adapter,gpu_e5_dual,gpu_e5_dual_continue,
+ gpu_e5_large_query,gpu_e5_probe,gpu_e5_query_full,gpu_e5_query_lora,
+ gpu_eight_lora_fusion,gpu_expand,gpu_experiment,gpu_large_dense_fusion,
+ gpu_late_fusion,gpu_multi_fusion,gpu_nine_dual_fusion,gpu_parallel_dense_fusion,
+ gpu_postrank,gpu_postrank_subset,gpu_retrieval_fusion,gpu_seven_fusion,gpu_words,
+ learned_words,lexical,next_words,reviewaware,prepare_nov20_replay,
+ prepare_swc_rank_pack,probe_lora_addition,colab_checkpoint_sync,
+ run_kaggle_dual_fusion,run_large_dense_fusion,run_parallel_dense_fusion(.py).
+ Preserve source line endings via existing.gitattributes. Do not include BGE/OOF
+ as selected-model dependencies merely because they now exist in the workspace.
+
+PACK / EXECUTION DESIGN -- PROPOSED COMMANDS,NOT IMPLEMENTED OR RUN
+ 1.PM-private packaging:verify unchanged selected consumer recipes and original
+  component receipts/raw SHAs,validate actual S/W/C rank source/order,confirm
+  fixed dev.7465 and recomputed TEST CSV target6c08... WITHOUT any grid/training.
+  New manifest includes per-file size/SHA,all9source configs/checkpoints/data
+  hashes,rankpack/model identity records,original release receipts/term order,
+  expected CSV SHA,environment lock and cached-only capability.
+  python -B prepare_best_replay.py pack --release BEST_REPLAY_RELEASE.json --out-dir NEW_PRIVATE_RELEASE
+  Numeric assets keep ORIGINAL score/rank bytes; do not store only final fused
+  score/top10/targetCSV as replay inputs. Keep target CSV outside runtime pack;
+  expected hash only. Original metadata references are evidence,never filesystem
+  paths to dereference in a grader clone. Exclude all review/token/vocab/model
+  blobs,training caches,.git,credentials,logs,virtualenvs and arbitrary outputs.
+ 2.Secure restore into NEW asset root:whitelisted relative regular files only,
+  no symlinks/traversal/unexpected members;exact archive/member hashes,count/
+  unpacked-byte caps;no overwrite. Publish a small retained verified manifest.
+  python -B prepare_best_replay.py restore --manifest PACK_MANIFEST.json --archive PACK.tar.gz --out-dir NEW_ASSETS
+ 3.Bounded offline CPU grading command,provided data for original hashes/IDs:
+  bash run_best_submission.sh DATA_DIR NEW_ASSETS NEW_OUTPUT_DIR
+  Fixed threads,locked tested Python/NumPy,no Kaggle/Colab/auth/GPU/install/job
+  step. Recompute rank_term for S/W/C;each neural source_rrf BEFORE align to
+  parent600;sum in original insertion order;stable top10;19858release-order rows,
+ 10distinctvalidcatalogIDs/header;byte-identical predictions/official copy.
+  Stream sources sequentially and release temporary arrays;avoid9aligned-term
+  tensor/full feature rebuild. Runtime/RAM must be measured,not guessed here.
+  Publish NEW output atomically ONLY if exact6c08...SHA and all contracts pass.
+ 4.Clean Linux test with old Windows paths/caches/model weights UNAVAILABLE;
+  remove/poison preexisting bestCSV to prove it is never read/copied. Exercise
+  source/config/pool/query-order/data/one-score/tie/weight/order tampering and
+  missing query_full0. Record exact hashes/environment/time;no quality selection.
+ 5.Freeze commit/release SHA and actual grader-accessible download link+size/SHA
+  in README,.sh primary grading pointer and new whitelisted report/code bundle.
+  Do not edit old shell/source/receipts until separate commissioned integration.
+
+WHY NOT SIMPLY CALL THE EXISTING CONT CONSUMER FROM AN ARBITRARY ASSET ROOT?
+ Its decision() calls run_large_dense_fusion.incumbent with fixed ROOT/gpu_runs
+ cohort path and validates prior cohort/Large publication CSV bytes. It also
+ requires Main/CONT encoder+product/mining bytes solely for verification even
+ in cache mode. It is not the minimal portable current-best grading adapter.
+ A no-weakening strict alternative is an isolated canonical-layout source capsule
+ with regular hardlinked/copied assets and unchanged consumer.test,plus original
+ prior publication CSVs as HASH EVIDENCE ONLY;never targetCSV as output source.
+ Extra dense strict groups alone total1677528603B. Original words/category/
+ parent loaders additionally require1235138654B plus old9 score/model receipts.
+ Thus this route is substantially larger and needs torch/scipy/sklearn even
+ though neural scoring is cached. Treat it as packaging parity reference,not
+ the recommended minimum runtime. Never fake arrays/re-sign recipes/drop an
+ original loader requirement while claiming unchanged-validator verification.
+
+HOSTING / OPTIONAL RAW NEURAL INFERENCE
+ No current .76795 external asset pack/link was found or verified here.
+ Old output/release_assets has ONLY retrieval_assets.manifest.json (archive
+ declared889352800B/SHA21fdd476...,publication value not_published);local tar is
+ absent. Earlier private release recovery may exist per PM history,but grader
+ access/download was NOT checked and no network is authorized in this task.
+ New compact numeric release removes that old retrieval archive dependency.
+ Supply an actual authorized grader-accessible stable link;do not call a local
+ Windows path/private inaccessible release a completed deployment. Source GitHub
+ stays code/report/receipts;private intermediates belong in approved asset storage.
+
+ Optional raw model-forward is a SEPARATE capability,not this replay. Main and
+ CONT selected encoder/products/dev are local;Large encoder1336496589B and
+ catalog anchor204800128B now exist under output/kaggle_20261123/deployment/large_query.
+ Large anchors/dev_reference.npy8192128B remains absent there per stat;its
+ derivation references SHA f70372e60854ddd407f0ea433fbfa071fbcf6fc1fc6a9f46e2229f934799cd00.
+ Raw-forward still needs every original scoring/packing/tokenizer/config/input
+ and old CE/LoRA/NN/tree feature path;NN test features alone~9.91GB in the audit.
+ Do not fetch/rebuild any of those for cached replay,or claim raw reviews were
+ re-encoded. PM can commission asset-complete model-forward parity separately.
+
+IMMEDIATE COMMISSION AFTER LARGE OUTCOME
+ Freeze actualbest release target;assign NEW standalone replay+synthetic tests,
+ then independent math/manifest audit;assign PM-only private pack+clean Linux
+ exact-SHA check;publish accessible assets and update README/.sh/new bundle.
+ No new model experiment is necessary to close this grading reproducibility gap.

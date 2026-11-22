@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "status": "declared after failed epoch-zero preflight and before any training update",
+  "original_plan_sha256": "b718d280b6992862aa095cd0514d0ae8edfdcfda38f5ecd3f7168ef161f06079",
+  "trigger": "Run2 failed a bit-exact recall check when re-encoding on eager attention and a different GPU/library execution path. Even frozen-vector full R1 differs by one query on CPU.",
+  "evidence": ["output/kaggle_20261123/parity_analysis.json", "output/kaggle_20261123/legacy_portability_preflight.json", "PM_E5_DUAL_REVIEW.txt"],
+  "threshold_source": "Unchanged accepted gpu_e5_query_lora.py PREFLIGHT, defined before this run",
+  "threshold_source_sha256": "9acabb7ae0887bafc24e639d381c45eaeba7bcb8de342ae18f388ced3b997aeb",
+  "portability_policy": {"min_mean_cosine": 0.9999, "max_abs_diff": 0.005, "max_pool_recall_gap": 0.002},
+  "additional_existing_constraint": {"minimum_row_cosine": 0.99999},
+  "exact_invariants": "Input, model and source hashes; token shapes; catalog/query order; labels and pool identity. Floating-point ranking metrics are not byte invariants across execution paths.",
+  "epoch_zero": "Recompute frozen queries/frozen products and fresh queries/frozen products on the same evaluation path. Apply the existing policy to all2000 query vectors. Apply the same vector mean/max-absolute criteria and existing minimum-row cosine to all50000 fresh products. Re-encode all products and use fresh queries/fresh products as the actual selection baseline; its poolR10 must also be within the unchanged0.002 policy gap from the recomputed frozen baseline.",
+  "historical_reference": "Retain .2295/.4995/.909/.5105 as historical diagnostics only. Do not gate all four metrics to these constants or invent new full-catalog tolerances after observing results.",
+  "selection": "Keep strict earliest maximum over epoch0..2or3, minimum2epochs, epoch3 only if epoch2 poolR10 >epoch1, fixed750-update schedule. Selected model must strictly beat the ACTUAL fresh epoch0 poolR10.",
+  "exports": "Bind selected config to a hashed epoch0 parity receipt, actual fresh baseline metrics, fixed policy, input/model/source identities and this amendment SHA. Dev/test config must remain identical. Fusion verifies receipt instead of hardcoding the historical epoch0 metrics.",
+  "near_ties": "Record numeric boundary flip diagnostics without IDs or content; they are explanations, not a new selection criterion. A general margin bound must account for changes to BOTH the gold and competitor scores (up to2times max absolute score delta).",
+  "unchanged": "Model, provided data, fit/dev split, no audit, training loss/optimizer/hyperparameters, private compute, four-hour cap, fixed eight-source fusion weights and ninth-source weight grid remain unchanged. No new Kaggle score is claimed."
+}

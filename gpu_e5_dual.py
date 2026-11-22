@@ -26,6 +26,10 @@ from torch.nn import functional as F
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 PLAN_SHA = "b718d280b6992862aa095cd0514d0ae8edfdcfda38f5ecd3f7168ef161f06079"
+PARITY_AMENDMENT_SHA = "d2e0eefce49cf3982b40e9f5de901d846d6fef674695f4af7101c47b354e8bac"
+POLICY_SOURCE_SHA = "9acabb7ae0887bafc24e639d381c45eaeba7bcb8de342ae18f388ced3b997aeb"
+PORTABILITY_POLICY = {"min_mean_cosine":.9999,"max_abs_diff":.005,"max_pool_recall_gap":.002}
+MINIMUM_ROW_COSINE = .99999
 MODEL = "intfloat/e5-base-v2"
 REVISION = "f52bf8ec8c7124536f0efb74aca902b2995e5bcd"
 WEIGHTS_SHA = "d0d559c47d5f71b1d280b13b62a2657f3e3bc70c0786f9ab91a36545e6a8f693"
@@ -36,7 +40,6 @@ FILES = tuple([f"tokens_{s}.npz" for s in ("products","fit","dev","test")]
 COUNTS = {"products":50000,"fit":16000,"dev":2000,"test":19858}
 REFERENCE = {"full_r1":.2295,"full_r10":.4995,"full_r200":.909,"pool_r10":.5105}
 REPLAY_TOL = 1e-5
-BASELINE_TOL = 1e-12
 EVAL_EXPORT_RESERVE = 3600.
 STAGE = 0
 
@@ -166,17 +169,71 @@ def load_checkpoint(path,model,optimizer,scaler,scheduler,identity):
     base_model(model).load_state_dict(value["model"],strict=True);optimizer.load_state_dict(value["optimizer"])
     scaler.load_state_dict(value["scaler"]);scheduler.load_state_dict(value["scheduler"]);restore_rng(value["rng"])
     return value["state"]
-def baseline_gate(metrics,tolerance=BASELINE_TOL):
-    if not all(abs(metrics[n]-v)<=tolerance for n,v in REFERENCE.items()):
-        emit(gate_failed=1,**{n:float(metrics[n]) for n in REFERENCE})
-        raise Error(9)
+def baseline_gate(metrics):
+    """Schema only. Historical floating-point ranking metrics are NOT invariants."""
+    require(set(metrics)==set(REFERENCE) and all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in metrics.values()),9)
+
+def vector_parity(fresh,frozen):
+    require(fresh.shape==frozen.shape and fresh.ndim==2 and len(fresh)>0)
+    total=0.;minimum=float("inf");maximum=0.
+    for start in range(0,len(fresh),1024):
+        new=torch.as_tensor(np.array(fresh[start:start+1024]),dtype=torch.float32)
+        old=torch.as_tensor(np.array(frozen[start:start+1024]),dtype=torch.float32)
+        require(bool(torch.isfinite(new).all() and torch.isfinite(old).all()),6)
+        require(bool((new.norm(dim=1)>0).all() and (old.norm(dim=1)>0).all()),9)
+        cosine=(F.normalize(new,dim=1)*F.normalize(old,dim=1)).sum(1).clamp(-1.,1.)
+        total+=float(cosine.double().sum());minimum=min(minimum,float(cosine.min()))
+        maximum=max(maximum,float((new-old).abs().max()))
+    return {"mean_cosine":total/len(fresh),"min_cosine":minimum,"max_abs_diff":maximum}
+
+def pool_gap_allowed(first,second):
+    """Fixed dev2000: inclusive .002 means exactly at most four net hits."""
+    hits=[]
+    for value in (first,second):
+        require(isinstance(value,(int,float,np.integer,np.floating)) and not isinstance(value,(bool,np.bool_))
+            and math.isfinite(value) and 0<=value<=1,9)
+        count=int(round(float(value)*2000))
+        require(abs(float(value)-count/2000)<=1e-12,9)
+        hits.append(count)
+    return abs(hits[0]-hits[1])<=4
+
+def portability_gate(query_parity,product_parity,frozen_metrics,mixed_metrics,fresh_metrics):
+    for metrics in (frozen_metrics,mixed_metrics,fresh_metrics): baseline_gate(metrics)
+    for code,stats in enumerate((query_parity,product_parity)):
+        require(set(stats)=={"mean_cosine","min_cosine","max_abs_diff"} and all(math.isfinite(v) for v in stats.values())
+            and -1<=stats["mean_cosine"]<=1 and -1<=stats["min_cosine"]<=1 and stats["max_abs_diff"]>=0,9)
+        passed=(stats["mean_cosine"]>PORTABILITY_POLICY["min_mean_cosine"]
+            and stats["max_abs_diff"]<PORTABILITY_POLICY["max_abs_diff"]
+            and stats["min_cosine"]>=MINIMUM_ROW_COSINE)
+        if not passed:
+            emit(parity_failed=1,vector_split=code,**stats);raise Error(9)
+    mixed_gap=abs(mixed_metrics["pool_r10"]-frozen_metrics["pool_r10"])
+    fresh_gap=abs(fresh_metrics["pool_r10"]-frozen_metrics["pool_r10"])
+    mixed_allowed=pool_gap_allowed(mixed_metrics["pool_r10"],frozen_metrics["pool_r10"])
+    fresh_allowed=pool_gap_allowed(fresh_metrics["pool_r10"],frozen_metrics["pool_r10"])
+    if not mixed_allowed or not fresh_allowed:
+        emit(parity_failed=1,fresh_query_pool_gap=mixed_gap,all_fresh_pool_gap=fresh_gap);raise Error(9)
+    return mixed_gap,fresh_gap
+
+def parity_receipt(root,identity,frozen_metrics,mixed_metrics,fresh_metrics,query_parity,product_parity,diagnostics=None):
+    portability_gate(query_parity,product_parity,frozen_metrics,mixed_metrics,fresh_metrics)
+    receipt={"version":2,"frozen_metrics":frozen_metrics,"fresh_query_frozen_product_metrics":mixed_metrics,
+        "fresh_product_metrics":fresh_metrics,"query_parity":query_parity,"product_parity":product_parity,
+        "portability_policy":PORTABILITY_POLICY,"minimum_row_cosine":MINIMUM_ROW_COSINE,
+        "parity_amendment_sha256":PARITY_AMENDMENT_SHA,"accepted":True,"products_checked":50000,"dev_checked":2000,
+        "identity_fingerprint":signature(identity)}
+    if diagnostics is not None: receipt["boundary_diagnostics"]=diagnostics
+    path=root/"epoch0_comparison.json"
+    if path.exists(): require(read(path)==receipt)
+    else: atomic_json(path,receipt)
+    return sha(path)
 def cosine_minimum(fresh,frozen):
     require(fresh.shape==frozen.shape and fresh.ndim==2 and len(fresh)>0)
     minimum=float("inf")
     for start in range(0,len(fresh),1024):
         cosine=(fresh[start:start+1024]*np.asarray(frozen[start:start+1024])).sum(1)
         require(np.isfinite(cosine).all(),6);minimum=min(minimum,float(cosine.min()))
-    if minimum<.99999:
+    if minimum<MINIMUM_ROW_COSINE:
         emit(failed_min_cosine=minimum)
         raise Error(9)
     return minimum
@@ -332,6 +389,53 @@ def pool_scores(q,docs,pool):
         part=pool[start:start+16];values=np.einsum("bd,bkd->bk",q[start:start+16],docs[np.where(part>=0,part,0)])
         scores[start:start+len(part)]=np.where(part>=0,values,-np.inf)
     return scores
+
+def score_boundary_summary(old,new,gold_columns,boundaries,valid=None):
+    """Numeric only; both gold and competitor can move, hence a 2*delta bound."""
+    old=old.detach();new=new.detach();columns=torch.as_tensor(gold_columns,device=old.device,dtype=torch.long)
+    require(old.shape==new.shape and old.ndim==2 and len(columns)==len(old))
+    valid=torch.isfinite(old)&torch.isfinite(new) if valid is None else valid.to(old.device)
+    delta=torch.where(valid,(new.double()-old.double()).abs(),torch.zeros((),device=old.device,dtype=torch.float64)).max(1).values
+    active=columns>=0;c=columns.clamp_min(0);index=torch.arange(old.shape[1],device=old.device)[None,:]
+    og=old.gather(1,c[:,None]);ng=new.gather(1,c[:,None])
+    oldrank=((old>og)|((old==og)&(index<c[:,None]))).sum(1)
+    newrank=((new>ng)|((new==ng)&(index<c[:,None]))).sum(1)
+    others=old.clone();others.scatter_(1,c[:,None],-torch.inf)
+    competitors=torch.topk(others,max(boundaries),dim=1,sorted=True).values
+    result={}
+    for k in boundaries:
+        flipped=active&((oldrank<k)!=(newrank<k));margin=(og[:,0].double()-competitors[:,k-1].double()).abs()
+        result[str(k)]={"rows_checked":int(active.sum()),"crossings":int(flipped.sum()),
+            "max_abs_score_delta":float(delta[active].max()) if bool(active.any()) else 0.,
+            "max_abs_score_delta_at_crossings":float(delta[flipped].max()) if bool(flipped.any()) else 0.,
+            "max_abs_frozen_margin_at_crossings":float(margin[flipped].max()) if bool(flipped.any()) else 0.,
+            "margin_exceeds_twice_delta":int((flipped&(margin>2*delta)).sum())}
+    return result
+
+def boundary_diagnostics(frozen_q,frozen_d,fresh_q,fresh_d,pool,gold,device,deadline):
+    olddocs=torch.as_tensor(np.array(frozen_d),device=device);newdocs=torch.as_tensor(np.array(fresh_d),device=device)
+    result={"fresh_query_frozen_product":{},"fresh_query_fresh_product":{}}
+    def merge(target,part):
+        for boundary,stats in part.items():
+            if boundary not in target: target[boundary]=stats;continue
+            for name,value in stats.items():
+                if name.startswith("max_"): target[boundary][name]=max(target[boundary][name],value)
+                else: target[boundary][name]+=value
+    with torch.no_grad():
+        for start in range(0,len(gold),64):
+            deadline.check();end=min(len(gold),start+64)
+            old=torch.as_tensor(np.array(frozen_q[start:end]),device=device)@olddocs.T
+            mixed=torch.as_tensor(np.array(fresh_q[start:end]),device=device)@olddocs.T
+            fresh=torch.as_tensor(np.array(fresh_q[start:end]),device=device)@newdocs.T
+            for name,values in (("fresh_query_frozen_product",mixed),("fresh_query_fresh_product",fresh)):
+                merge(result[name].setdefault("full_catalog",{}),score_boundary_summary(old,values,gold[start:end],(1,10,200)))
+    del olddocs,newdocs
+    original_pool=pool_scores(frozen_q,frozen_d,pool)
+    mixed_pool=pool_scores(fresh_q,frozen_d,pool);fresh_pool=pool_scores(fresh_q,fresh_d,pool)
+    mask=pool==gold[:,None];columns=np.where(mask.any(1),mask.argmax(1),-1)
+    for name,values in (("fresh_query_frozen_product",mixed_pool),("fresh_query_fresh_product",fresh_pool)):
+        result[name]["pool"]=score_boundary_summary(torch.from_numpy(original_pool),torch.from_numpy(values),columns,(10,),torch.from_numpy(pool>=0))
+    return result
 def evaluate(q,docs,pool,gold,device,deadline):
     d=torch.as_tensor(np.asarray(docs).copy(),device=device);ranks=[]
     with torch.no_grad():
@@ -354,11 +458,14 @@ def save_npy(path,values):
 def export_scores(root,split,bundle,q,docs,selection,identity):
     checkpoint=sha(root/"best_encoder.pt")
     require(checkpoint==selection["checkpoint_sha256"] and selection["selected_epoch"]>0)
+    require(selection["epoch0_parity_sha256"]==sha(root/"epoch0_comparison.json")
+        and selection["parity_amendment_sha256"]==PARITY_AMENDMENT_SHA)
     cfg={"kind":"e5_dual_gradcache","version":1,"model":MODEL,"revision":REVISION,"code_sha256":identity["code_sha256"],
         "plan_sha256":PLAN_SHA,"base_weights_sha256":WEIGHTS_SHA,"selected_epoch":selection["selected_epoch"],
         "pool_fingerprint":bundle["manifest"]["pool_fingerprint"],"catalog_order_sha256":signature(bundle["order"]["products"].tolist()),
         "input_fingerprint":identity["input_fingerprint"],"selected_checkpoint_sha256":checkpoint,"similarity":"cosine",
-        "amendment_fingerprint":identity["amendment_fingerprint"],"selection_receipt_sha256":sha(root/"selection.json")}
+        "amendment_fingerprint":identity["amendment_fingerprint"],"selection_receipt_sha256":sha(root/"selection.json"),
+        "epoch0_parity_sha256":selection["epoch0_parity_sha256"],"parity_amendment_sha256":PARITY_AMENDMENT_SHA}
     scores=pool_scores(q,docs,bundle["pools"][split]);require(np.isfinite(scores[bundle["pools"][split]>=0]).all(),6)
     target=root/f"{split}_pool_scores.npz"
     atomic_npz(target,pool=bundle["pools"][split],scores=scores,query_ids=bundle["order"][split],model_sha256=np.array(checkpoint),
@@ -382,15 +489,19 @@ def experiment(args):
     device=torch.device("cuda:0");micro=8*gpus
     os.environ["CUBLAS_WORKSPACE_CONFIG"]=":4096:8";torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     torch.backends.cudnn.benchmark=False;torch.set_num_threads(4)
-    amendment={"version":1,"plan_sha256":PLAN_SHA,"content_duplicates":"private token-row+mask SHA groups; group-equivalent positives and negative exclusion",
+    amendment={"version":2,"plan_sha256":PLAN_SHA,"parity_amendment_sha256":PARITY_AMENDMENT_SHA,
+        "content_duplicates":"private token-row+mask SHA groups; group-equivalent positives and negative exclusion",
         "epoch3_rule":"epoch2 pool R10 strictly greater than epoch1", "schedule_updates":750,"per_device_microbatch":8,
-        "weight_decay":"all encoder parameters including bias and LayerNorm", "replay_tolerance":REPLAY_TOL,"baseline_tolerance":BASELINE_TOL,
+        "weight_decay":"all encoder parameters including bias and LayerNorm", "replay_tolerance":REPLAY_TOL,
         "eval_export_checkpoint_reserve_seconds":EVAL_EXPORT_RESERVE,
-        "epoch0_amendment":"encode all 50000 products through same encode_all path; frozen-product AND fresh-product metrics must pass REFERENCE; fresh path is selection baseline",
+        "epoch0_amendment":"same-path frozen metrics recomputed, historical values diagnostic only; fixed accepted portability policy; all-fresh path is selection baseline",
+        "portability_policy":PORTABILITY_POLICY,"policy_source":"gpu_e5_query_lora.py PREFLIGHT",
+        "policy_source_sha256":POLICY_SOURCE_SHA,"attention_implementation":"eager","reference_attention_implementation":"sdpa",
         "full_frozen_cosine_gate":{"products":50000,"dev":2000,"minimum":.99999},
         "encode_order":"all query microbatches then positive+negative document microbatches", "gradient_checkpointing":False}
     identity={"version":1,"code_sha256":sha(Path(__file__)),"plan_sha256":PLAN_SHA,"input_fingerprint":signature(bundle["manifest"]),
         "input_manifest_sha256":sha(input_dir/"input_manifest.json"),"base_weights_sha256":WEIGHTS_SHA,"amendment_fingerprint":signature(amendment),
+        "parity_amendment_sha256":PARITY_AMENDMENT_SHA,
         "gpus":gpus,"microbatch":micro,"encode_order":amendment["encode_order"],"precision":"fp16","pins":pins,"torch":torch.__version__}
     if (root/"identity.json").exists(): require(read(root/"identity.json")==identity)
     else:
@@ -447,18 +558,16 @@ def experiment(args):
                 save();model_hash=parameter_hash(model);key={"identity":signature(identity),"epoch":state["epoch"],"model":model_hash}
                 dev=encode_all(model,bundle["tokens"]["dev"],bundle["order"]["dev"],device,64,root/"eval"/str(state["epoch"])/"dev",{**key,"split":"dev"},deadline)
                 docs=encode_all(model,bundle["tokens"]["products"],bundle["order"]["products"],device,64,root/"eval"/str(state["epoch"])/"products",{**key,"split":"products"},deadline)
-                if state["epoch"]==0:
-                    frozen_metrics=evaluate(dev,bundle["frozen"]["products"],bundle["pools"]["dev"],bundle["labels"]["dev"],device,deadline)
-                    baseline_gate(frozen_metrics)
-                    product_cosine=cosine_minimum(docs,bundle["frozen"]["products"])
-                    dev_cosine=cosine_minimum(dev,bundle["frozen"]["dev"])
-                    emit(epoch0_product_min_cosine=product_cosine,epoch0_dev_min_cosine=dev_cosine)
                 metrics=evaluate(dev,docs,bundle["pools"]["dev"],bundle["labels"]["dev"],device,deadline)
                 if state["epoch"]==0:
-                    baseline_gate(metrics)
-                    atomic_json(root/"epoch0_comparison.json",{"frozen_product_metrics":frozen_metrics,"fresh_product_metrics":metrics,
-                        "product_min_cosine":product_cosine,"dev_min_cosine":dev_cosine,"products_checked":50000,"dev_checked":2000,
-                        "reference_tolerance":BASELINE_TOL,"cosine_threshold":.99999,"selection_baseline":"fresh products and fresh dev"})
+                    frozen_metrics=evaluate(bundle["frozen"]["dev"],bundle["frozen"]["products"],bundle["pools"]["dev"],bundle["labels"]["dev"],device,deadline)
+                    mixed_metrics=evaluate(dev,bundle["frozen"]["products"],bundle["pools"]["dev"],bundle["labels"]["dev"],device,deadline)
+                    query_parity=vector_parity(dev,bundle["frozen"]["dev"]);product_parity=vector_parity(docs,bundle["frozen"]["products"])
+                    portability_gate(query_parity,product_parity,frozen_metrics,mixed_metrics,metrics)
+                    diagnostics=boundary_diagnostics(bundle["frozen"]["dev"],bundle["frozen"]["products"],dev,docs,bundle["pools"]["dev"],bundle["labels"]["dev"],device,deadline)
+                    state["epoch0_parity_sha256"]=parity_receipt(root,identity,frozen_metrics,mixed_metrics,metrics,query_parity,product_parity,diagnostics)
+                    emit(epoch0_product_min_cosine=product_parity["min_cosine"],epoch0_dev_min_cosine=query_parity["min_cosine"],
+                        frozen_pool_r10=frozen_metrics["pool_r10"],fresh_query_frozen_product_pool_r10=mixed_metrics["pool_r10"],fresh_pool_r10=metrics["pool_r10"])
                 state["history"].append(metrics)
                 improved=state["best"] is None or metrics["pool_r10"]>state["best"]["pool_r10"]
                 if improved:
@@ -471,6 +580,9 @@ def experiment(args):
                     state["epoch"]+=1;state["cursor"]=0;state["order"]=np.random.default_rng(42+state["epoch"]).permutation(16000);state["phase"]="train"
                 save();del dev,docs
             else:
+                parity=read(root/"epoch0_comparison.json")
+                require(sha(root/"epoch0_comparison.json")==state["epoch0_parity_sha256"] and parity["accepted"] is True
+                    and parity["identity_fingerprint"]==signature(identity) and parity["fresh_product_metrics"]==state["history"][0])
                 model.train()
                 while state["cursor"]<16000:
                     deadline.check();before=rng_state();opt.zero_grad(set_to_none=True)
@@ -486,7 +598,8 @@ def experiment(args):
                 state["phase"]="evaluate";save()
         selection={"selected_epoch":state["best"]["epoch"],"checkpoint_sha256":state["best"]["checkpoint_sha256"],
             "accepted":state["best"]["pool_r10"]>state["history"][0]["pool_r10"],"best":state["best"],"history":state["history"],
-            "identity":identity,"selection_biased_dev":True,"audit_used":False,"fixed_schedule_updates":750}
+            "identity":identity,"selection_biased_dev":True,"audit_used":False,"fixed_schedule_updates":750,
+            "epoch0_parity_sha256":state["epoch0_parity_sha256"],"parity_amendment_sha256":PARITY_AMENDMENT_SHA}
         atomic_json(root/"selection.json",selection);write_manifest(root,state)
         if selection["accepted"]:
             require(sha(root/"best_encoder.pt")==selection["checkpoint_sha256"])
@@ -503,6 +616,8 @@ def self_test():
     import io
     torch.set_num_threads(4)
     if (ROOT/"GPU_E5_DUAL_PLAN.json").is_file(): require(sha(ROOT/"GPU_E5_DUAL_PLAN.json")==PLAN_SHA)
+    if (ROOT/"GPU_E5_DUAL_PARITY_AMENDMENT.json").is_file(): require(sha(ROOT/"GPU_E5_DUAL_PARITY_AMENDMENT.json")==PARITY_AMENDMENT_SHA)
+    if (ROOT/"gpu_e5_query_lora.py").is_file(): require(sha(ROOT/"gpu_e5_query_lora.py")==POLICY_SOURCE_SHA)
     class Tiny(nn.Module):
         def __init__(self):
             super().__init__();self.embedding=nn.Embedding(31,8);self.dropout=nn.Dropout(.3);self.linear=nn.Linear(8,8)
@@ -532,7 +647,7 @@ def self_test():
     require(epoch3_allowed([{}, {"pool_r10":.5},{"pool_r10":.6}]) and not epoch3_allowed([{}, {"pool_r10":.5},{"pool_r10":.5}]));checks+=1
     baseline_gate(REFERENCE)
     try:
-        with contextlib.redirect_stdout(io.StringIO()): baseline_gate({**REFERENCE,"pool_r10":.51})
+        with contextlib.redirect_stdout(io.StringIO()): baseline_gate({**REFERENCE,"pool_r10":1.01})
     except Error: checks+=1
     else: require(False)
     # Negative controls: wrong RNG and an extra /n_micro cannot match reference.
@@ -589,12 +704,53 @@ def self_test():
             "order":{"products":np.array(["synthetic_p0","synthetic_p1","synthetic_p2"]),"dev":np.array(["synthetic_d0","synthetic_d1"]),"test":np.array(["synthetic_t0","synthetic_t1"])},
             "pools":{s:np.array([[0,1,-1],[0,2,-1]],np.int32) for s in ("dev","test")}}
         identity={"code_sha256":sha(Path(__file__)),"input_fingerprint":"synthetic-input","amendment_fingerprint":"synthetic-amendment"}
+        pstats={"mean_cosine":1.,"min_cosine":1.,"max_abs_diff":0.}
+        fresh={**REFERENCE,"full_r1":.2285,"full_r10":.5,"pool_r10":.511}
+        parity_sha=parity_receipt(root,identity,REFERENCE,fresh,fresh,pstats,pstats)
+        selection.update(epoch0_parity_sha256=parity_sha,parity_amendment_sha256=PARITY_AMENDMENT_SHA)
+        atomic_json(root/"selection.json",selection)
         for split in ("dev","test"): export_scores(root,split,bundle,unit[:2],unit,selection,identity)
         with np.load(root/"dev_pool_scores.npz",allow_pickle=False) as d,np.load(root/"test_pool_scores.npz",allow_pickle=False) as t:
             require(str(d["scoring_config_json"])==str(t["scoring_config_json"])
                 and json.loads(str(d["scoring_config_json"]))["selection_receipt_sha256"]==sha(root/"selection.json")
                 and str(d["checkpoint_sha256"])==str(t["model_sha256"])==selection["checkpoint_sha256"]
                 and np.isneginf(t["scores"][:,-1]).all());checks+=1
+        receipt=read(root/"epoch0_comparison.json")
+        require(receipt["fresh_product_metrics"]==fresh and receipt["identity_fingerprint"]==signature(identity)
+            and receipt["parity_amendment_sha256"]==PARITY_AMENDMENT_SHA and receipt["accepted"] is True);checks+=1
+    # Every unchanged policy inequality has an isolated failure/no-receipt check.
+    with tempfile.TemporaryDirectory(prefix="dual_policy_synthetic_") as tmp:
+        root=Path(tmp);good={"mean_cosine":1.,"min_cosine":1.,"max_abs_diff":0.}
+        metrics={"full_r1":.2,"full_r10":.4,"full_r200":.8,"pool_r10":0.}
+        portability_gate(good,good,metrics,{**metrics,"pool_r10":.002},{**metrics,"pool_r10":.002});checks+=1
+        require(pool_gap_allowed(.5125,.5105) and pool_gap_allowed(.5105,.5085)
+            and not pool_gap_allowed(.513,.5105) and not pool_gap_allowed(.5105,.508));checks+=1
+        portability_gate(good,good,{**metrics,"pool_r10":.5105},
+            {**metrics,"pool_r10":.5125},{**metrics,"pool_r10":.5085});checks+=1
+        require(pool_gap_allowed(.5105000000005,.5105))
+        try: pool_gap_allowed(.510500000002,.5105)
+        except Error as error: require(error.code==9);checks+=1
+        else: require(False)
+        for split in (0,1):
+            for field,value in (("mean_cosine",.9999),("max_abs_diff",.005),("min_cosine",.999989)):
+                stats=[dict(good),dict(good)];stats[split][field]=value
+                dest=root/f"fail_{split}_{field}"
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()): parity_receipt(dest,{},metrics,metrics,metrics,*stats)
+                except Error as error: require(error.code==9 and not (dest/"epoch0_comparison.json").exists());checks+=1
+                else: require(False)
+        for which in (0,1):
+            pair=[dict(metrics),dict(metrics)];pair[which]["pool_r10"]=.0025
+            dest=root/f"gap_{which}"
+            try:
+                with contextlib.redirect_stdout(io.StringIO()): parity_receipt(dest,{},metrics,pair[0],pair[1],good,good)
+            except Error as error: require(error.code==9 and not (dest/"epoch0_comparison.json").exists());checks+=1
+            else: require(False)
+        portability_gate({**good,"min_cosine":.99999},good,metrics,metrics,metrics);checks+=1
+        stats=vector_parity(normalized,normalized);require(stats["mean_cosine"]<=1 and stats["min_cosine"]<=1);checks+=1
+        boundary=score_boundary_summary(torch.tensor([[1.,.9,.2]]),torch.tensor([[.94,.96,.2]]),[1],(1,2))
+        require(boundary["1"]["crossings"]==1 and boundary["1"]["margin_exceeds_twice_delta"]==0
+            and boundary["1"]["max_abs_frozen_margin_at_crossings"]>boundary["1"]["max_abs_score_delta_at_crossings"]);checks+=1
     emit(self_test_passed=1,checks=checks,max_gradient_difference=maximum)
 
 def main(argv=None):

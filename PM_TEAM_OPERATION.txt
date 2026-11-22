@@ -52,3 +52,14 @@ ACCEPTANCE / EXECUTION QUEUE
 No idle busy polling by agents: finish independent work and report readiness;
 PM sends a follow-up when a dependent artifact is available. No simultaneous
 ownership of the same source. Only PM integrates and commits selected files.
+
+Visibility: HERDR now has FOUR subordinate panes after the user requested expansion.
+- final-model (Codex w10:p3): shared E5 engine gpu_e5_dual.py.
+- final-research (Claude w10:p2): independent review and test harness.
+- final-next (Codex w10:p4): NEW GPU_E5_QUERY_FULL_PLAN.json and gpu_e5_query_full.py.
+- final-delivery (Claude w10:p5): NEW gpu_parallel_dense_fusion.py and PM_PARALLEL_DELIVERY_PLAN.txt.
+The internal collaboration helper has no HERDR pane; report this count separately.
+Its owned files are gpu_nine_dual_fusion.py, run_kaggle_dual_fusion.py and
+analyze_e5_dual_parity.py; it completed the single-addition runner and parity analysis.
+Parallel resource/grid declaration: GPU_PARALLEL_DENSE_PLAN.json. PM alone launches
+remote jobs and submits. Do not modify another owner's files or unrelated workspaces.

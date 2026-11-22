@@ -29,7 +29,8 @@ import torch.nn.functional as F
 TEMPERATURE, D2Q = .03, .25
 CORE_API = ("encode_pool", "multi_positive_loss", "gradcache_backward", "optimizer_update",
             "rng_state", "restore_rng", "save_checkpoint", "load_checkpoint", "training_batches",
-            "content_groups", "epoch3_allowed", "baseline_gate", "parameter_hash", "seed_all")
+            "content_groups", "epoch3_allowed", "baseline_gate", "parameter_hash", "seed_all",
+            "portability_gate", "vector_parity", "parity_receipt", "PORTABILITY_POLICY", "MINIMUM_ROW_COSINE")
 
 
 def tiny_bert(seed=0):
@@ -294,7 +295,44 @@ def core_api_checks():
     assert gr[0] == gr[1] != gr[2]; checks += 1
     assert core.epoch3_allowed([{}, {"pool_r10": .5}, {"pool_r10": .5005}])
     assert not core.epoch3_allowed([{}, {"pool_r10": .5}, {"pool_r10": .5}]); checks += 1
-    assert code(lambda: core.baseline_gate({**core.REFERENCE, "full_r10": .4990})) == 9; checks += 1
+    # (8) amendment v2 portability policy (historical REFERENCE is schema-only, never a gate)
+    core.baseline_gate({**core.REFERENCE, "full_r10": .4990}); checks += 1          # historical value not gated
+    assert code(lambda: core.baseline_gate({"full_r1": .2})) == 9; checks += 1         # schema still enforced
+    assert core.PORTABILITY_POLICY == {"min_mean_cosine": .9999, "max_abs_diff": .005, "max_pool_recall_gap": .002}
+    assert core.MINIMUM_ROW_COSINE == .99999; checks += 1
+    good = {"mean_cosine": .99999988, "min_cosine": .99999, "max_abs_diff": .000245}
+    m = lambda pool: {"full_r1": .2285, "full_r10": .5, "full_r200": .909, "pool_r10": pool}
+    gate = lambda q=good, p=good, frozen=.5105, mixed=.511, fresh=.511: core.portability_gate(q, p, m(frozen), m(mixed), m(fresh))
+    gate(); checks += 1                                                          # observed run-2 values pass
+    for bad in ({"max_abs_diff": .005}, {"mean_cosine": .9999}, {"min_cosine": .999989}):
+        assert code(lambda: gate(q={**good, **bad})) == 9 and code(lambda: gate(p={**good, **bad})) == 9
+        checks += 1                                                              # strict .005 / .9999; row min
+    assert code(lambda: gate(fresh=.508)) == 9 and code(lambda: gate(mixed=.5130)) == 9; checks += 1   # 5-query gap
+    gate(fresh=.5120, mixed=.5090); checks += 1                                  # 3-query gaps pass
+    # (9) vector_parity cosines must stay <= 1 (fusion requires 0..1), at the real dimension 768
+    rng = np.random.default_rng(1)
+    frozen = rng.normal(size=(2000, 768)).astype(np.float32)
+    frozen /= np.linalg.norm(frozen, axis=1, keepdims=True)
+    stats = core.vector_parity(frozen.copy(), frozen)
+    out["identical_vector_mean_cosine_minus_1"] = stats["mean_cosine"] - 1.
+    assert stats["max_abs_diff"] == 0. and stats["min_cosine"] <= 1. and stats["mean_cosine"] <= 1., stats
+    checks += 1
+    # (10) parity_receipt: written only on pass; rerun is idempotent; changed content refused
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        identity = {"synthetic": 1}
+        assert code(lambda: core.parity_receipt(root, identity, m(.5105), m(.511), m(.508), good, good)) == 9
+        assert not (root / "epoch0_comparison.json").exists(); checks += 1
+        first = core.parity_receipt(root, identity, m(.5105), m(.511), m(.511), good, good)
+        assert core.parity_receipt(root, identity, m(.5105), m(.511), m(.511), good, good) == first
+        assert code(lambda: core.parity_receipt(root, identity, m(.5105), m(.511), m(.5115), good, good)) == 7
+        checks += 1
+    # (11) LAST: an exact .002 gap (4 of 2,000 queries) must be accepted by the declared "<= .002" rule.
+    # Float abs(.5125 - .5105) == 0.0020000000000000018 > .002, so a float comparison rejects it.
+    four = code(lambda: gate(fresh=.5125))
+    out["exact_gap_002_accepted"] = int(four == 0)
+    assert four == 0, "exact 4-query gap rejected: compare gaps in query counts (<= 4 of 2000)"
+    checks += 1
     return checks, out
 
 

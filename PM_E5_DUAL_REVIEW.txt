@@ -263,3 +263,200 @@ PART 7 -- FINAL FREEZE DELTA, 2026-11-23
  Harness rerun once on this source: 22/22 (its gate check now also shows the diagnostic line).
 FINAL VERDICT (2e013e8f...): LAUNCH-READY from the independent correctness review; no blocking
  findings. Launch exactly this file. Advisory C3-C5 unchanged. No model-quality claim; nothing measured.
+
+======================================================================================================
+PART 8 -- EPOCH-0 GATE FAILURE ANALYSIS (run 2, before training), 2026-11-23
+======================================================================================================
+Observed (root, numeric): fresh dev x FROZEN products: full R1 .2285 / R10 .5000 / R200 .909 / pool
+R10 .5110 vs REFERENCE .2295 / .4995 / .909 / .5105 (1e-12 gate -> code 9). Benchmark replay 0;
+calibration cosine on 128 products .999997. Differences: 2, 1, 0 and 1 dev queries of 2,000.
+Because the products are the frozen vectors in this check, every difference comes from the fresh
+dev QUERY vectors.
+
+Source comparison, frozen probe (gpu_e5_probe 4ae470d1 + gpu_experiment.encode) vs engine 2e013e8f:
+ same : fp16 autocast, batch 64, width trimmed to the batch's longest mask, attention-mask mean
+        pooling in fp32, L2 normalisation, eval mode, ties to the lower catalog index for full-catalog
+        ranks, stable argsort for pool ranks. TF32 is irrelevant: T4 (Turing) has no TF32.
+ DIFFERENT (root cause candidate, confirmed in source):
+   - attention: probe load_model passes no attn_implementation -> transformers 4.57.3 default
+     "sdpa" (verified locally: BertModel default _attn_implementation == "sdpa"); engine forces
+     attn_implementation="eager".
+   - machine/library: reference vectors from Colab T4, torch 2.14.1+cu130; run 2 on Kaggle 2x T4,
+     torch 2.11 / CUDA 13 (root).
+ Synthetic demonstration (tiny random BERT, CPU FP32, fabricated tokens): eager vs sdpa outputs are
+ NOT bitwise equal (max abs 9.5e-7). In fp16 the gap is larger, so near-tied gold ranks can move.
+
+Assessment: the 1e-12 recall gate on FRESHLY ENCODED vectors was not a valid invariant. It assumed
+bitwise-identical fp16 inference across a different attention kernel, a different torch/cuBLAS and
+a different machine. The reviewer endorsed that gate (B6/C2) without separating "deterministic
+evaluation of fixed vectors" from "re-encoding". That is a reviewer error. The failure does not
+indicate a data/label/pool/order error by itself, and it must not be fixed by fitting a tolerance to
+the observed gaps.
+
+Narrow pre-registered correction (proposal; PM decides; Codex implements; no engine edit here):
+ G1 exact, unchanged tolerance 1e-12 on what is machine-independent: recompute all four metrics from
+    FROZEN dev x FROZEN products with the engine's evaluate() on the run machine. It must equal
+    REFERENCE. This validates inputs, labels, pools, catalog order and evaluation code. (Re-encoding
+    is not involved; if this fails it is a real defect.)
+ G2 encoding parity by the PRE-EXISTING accepted policy gpu_e5_query_lora.PREFLIGHT (source sha
+    9acabb7a..., declared 2026-11-20 for exactly this "fresh E5 encoding vs frozen vectors" check,
+    before this run): mean row cosine fresh-vs-frozen dev > .9999, max abs element difference
+    < .005, |pool R10(fresh dev x frozen products) - pool R10(frozen dev x frozen products)| <= .002.
+    Apply the same cosine/abs criteria to the 50,000 re-encoded products. Keep the existing
+    per-row cosine_minimum >= .99999 (declared before run 2) for dev and products.
+    Caveat: the LoRA preflight was declared for the same sdpa implementation on a new machine;
+    here the implementation also changes. The thresholds are implementation-agnostic vector
+    criteria, so they still apply, but record this in the amendment.
+ G3 full-catalog R1/R10/R200 on the fresh path: REPORT, do not gate. The pre-existing policy covers
+    pool R10 only; adding a full-catalog tolerance now would be fitted after observation.
+ G4 near-tie attribution (diagnostic, recorded): for each dev query whose gold rank crosses k in
+    {1, 10, 200} or its pool top 10 between frozen and fresh, report the frozen score margin to the
+    k-th competitor and that query's max |score delta|; every crossing should satisfy
+    margin <= max |delta|. Counts and maxima only.
+ Selection is unaffected: the selection baseline is the fresh epoch-0 path (C2), identical to the
+ encoding used in epochs 1-3, so the corrected gate changes only the input-validity check.
+ Keep eager attention (training and evaluation share one implementation, and GradCache replay is
+ verified with it); record attn_implementation="eager" in identity/amendment. Switching to sdpa
+ would not make cross-machine bitwise equality hold either.
+ Amendment record: version 2, cite PREFLIGHT dict + gpu_e5_query_lora.py SHA, this analysis, and the
+ observed run-2 gaps as the triggering evidence, not as the source of thresholds.
+Reviewer re-check needed after Codex implements G1-G4: delta only.
+
+PART 9 -- REVIEWED EPOCH-0 POLICY v2 (acceptance spec before owner edits), 2026-11-23
+ Evidence: root ran the UNCHANGED gpu_e5_query_lora.preflight (sha 9acabb7a...) on run-2 fresh dev,
+ frozen dev/products, pool, gold: PASS (mean cos .99999988, max abs .000245, pool R10 .5105 -> .5110).
+ Thresholds are the pre-existing ones; nothing is fitted to run 2.
+ POLICY (constants, verbatim): {"min_mean_cosine": .9999, "max_abs_diff": .005,
+   "max_pool_recall_gap": .002, "min_row_cosine": .99999}; comparison operators as in the source:
+   mean > .9999, max abs < .005, gap <= .002, row min >= .99999 (the last was declared in the engine
+   before run 2). policy_source = {"file": "gpu_e5_query_lora.py", "sha256": "9acabb7a..."}.
+ ENGINE (Codex) acceptance:
+  E1 frozen_exact = evaluate(frozen_dev, frozen_products, pool, gold) == REFERENCE within 1e-12, else 9.
+  E2 dev parity (fresh vs frozen dev): mean/max-abs/row-min per POLICY; pool gap =
+     |poolR10(fresh dev x frozen products) - poolR10(frozen dev x frozen products)| <= .002, else 9.
+  E3 product parity (re-encoded vs frozen 50,000): mean/max-abs/row-min per POLICY, else 9.
+  E4 selection baseline: history[0] = evaluate(fresh dev, fresh products) with the unchanged four keys;
+     no REFERENCE gate on it.
+  E5 receipt epoch0_parity.json written atomically before any training, only on pass: policy,
+     policy_source, frozen_exact_metrics, fresh_dev_frozen_products_metrics, fresh_metrics (==
+     history[0]), dev {mean, max_abs, min}, products {mean, max_abs, min}, pool_gap, passed true,
+     attn_implementation "eager", reference_attention "sdpa (probe default)". Listed in the
+     checkpoint manifest; its SHA recorded in selection.json and in scoring_config_json as
+     parity_receipt_sha256.
+  E6 amendment v2 states this policy and cites run 2 only as the trigger; the new amendment
+     fingerprint changes identity, so run 2's directory cannot be resumed (start a new run dir).
+  E7 self-test: pass case, and code 9 for each single violation (frozen exact, dev mean, dev max abs,
+     dev row min, pool gap, product mean/max abs/row min); no receipt on failure.
+ FUSION (reference_workflow) acceptance:
+  F1' replace the hard-coded history[0] == EPOCH_ZERO check with: parity receipt file required; its
+     SHA == cfg.parity_receipt_sha256 == selection.parity_receipt_sha256; policy == the pinned POLICY;
+     policy_source.sha256 == 9acabb7a...; frozen_exact_metrics == EPOCH_ZERO within 1e-12 (the
+     deterministic check keeps REFERENCE); every recorded parity value re-checked against POLICY
+     (do not trust "passed"); history[0] == fresh_metrics exactly; the selected epoch strictly beats
+     history[0] pool R10 (fresh baseline).
+  F2' mutation tests for each field above.
+ Reviewer: delta-only re-check of both files after edits.
+
+PART 10 -- ERRATA AND PM DECISION, 2026-11-23
+ Reviewer errors corrected by the PM/analyst:
+  - G1/E1 claimed that ranking metrics recomputed from FROZEN vectors are machine-independent. False:
+    the analyst's CPU recompute of frozen dev x frozen products gives full R1 .229 vs .2295. Even fp32
+    dot products differ in the last bits between execution paths, which moves exact near-ties. So no
+    floating-point recall is a byte invariant; E1 is withdrawn.
+  - G4 bound "margin <= max |delta|" was too tight: gold and competitor scores both move, so a general
+    bound is margin <= 2 x max |score delta|. Diagnostic only, not a gate.
+ Adopted: GPU_E5_DUAL_PARITY_AMENDMENT.json v2 (sha d2e0eefc...). Exact invariants are hashes,
+ shapes, orders, labels and pool identity. Parity is the unchanged PREFLIGHT (.9999 / .005 / .002,
+ source sha 9acabb7a...) plus the existing row minimum .99999, applied to all 2,000 dev queries and
+ (mean/max-abs/row-min) to all 50,000 re-encoded products. Fresh x fresh epoch 0 is the selection
+ baseline, and its pool R10 must also lie within .002 of the recomputed frozen baseline. The
+ historical .2295/.4995/.909/.5105 are diagnostics only. The selected model must strictly beat the
+ actual fresh epoch-0 pool R10. The fusion binds to the hashed parity receipt.
+ Reviewer agrees: thresholds pre-date run 2; nothing is fitted to it.
+ Pending: delta audit of gpu_e5_dual.py and gpu_nine_dual_fusion.py against this amendment.
+
+PART 11 -- FUSION PARITY DELTA AUDIT, 2026-11-23
+ Source: gpu_nine_dual_fusion.py ce3263e127b9f0d15f20b4b9497c7f118883eaf4aed1a98a8284b6828854c367
+ (640 lines). Scope: parity_identity, selection_identity baseline, --dual-parity, amendment pin.
+ Verified: historical EPOCH_ZERO gate removed (frozen metrics only schema/range-checked); policy dict
+ pinned == amendment {.9999, .005, .002} and row min .99999; query and product parity both checked;
+ pool R10 of fresh-query x frozen-products AND fresh x fresh within .002 of the RECOMPUTED frozen
+ metrics; history[0] == parity.fresh_product_metrics; selected epoch earliest max, > 0, strictly >
+ history[0]; parity identity_fingerprint == signature(selection identity); counts 50000/2000;
+ amendment SHA pinned via the local GPU_E5_DUAL_PARITY_AMENDMENT.json (engine_hashes) and required
+ in cfg and the receipt; --dual-parity required and outside the run dir.
+ [FP1][B] Operators differ from the pre-existing policy. finite_number() is inclusive, so the fusion
+     accepts mean_cosine == .9999 and max_abs_diff == .005, while PREFLIGHT requires mean > .9999 and
+     max abs < .005 (gpu_e5_query_lora.py l.153). Acceptance: strict > / < for those two; <= .002 for
+     the gap; >= .99999 row minimum; boundary mutation tests (.9999 and .005 rejected, gap .002 and
+     row .99999 accepted).
+ [FP2][B, integration] The fusion self-test currently FAILS here (error_code 1; KeyError raised in
+     engine.export_scores, called from the adapter test at fusion l.621) against the in-progress core
+     9a05294e...: the core now requires selection["epoch0_parity_sha256"] and
+     selection["parity_amendment_sha256"]; the fusion's synthetic selection lacks them and
+     selection_identity does not check them. Acceptance: the fusion requires
+     selection.epoch0_parity_sha256 == parity file SHA == cfg.epoch0_parity_sha256 and
+     selection.parity_amendment_sha256 == the amendment SHA; the fixture is updated; the self-test
+     is rerun against the FROZEN core with engine_adapter_tested > 0.
+ [FP3][A] Field names the fusion requires from the core receipt: version 2, accepted,
+     products_checked, dev_checked, identity_fingerprint, parity_amendment_sha256,
+     portability_policy, minimum_row_cosine, frozen_metrics, fresh_query_frozen_product_metrics,
+     fresh_product_metrics, query_parity/product_parity {mean_cosine, min_cosine, max_abs_diff};
+     cfg: epoch0_parity_sha256, parity_amendment_sha256. The core writes the receipt as
+     epoch0_comparison.json; --dual-parity must point to that file. Confirm on core landing.
+ [FP4][A] Optional self-consistency: also require the local amendment JSON's portability_policy and
+     minimum_row_cosine to equal the pinned constants.
+ Verdict: fusion parity delta NOT accepted until FP1 and FP2 are fixed; then delta re-check.
+
+PART 12 -- PARITY HELPER DELTA (core) + FUSION RE-CHECK + HARNESS UPDATE, 2026-11-23
+ Core helpers read at 9a05294e... (now a9b622b6... on disk; wiring still in progress):
+  baseline_gate = schema only (keys, finite, 0..1), code 9; historical values no longer gated.
+  vector_parity: both sides L2-normalised in FP32, mean accumulated in float64, min row cosine,
+   max abs difference of the raw vectors (as gpu_e5_query_lora.preflight). OK.
+  portability_gate: mean > .9999, max abs < .005, row min >= .99999 for queries AND products;
+   pool gaps (fresh-query x frozen-products and fresh x fresh vs recomputed frozen) <= .002;
+   code 9 with numeric diagnostics. Operators match the pre-existing policy.
+  parity_receipt: written only after the gate passes; idempotent rerun; changed content -> 7.
+ [P1][B, decision] Exact boundary of the .002 gap: recalls are k/2000 floats, and
+   abs(.5125 - .5105) == 0.0020000000000000018 > .002, so an exact 4-query gap is REJECTED by the
+   float comparison in the core, the fusion and the original preflight alike, although the
+   declared rule is "<= .002". Decide before the run and implement identically in core and fusion:
+   compare in query counts, |round(2000*a) - round(2000*b)| <= 4. (Run 2 gap is 1 query, so this does
+   not change the observed outcome; it removes an undeclared boundary.)
+ [P2][A] Clamp row cosines to [-1, 1] before mean/min (requested by PM). 22.5% of float32
+   self-cosines of random 768-d unit vectors exceed 1 (up to +4.8e-7). vector_parity's mean stayed
+   about 1e-8 below 1 in 6 synthetic trials, so this is a safety margin against the fusion's 0..1
+   range check, not an observed failure.
+ [P3][A] Receipt has products_checked/dev_checked as constants 50000/2000; the wiring should assert
+   the arrays passed to vector_parity have exactly those lengths. Include POLICY_SOURCE_SHA in it.
+ Fusion 9b44772b...: self-test now passes here (104 checks, engine_adapter_tested 1), so FP2's
+   integration break is resolved. FP1 is HALF fixed: max_abs_diff is now strict (< .005), but
+   mean_cosine is still inclusive (finite_number lower bound), so mean == .9999 is accepted.
+   Also not checked by the fusion: selection.epoch0_parity_sha256 / parity_amendment_sha256 (the chain
+   cfg <- selection SHA and cfg <- parity SHA still binds them, so advisory only).
+ Harness test_e5_dual_gradcache.py (cf6eefbf...): the old ".4990 historical gate" check is replaced
+   by policy tests on the real helpers: schema-only historical metrics; constants; run-2 values pass
+   (fresh .511 baseline allowed); strict rejection of max abs .005 and mean .9999; row min .999989
+   rejected / .99999 accepted; 5-query gaps rejected; 3-query gaps accepted; cosines <= 1 at 768-d;
+   receipt only on pass, idempotent, changed content refused; LAST the exact 4-query gap must be
+   accepted. GradCache/resume checks unchanged. Current result: all checks pass except the last
+   (P1), which fails by design until P1 is decided and implemented.
+
+PART 13 -- FINAL LAUNCH DELTA (v3), 2026-11-23
+ Frozen sources: gpu_e5_dual.py ae389ddf8688de681c15f519a793abdddd1b15405858186699c272bf3161c928
+                 gpu_nine_dual_fusion.py 45e28eac4cc3fc4b511b205acaed5654c440d2e1e9a03a4e6f557cbfdb03a67c
+                 amendment GPU_E5_DUAL_PARITY_AMENDMENT.json d2e0eefc...
+ P1 RESOLVED identically in both: each pool R10 must be within 1e-12 of count/2000, and the integer
+   net-hit gap must be <= 4 (core pool_gap_allowed; fusion parity_identity). An exact 4-query gap is
+   accepted, 5 rejected.
+ P2 RESOLVED: row cosines clamped to [-1, 1]; the gate range-checks mean/min in [-1, 1].
+ FP1 RESOLVED: fusion requires mean_cosine > .9999 and max_abs_diff < .005 (strict).
+ Wiring at epoch 0 (l.563-568): frozen dev x frozen products and fresh dev x frozen products are
+   evaluated on the run path; vector_parity on all dev queries and all products; parity_receipt
+   (gate inside) returns the receipt SHA, stored in state, selection and the export config.
+ P3 (explicit length assertion) not added; the full arrays are passed, so advisory only.
+ Tests on the frozen files: test_e5_dual_gradcache.py 34/34 (exact_gap_002_accepted 1; GradCache
+   max grad diff <= 1.9e-6; resume bit-identical); engine self-test 29/29; fusion self-test 114/114
+   with engine_adapter_tested 1.
+FINAL VERDICT (core ae389ddf..., fusion 45e28eac...): LAUNCH-READY for v3 from the independent
+ correctness review. No blocking findings. Launch exactly these files. No model-quality claim.

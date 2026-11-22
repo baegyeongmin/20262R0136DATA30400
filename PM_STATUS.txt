@@ -1,3 +1,16 @@
+VERIFIED NEW BEST + TWO LIVE GPU JOBS - 2026-11-23 KST
+- Official Kaggle public0.75183, submission58736341 COMPLETE; previousbest0.71819, gain0.03364. Authenticated API verified; downloaded serverCSV SHA equalslocal d0e84f6ec7458a7aeaac3378d306170dcdf128b7daea870b58cb592a3fd6716c.
+- Delivery output/submission_20261123/2025320605_final.csv;19858release-orderrows/10distinctvalidcatalogIDs. Target0.9 NOTachieved.
+- Frozen16grid selected dev0.7395, dualweight2/queryfull0, all originaleightweights unchanged. Recipe23f8678a05e3e78784b4ce619b1b643c92744a84e4584e2205aad52bd19d2248. Exactlyonepublicsubmissionforthiscohort; noaudits/test/publicweighttuning.
+- OriginalMainv3 COMPLETE: bestepoch3 standalonepoolR10 .6545/fullR10 .651/fullR200 .975;750attempts/749applied/1recoveredAMPskip, replay0. All selectedscores/manifests collectedandverified.
+- LIVE Largequeryv2: ownfresh0 .546, epoch1 .630, epoch2training. Separate1024Dderivedproducts. Reviewed Largewatcherabb201d.../runnerfe32... isrunning inexecsession18794; strictincumbentgainonly,onecandidateallowed.
+- LIVE fullsharedcontinuationv3: private+source+parentexactSHAs serververified, bootstrapandparentvalidationPASS, warmstart0 exactly .6545;500attempts/twoadditionalepochs at1e-5 withfreshhardnegatives. FreeT4x2, child10500s/outer10800s. Monitor43139; actual launchbinding output/kaggle_20261123/dual_continue_launch_binding.json.
+- Continuationconsumerb608.../plan6025... root42syntheticsPASS, independentreviewpending; currentcollector74f... optionalconsumer-files retainsselectedmodel onlywheneligible. Noactualcontinuationgrid/publicsubmissionyet.
+- VisibleHERDR4: continuationfusionimplementation; independentreview; CE-L12/BGEpreparation; collectorintegration. Internalhelper prepares canonicalS/W/Crankgenerator, actualinferenceNOTauthorizedyet.
+- Small originalnumeric splitproof materialized2.4MB fromexistingseal with exactinputmanifest hashes; noZIPrestore, no6.29GBarchiveextraction. Unique trainingfeaturearchive and original .71819 CSV preserved.
+
+HISTORICAL SNAPSHOTS BELOW
+
 LATEST MEASUREMENTS - 2026-11-23 KST
 - Main epoch2 fullR1 .311/fullR10 .640/fullR200 .974/parent600R10 .6460 (epoch1 .6375), so declared epoch3 running. Officialpublic still .71819.
 - Root real query selective-collector test passed: exact completedv2,111703609bytes/8verifiedfiles, reused8; only2small bootstrapfiles transferred. Collector f98cfc8c7da64f1b39693337d007f6ce173fab81e493a5718c18d09222853e3e.

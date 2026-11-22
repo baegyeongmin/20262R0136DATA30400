@@ -1,5 +1,9 @@
 # November 20 reference reproduction
 
+Historical eight-source protocol. Its public score was subsequently verified
+as0.71819. The current November23 export reaches0.75183 public/0.7395 dev;
+see [README.md](README.md). This document retains the earlier replay interface.
+
 The current selected **primary development Recall@10 is 0.711**, from eight
 sources: sparse, words, category, CE200, the selected NN score, frozen E5,
 the independent original LGBM score, and query-LoRA E5. Original frozen E5

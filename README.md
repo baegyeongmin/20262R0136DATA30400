@@ -2,27 +2,29 @@
 
 ## Verified submission and active experiments
 
-The verified Kaggle public Recall@10 is **0.71819** for submission **58664191**.
-The submitted file is output/submission_20261121/2025320605_final.csv;
-SHA-256: 4cc2cf33e50f7a82ed6cde9366a3e27d9deadcd7c37796d49defaafa8784ce48.
-Authenticated official Kaggle CLI verification also downloaded the server artifact
-and confirmed that hash. The target **0.9** has not been achieved.
+The verified Kaggle public Recall@10 is **0.75183** for submission **58736341**,
+up from **0.71819**. The delivered file is
+`output/submission_20261123/2025320605_final.csv`, SHA-256
+`d0e84f6ec7458a7aeaac3378d306170dcdf128b7daea870b58cb592a3fd6716c`.
+The authenticated official API confirmed the score, and a downloaded server
+submission matched the local file hash. The target **0.9** has not been achieved.
 
-The selected eight-source development Recall@10 is **0.7110**. See
-[README_NOV20.md](README_NOV20.md) for saved-score replay and required artifacts;
+The new selected development Recall@10 is **0.7395**: the eight fixed sources
+remain unchanged and the fully trained shared E5 receives added RRF weight2.
+The independently trained query-only E5 receives weight0. Selection used the
+predeclared 16-combination grid; the frozen recipe and receipts are in
+`gpu_runs/parallel_e5_kaggle_v1`. Repeated dev selection makes this estimate
+selection-biased. The original 0.71819 CSV and unique assets are preserved.
 
-un_submission.sh replays precomputed component scores. Repeated development
-selection makes this dev estimate selection-biased; it is separate from public score.
-The original submitted CSV and unique reproduction assets are preserved.
+The shared E5 selected epoch3 at standalone dev Recall@10 **0.6545**. Two private,
+bounded GPU experiments now run: E5-large query training and a two-epoch shared
+E5 continuation with freshly mined hard negatives. The continuation's warmstart
+reproduced **0.6545**. A reviewed watcher will collect and evaluate the Large
+result under its frozen policy. No audit or public-score weight tuning is used.
+See [PM_STATUS.txt](PM_STATUS.txt) and [PM_TEAM_OPERATION.txt](PM_TEAM_OPERATION.txt).
 
-Two private, bounded Kaggle experiments currently run: full shared query/product
-E5 and query-only E5-large with separately derived large-model product vectors.
-A completed full query-only E5 experiment selected epoch2 at dev pool Recall@10
-**0.6115**, compared with its actual fresh epoch0 **0.5110**. Its selected dev/test
-scores and manifests were downloaded and hash-verified. These component results
-are not a new Kaggle score. Frozen fusion plans control subsequent dev selection;
-no audit or public-score tuning is used. See [PM_STATUS.txt](PM_STATUS.txt) for
-current evidence and [PM_TEAM_OPERATION.txt](PM_TEAM_OPERATION.txt) for ownership.
+[README_NOV20.md](README_NOV20.md) and `run_submission.sh` retain the earlier
+eight-source saved-score replay (dev0.7110/public0.71819), not the new export.
 
 The notes below describe historical experiments.
 

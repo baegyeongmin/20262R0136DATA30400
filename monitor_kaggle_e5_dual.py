@@ -95,7 +95,7 @@ if __name__ == '__main__':
     parser.add_argument('--follow', action='store_true')
     parser.add_argument('--stream', action='store_true')
     parser.add_argument('--version', type=int)
-    parser.add_argument('--experiment', choices=('dual', 'query', 'large'), default='dual')
+    parser.add_argument('--experiment', choices=('dual', 'query', 'large', 'continue'), default='dual')
     args = parser.parse_args()
     if args.experiment == 'query':
         KERNEL = 'pure30101/data304-query-full-20261123'
@@ -103,6 +103,9 @@ if __name__ == '__main__':
     elif args.experiment == 'large':
         KERNEL = 'pure30101/data304-large-query-20261123'
         OUT = OUT / 'large_query'
+    elif args.experiment == 'continue':
+        KERNEL = 'pure30101/data304-dual-continue-20261123'
+        OUT = OUT / 'dual_continue'
     if args.version is not None:
         if args.version < 1:
             parser.error('version must be positive')

@@ -43,8 +43,20 @@
       "public_recall_at_10": 0.71819,
       "submission_ref": 58664191,
       "verified_at": "2026-11-22T15:42:39.903947+00:00"
+    },
+    {
+      "version": "parallel_dual_20261123",
+      "file": "output/submission_20261123/2025320605_final.csv",
+      "sha256": "d0e84f6ec7458a7aeaac3378d306170dcdf128b7daea870b58cb592a3fd6716c",
+      "public_recall_at_10": 0.75183,
+      "dev_recall_at_10": 0.7395,
+      "dev_selection_biased": true,
+      "source": "Authenticated official Kaggle API; downloaded server submission matches local SHA256.",
+      "submission_ref": 58736341,
+      "verified_at": "2026-11-22T18:40:08.754968+00:00",
+      "private_score": null
     }
   ],
   "latest_user_reported_score": 0.71819,
-  "latest_verified_public_score": 0.71819
+  "latest_verified_public_score": 0.75183
 }

@@ -1,0 +1,10 @@
+{
+  "declared_at_unix": 1795369766.1317904,
+  "plan_sha256": "837afd3792433b780e69a060b912b0c233e636e5d55b419428010ea467589c01",
+  "observed_large_trained_dev_results": 0,
+  "latest_numeric_event": {
+    "encoded_rows": 24832,
+    "total_rows": 50000
+  },
+  "immutable_after_declaration": true
+}

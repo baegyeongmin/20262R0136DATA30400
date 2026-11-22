@@ -1,0 +1,94 @@
+PM CONTINUE COLLECTOR DELIVERY - final-delivery (HERDR w10:p5) - 2026-11-23 KST
+Owns ONLY: collect_kaggle_dual_continue_result.py (NEW) and this note. Preparation + mock tests only:
+no API call, download, grid, job or submission. The two current worker controllers are untouched.
+
+SHA256
+  collect_kaggle_dual_continue_result.py  74f92815104f48088387fae48bac0f99b704aaf627c851b974a9d91136f4c698  (supersedes 910c4624...)
+  pins (raw local bytes, checked before any contact):
+    gpu_e5_dual_continue.py (child)      d7b44384521a9118a8b897538d57e33979de804fe9470a26712456ab3177fad9
+    GPU_E5_DUAL_CONTINUE_PLAN.json       369de5379750d5515ad9dbc9e272c5dfc079829c829504f0506ada8952e6f5b1
+    gpu_e5_dual.py (core)                ae389ddf8688de681c15f519a793abdddd1b15405858186699c272bf3161c928
+    collect_kaggle_e5_result.py (frozen) f98cfc8c7da64f1b39693337d007f6ce173fab81e493a5718c18d09222853e3e (reused, unedited)
+  read at run time (not pinned): gpu_dual_continue_fusion.py REQUIRED list via AST, no import
+    (b6088c3e... at delivery; it changed from 4f926f81 during this work).
+
+USAGE (PM only; LIVE collection ONLY after the model is COMPLETE)
+  LIVE uses the SYSTEM Python, where the kaggle 2.2.5 SDK is installed (not .venv):
+  python -B collect_kaggle_dual_continue_result.py collect \
+      --launch-receipt output/kaggle_20261123/dual_continue_launch_binding.json --consumer-files \
+      [--output-dir output/kaggle_20261123/collected/e5_dual_continue]   (default)
+  Self-test (venv is fine): .venv/Scripts/python.exe -B collect_kaggle_dual_continue_result.py self-test
+  -> {"self_test_passed": 1, "checks": 56, "network_executed": 0}
+  CLI: no --launch-receipt -> error 2; missing receipt -> error 3; both before any SDK construction.
+
+LAUNCH RECEIPT SCHEMA (PM-signed local JSON under output/kaggle_20261123; EXACT key set)
+  {"version": 1, "kind": "e5_dual_continue", "signed_by": "PM",
+   "kernel": "pure30101/data304-dual-continue-20261123", "kernel_version": <int > 0, the ACTUAL pushed version>,
+   "child_source_sha256": "d7b44384...", "plan_sha256": "369de537...", "core_sha256": "ae389ddf...",
+   "wrapper_path": "<ROOT-relative path of the EXACT pushed kaggle_dual_continue.py>", "wrapper_sha256": "<its SHA256>",
+   "parent_kernel": "pure30101/data304-private-e5-dual-20261123", "parent_version": 3,
+   "parent_selection_sha256": "<main v3 selection.json SHA>", "parent_manifest_sha256": "<main v3 manifest SHA>",
+   "created_unix": <number>}
+  The wrapper must hash to wrapper_sha256 and contain PARENT_CODE_SHA = core, and PARENT_SELECTION_SHA and
+  PARENT_MANIFEST_SHA equal to the receipt. Status, listing and downloads use ONLY "<kernel>/<kernel_version>"
+  (label v<N>). There is no latest-version guess and no other kernel; the listing builder refuses any other reference.
+
+CHECKS (actual continuation writer contract, not the parent 750 schema)
+  Remote status COMPLETE before any download. Bootstrap selection.json + checkpoint_manifest.json; every other
+  file is verified against the final manifest size/SHA before atomic no-overwrite publication.
+  Incomplete (error 4): budget_stop.json/error.json in the manifest; progress not phase done / epoch 2 /
+  cursor 16000 / attempted 500 / applied+skipped 500; manifest epoch 2 and step == applied.
+  Selection: history epochs 0,1,2; earliest strict maximum; accepted iff selected epoch 1/2 strictly beats the
+  actual warmstart epoch0; fixed_schedule_updates 500; exact best record; checkpoint == manifest best_encoder.pt;
+  selection identity == identity.json; warmstart SHA == manifest record.
+  Identity: kind, child/plan/core SHAs, input fingerprint/manifest, exact training config; plan.json == local plan;
+  parent_receipt.json == identity.parent; parent source == core, parent plan b718d280, and parent selection/manifest
+  SHAs == launch receipt (a wrong parent rejects even when self-consistent).
+  Receipts: warmstart (v1, accepted, parent, identity fingerprint, fresh_metrics == history[0]); mining (identity,
+  parent products SHA, negative_pool.npz and warm_fit.npy manifest records); benchmark (discarded, pristine ==
+  restored, 3 timings); budget accepted; environment 2x T4.
+  Accepted: dev/test NPZ string members only: identical config with child/plan/core/parent/selected epoch/
+  checkpoint/selection SHA/warmstart SHA/training-config fingerprint; export receipts match.
+
+FILES
+  always (small metadata): selection, checkpoint_manifest, identity, plan, parent_receipt, environment, progress,
+    warmstart_comparison, benchmark, budget_estimate, negative_pool.json
+  accepted only: dev/test_pool_scores.npz, dev/test_export.json, best_dev.npy
+  --consumer-files (OPPORTUNISTIC; PM operational choice): if accepted, add the extra consumer REQUIRED files, which
+    must be a subset of best_products.npy, warm_fit.npy, negative_pool.npz, best_encoder.pt (never last.pt).
+    If rejected, the SAME valid metadata-only collection_receipt.json, with zero extras and no error.
+    The receipt records consumer_files_requested and consumer_files_collected; weights_downloaded comes from the
+    actually collected files only.
+  never: last.pt, budget_stop.json, error.json, tokens, eval caches, reviews, logs
+  Rejected completed run: metadata only; the receipt records continuation_grid_eligible=false,
+    test_exports_collected=false and selected_scoring_config_fingerprint=null, so a consumer must not run a grid.
+
+RESOLVED BY PM: an accepted continuation uses --consumer-files (the consumer needs the selected weights/products).
+  Background, kept for reference:
+  The frozen consumer gpu_dual_continue_fusion.py byte-checks REQUIRED files that include best_encoder.pt
+  (WEIGHTS, about 438MB), best_products.npy, warm_fit.npy and negative_pool.npz. With the default no-weights
+  collection, an ACCEPTED continuation cannot be consumed. PM options: run with --consumer-files (downloads weights,
+  recorded weights_downloaded=true), or amend the consumer to accept manifest records for those files.
+
+TESTS (mocks only; real pinned bytes copied into a temp root; fake backend)
+  56 checks: accepted default set (no weights); identical files reused; --consumer-files set; rejected metadata-only
+  receipt; realistic REJECTED run WITH --consumer-files (zero extras, no weights, grid-ineligible, same files as
+  without the flag, no consumer-files receipt); listing refusals (parent, version 0, latest, other kernel); 16 launch-receipt mutations (version
+  0/bool/str/float, kernel, signer, pins, parent version/kernel, wrapper SHA, parent SHAs, missing key, missing
+  wrapper, missing/outside receipt); exact version used; no download before COMPLETE; incomplete progress/manifest/
+  budget_stop; earliest-tie valid; false acceptance; 11 consistently re-signed metadata tampers; wrong parent;
+  wrapper/receipt parent mismatch; corrupt payload; conflicting destination preserved; root output refused; pin change.
+  Mutants: 11 tried, 11 killed (the 2 that first survived were fixed with isolated tests).
+
+ACTUAL LAUNCH BINDING VALIDATED (read-only launch_receipt() only; NO status/list/download/collect)
+  output/kaggle_20261123/dual_continue_launch_binding.json  SHA 1b11c430961f3761a4f856731583e5451e6ebbcd04ccae00c270b3d0d3250ae5
+  exact key set; kernel_version 3; wrapper 891ad... (bytes and embedded parent constants match); parent version 3;
+  child/plan/core pins OK. System Python: kaggle 2.2.5, numpy present. Live consumer extras (from the current
+  consumer REQUIRED list): warm_fit.npy, negative_pool.npz, best_encoder.pt, best_products.npy.
+  Do not run collect until the continuation kernel is COMPLETE.
+
+LIMITATIONS
+  - No real SDK listing or download was exercised; ContinuationSDK reuses the frozen OfficialSDK status/download.
+  - Assumes the child writes under kernel output prefix e5_dual_continue/ (its default --run-dir
+    /kaggle/working/e5_dual_continue).
+  - The launch receipt is PM-authored; "signed" means the PM-owned local file, without cryptographic signing.

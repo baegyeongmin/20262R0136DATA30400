@@ -1,0 +1,11 @@
+{
+  "declared_at_unix": 1795374679.3805113,
+  "plan_sha256": "409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b",
+  "model_weights_acquired": false,
+  "tokenizer_vocab_acquired": false,
+  "bge_real_cpu_preparation_started": false,
+  "bge_quality_evaluations": 0,
+  "bge_gpu_jobs_launched": 0,
+  "shared_label_free_swc_parent_rank_generation_running": true,
+  "immutable_after_declaration": true
+}

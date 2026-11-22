@@ -1,0 +1,83 @@
+PM_CE_BGE_REVIEW.txt -- independent source review of the BGE reranker addition
+Reviewer: final-research (w10:p2). Owner of gpu_ce_bge_rank.py / GPU_CE_BGE_PLAN.json: delivery agent.
+Not edited by the reviewer. No real data, tokenizer, vocabulary, model, network, GPU or grid.
+No model-quality claim.
+
+Reviewed: gpu_ce_bge_rank.py fa939dc766d70b77415b42b99829b53564c5ed874bca48910c4bfee1050d0697 (1,311 lines),
+ GPU_CE_BGE_PLAN.json 409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b (PLAN_SHA checked),
+ PM_CE_BGE_DELIVERY.txt, PM_STRONG_RERANKER_RESEARCH.txt (eligibility evidence only).
+Tests (OMP/MKL/OpenBLAS threads 1, torch threads 1):
+ owner self-test 65/65 (max grad diff 8.1e-9);
+ independent test_ce_bge_independent.py 12/12 (DDP grad diff 1.5e-11).
+
+Verified in source (runtime / quality correctness first)
+ Model: XLMRobertaForSequenceClassification from the pinned offline snapshot only (weights SHA/size,
+  config xlm-roberta 12L/768/12H/3072/vocab 250002/514 positions/type_vocab 1/num_labels 1, BOS 0
+  EOS 2 PAD 1); missing, mismatched AND unexpected keys must be empty, so the pretrained scalar head is
+  loaded, never re-initialized; all parameters trainable; eager attention; non-reentrant gradient
+  checkpointing with RNG preservation. No pooler is used by the class, all parameters receive
+  gradients, so DDP (find_unused_parameters False) is correct.
+ Packing (fresh XLM-R fast tokenizer, CPU prepare only): per review head/tail 68 + 4 internal SEP <= 344
+  (>= 4 with empty reviews), boundaries verified; product head 160; pair <s> Q </s></s> D </s> <= 508
+  active, padded to 512, attention mask only, NO token_type_ids, no BERT/E5 arrays reused; tokenizer
+  proof checks fast, vocab 250002, special IDs, 4 pair specials, exact template and all-zero segments.
+  Independent test confirms the 344+160+4 = 508 boundary layout and the head/tail split.
+ Rank pack: same canonical frozen S/W/C pack; full first100 recomputed (float64, stable) and fit top32
+  prefix checked; sparse ranks in [-1, 799] never clipped; word/category exact permutations; BGE
+  shortlist = first100[:, :50] fixed; dev/test pools/ranks re-derived against the frozen parent inputs.
+ Negatives: within fit first50, drop own gold and content-identical products, first 32 eligible, 7
+  distinct at seed 42, >= 7 required; no dev/audit-label exclusion; re-derived and compared at load.
+ Incumbent: exact .7395 recipe (SHAs, fingerprint, dual 2 / query 0) validated by the frozen parallel
+  engine loaded from a hash-closed source tree; per-candidate scores = sum of weighted terms;
+  recall recomputed exactly (1e-12) at prepare AND at GPU load.
+ Portability: GPU loaders read only the sealed prepared dir (every file size+SHA, fingerprint, code and
+  plan SHAs) plus the explicit model dir; original Windows paths are never dereferenced on GPU.
+ Training: exactly 2 ranks, 250 attempts x 64 queries; rank r takes queries r, r+2, ...; 32 one-query
+  8-pair micro-batches per rank, loss/32, no_sync on all but the last, DDP rank average -> exact
+  64-query grouped softmax mean (independently confirmed to 1.5e-11); fresh AdamW 2e-5 / wd .01, clip
+  1, 25-step warm-up then linear to 0 at 250, scheduler only on applied steps; GradScaler skip
+  detected by scale drop, attempt consumed, 8 consecutive skips -> error; cross-rank equality of
+  applied flag and scale asserted.
+ Benchmark/reset: 3 real training attempts (>= 1 applied) + 3 inference cycles, then the DDP model is
+  rebuilt from the snapshot, pristine hash compared across ranks, fresh optimizer/scaler/scheduler,
+  seeds reset; resume only afterwards. Budget = cold once + max(last two) x (remaining - 1) + remaining
+  planned inference pairs / min measured rate + 900 s, including the full accepted test.
+ Resume: last.pt (rank 0) holds model/optimizer/scheduler/scaler/state and ALL ranks' RNG states
+  (all_gather), restored per rank; saves every 25 attempts and at phase transitions; BudgetStop restores
+  the pre-attempt RNG; elapsed carried in runtime_budget.json.
+ Trials/selection: dev scored at epoch 0 (pristine) and after epoch 1; 8 trials epoch-outer/
+  weight-inner [0,1,2,4]; every weight 0 must equal .7395 exactly; earliest max; strict gain only;
+  both evaluations complete before selection; best checkpoint and dev scores hashed.
+ Export: test scored only if accepted, with the selected checkpoint loaded on both ranks; top-50 and
+  fused parent600 NPZs with byte-identical dev/test configs binding incumbent, rank pack, tokenizer
+  proof, packing, selection, counters; outside-50 incumbent scores unchanged.
+
+Findings (no correctness blocker)
+ [BG1][A, launch precondition] The strict "no unexpected keys" load aborts if the real checkpoint
+  contains tensors the class does not define (e.g. pooler weights). A tiny XLM-R classifier has no
+  pooler/position_ids state keys and transformers ignores non-persistent buffers, so this is probably
+  fine, but only the real file can prove it. Before launch the PM should compare the tensor NAMES in the
+  local model.safetensors header with the class state_dict keys (metadata only) to avoid an abort after
+  the CPU preparation.
+ [BG2][A, runtime cost] Several fail-closed checks run on rank 0 only (weight-0 baseline, selection
+  validation, export). A failure there leaves rank 1 waiting in the next collective until the NCCL
+  timeout. Results stay correct; set a short process-group timeout or broadcast an error flag.
+ [BG3][A, runtime] Every training and inference pair is padded to 512 with eager attention (as
+  declared); length-trimmed batches would be cheaper. The benchmark gate measures the real cost.
+ [BG4][A] A forward fp16 overflow producing non-finite logits raises code 6 (abort) instead of a
+  recovered AMP skip, as declared in the plan.
+ [BG5][A] Product text is common.product_text (same formatting as earlier models).
+VERDICT (fa939dc7..., plan 409cbbd3...): READY from the independent correctness review, with BG1 as a
+ recommended pre-launch metadata check. No blocking finding.
+
+BG1 DISPOSITION, 2026-11-23: RESOLVED (pre-launch metadata check passed; source unchanged).
+ output/kaggle_20261123/bge_assets/model_header_verification.json d45ad6e16062a56776939ed66a3d8357b7bdf30aaa7e7432d27b6cf8d453f29e
+ (reviewer read its fields only): pinned model/revision/weights SHA ced967c4... / 1,112,206,140 bytes;
+ header 24,352 bytes (24,360 read, SHA a5623889...), metadata_only, weights not downloaded, no
+ inference. 202 header tensors vs 201 class state_dict keys: missing [], shape mismatches [], the only
+ extra is roberta.embeddings.position_ids, a declared non-persistent int64 buffer (1x514) that
+ transformers drops from unexpected keys; unexpected PARAMETER keys []. Root's synthetic real
+ AutoModelForSequenceClassification.from_pretrained fixture with that buffer reports loading_info
+ missing 0 / unexpected 0, so the source's strict check passes without any filter or re-init change.
+ Source gpu_ce_bge_rank.py still fa939dc7... (re-hashed).
+VERDICT (fa939dc7..., plan 409cbbd3...): READY. No blocking finding; packager review pending separately.

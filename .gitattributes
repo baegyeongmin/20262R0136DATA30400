@@ -4,3 +4,4 @@
 *_AMENDMENT.json -text whitespace=cr-at-eol
 *.sh text eol=lf
 *_USE_POLICY.json -text whitespace=cr-at-eol
+*_DECLARATION.json -text whitespace=cr-at-eol

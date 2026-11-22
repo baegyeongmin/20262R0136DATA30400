@@ -1,4 +1,14 @@
-VERIFIED NEW BEST + TWO LIVE GPU JOBS - 2026-11-23 KST
+CURRENT VERIFIED STATE - 2026-11-23 05:00 KST
+- Official public best remains0.75183 (submission58736341), target0.9 not achieved.
+- Continuationv3 COMPLETE/accepted: selectedadditionalepoch2 devpoolR10 .6845/fullR10 .6825, versus parent .6545/.651. Selectedoutputs being selectively collected; reviewed controller waits finalLargePMdecision before exactlyone4weightaddition. No continuationpublicsubmission yet.
+- Largequeryv2 running epoch3,720/750applied,0skips/replay0. Reviewed Largewatcher may submit exactlyone strictdevgain; continuationcontroller creates CSV only, manualPMsubmission remains required.
+- Canonical frozen S/W/C K100rankpack COMPLETE; input splitproof/38parentfiles/33sourcebindings verified, no goldinjection/heldoutfiltering. Unique6.29GBarchive untouched.
+- BGEbase nativeXLMR privatepreparev1 completed but actual portableload caught dtype-sensitive labelhash mismatch. No BGE quality/modelweightacquisition/GPUjob occurred. Sourcea0a98747 fixes serialization by preserving originalsealed labeldtype;66selftests+12independent PASS; plan409c unchanged. Originalsource/manifest/request preserved; freshfullv2 CPUprepare underway, never relabeloldpayload.
+- BGEpackager6b65315e independently READY;56syntheticsPASS. Privateupload/actualGPUlaunch pending verifiedv2 payload. Newcollector and deliveryrunner being implemented separately. FreeGPUquota14.116h at04:57KST, paidFalse; at mosttwo simultaneous runningkernels.
+- Structural coverage diagnostic only: frozenBase50 + incumbentoriginaltop10 union covers .88 dev; frozenincumbenttop100 covers .9615. Separate broadercandidate experiment feasibility underway; no existingfrozenprotocol changed or modelqualitysearch run.
+- VisibleHERDR4: packager/fixregression, independentreview, BGEcollector, broaderLargefeasibility. Internalhelper implements CPU BGEdeliveryrunner. PMowns hashes/privacy/quota/run/submission/cleanup.
+
+HISTORICAL SNAPSHOT - VERIFIED NEW BEST + TWO LIVE GPU JOBS
 - Official Kaggle public0.75183, submission58736341 COMPLETE; previousbest0.71819, gain0.03364. Authenticated API verified; downloaded serverCSV SHA equalslocal d0e84f6ec7458a7aeaac3378d306170dcdf128b7daea870b58cb592a3fd6716c.
 - Delivery output/submission_20261123/2025320605_final.csv;19858release-orderrows/10distinctvalidcatalogIDs. Target0.9 NOTachieved.
 - Frozen16grid selected dev0.7395, dualweight2/queryfull0, all originaleightweights unchanged. Recipe23f8678a05e3e78784b4ce619b1b643c92744a84e4584e2205aad52bd19d2248. Exactlyonepublicsubmissionforthiscohort; noaudits/test/publicweighttuning.

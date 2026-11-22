@@ -1,0 +1,68 @@
+PM CONTINUE RUNNER DELIVERY - final-delivery (HERDR w10:p5) - 2026-11-23 KST
+Owns ONLY: run_dual_continue_fusion.py (NEW) and this note. Consumer, plan, collector and all models are frozen and unchanged.
+No network, waiting, model, job, real data, grid, test or submission. The runner writes the CSV only;
+the PM submits manually after review (the consumer plan allows no automatic submission).
+
+FROZEN SHA256
+  run_dual_continue_fusion.py                 d7c5d1dee73502b61b9f506656df8f43cabe6bf7675c696f9a382177c5a5caac
+  pins (all checked before any work):
+    gpu_dual_continue_fusion.py (consumer)    b6088c3e8d408d9df607cff2c42fc390c6623a85e86e8cebd120a164feaf6e45
+    GPU_DUAL_CONTINUE_FUSION_PLAN.json        6025d27a912dd4c848b002a4950cdb708f948a2d07b1c8cf176f9395fa3e1780
+    collect_kaggle_dual_continue_result.py    74f92815104f48088387fae48bac0f99b704aaf627c851b974a9d91136f4c698
+    run_large_dense_fusion.py                 fe32c6ba0155711d9a805accc9e6a67855134882da2a5f53274ed55c73bcdd23
+    output/kaggle_20261123/dual_continue_launch_binding.json  1b11c430961f3761a4f856731583e5451e6ebbcd04ccae00c270b3d0d3250ae5
+  plus consumer.binding() over its own frozen dependency list.
+
+USAGE (PM only, after every input below exists)
+  .venv/Scripts/python.exe -B run_dual_continue_fusion.py run        # fixed defaults; out gpu_runs/continue_e5_kaggle_v1
+  OMP_NUM_THREADS=1 .venv/Scripts/python.exe -B run_dual_continue_fusion.py self-test
+  -> {"checks": 32, "network_executed": 0, "real_grid_executed": 0, "real_test_executed": 0, "self_test_passed": 1}
+  Real defaults today -> {"error_code": 3, "stage": 2}: the Large PM decision does not exist yet; nothing created.
+  Default inputs: cohort gpu_runs/parallel_e5_kaggle_v1; Large decision gpu_runs/large_e5_kaggle_v1;
+    parent output/kaggle_20261123/collected/e5_dual; query output/kaggle_20261123/query_completed/e5_query_full
+    (the actual directory, whose selection SHA b3339050 matches the use policy); Large output/kaggle_20261123/collected/e5_large_query;
+    CONT output/kaggle_20261123/collected/e5_dual_continue.
+
+FLOW
+  1 binding (pins above).
+  2 Large decision, MANDATORY in every branch: pm_receipt.json flags, Large-runner policy binding, and the incumbent
+    re-derived by the frozen run_large_dense_fusion.incumbent from the cohort with parent + query dirs, which must
+    equal pm["incumbent"]. No public-score choice; the consumer later takes the accepted Large fusion, else the prior cohort.
+  3 continuation, re-validated LOCALLY (the accepted flag is never trusted alone): launch_receipt() == pinned binding;
+    the collection receipt (collector source 74f92815, kernel <binding>/3, launch SHA, COMPLETE, accepted ==
+    grid-eligible, exact file set, consumer extras, manifest SHA); every file re-hashed against receipt and manifest;
+    the frozen collector's producer_complete (2 epochs / 500 attempts / done / history 0,1,2 / earliest strict /
+    warmstart / parent / mining receipts); accepted: export_proof == the recorded selected-config fingerprint.
+    EXACT Main lineage: identity.parent selection/manifest SHA == local parent files == launch binding.
+    NEGATIVE (completed, no own-epoch0 gain): pm_receipt only (continuation_eligible=false, consumer_called=false,
+    new_grid_executed=false, test_exported=false). Consumer, grid and test are NOT called.
+  4 accepted only: the Main parent best_encoder.pt and best_products.npy must exist and match the parent manifest.
+  5 ONE frozen-consumer 4-trial dev (fixed argv; triples derived by the consumer). Recipe validated: consumer
+    validator, 4 trials, grid, plan, decision SHAs, incumbent mode follows the Large decision, strict-gain flag.
+  6 test only if accepted.  7 prediction receipt + official 19858x10 CSV validation.
+  All observed files are re-hashed unchanged before pm_receipt.json (no overwrite).
+
+EXACT MISSING PARENT FILES (initial f98 collection did not fetch them; f98 unchanged)
+  output/kaggle_20261123/collected/e5_dual/best_encoder.pt     size 435631245 (manifest-recorded)
+  output/kaggle_20261123/collected/e5_dual/best_products.npy   size 153600128 (manifest-recorded)
+  The consumer's parent_record byte-checks both. The runner reports them (parent_files_missing=2, error 3) and never
+  bypasses. The future watcher or root downloads ONLY these two, and ONLY after the continuation is ACCEPTED; they
+  must match the existing parent checkpoint_manifest.json records.
+
+TESTS (synthetic; a REAL frozen collector collect() writes the continuation collections, via a fake backend)
+  Accepted and rejected (opportunistic --consumer-files) collections validate; flipped accepted flag (3) and edited
+  history (7) reject; 5 collection-receipt tampers; hidden consumer-files receipt (3); tampered best_dev; wrong
+  parent, and each lineage half alone; stale binding pin; FORGED consistently re-signed manifest+receipt around an
+  incomplete run (only producer_complete rejects it, 4); parent extra files missing / tampered / one missing;
+  run() negative branch writes only pm_receipt with no consumer call; accepted branch with missing parent files
+  stops before the consumer; accepted fusion -> dev+test once; rejected fusion -> dev only; overwrite refused;
+  incumbent-mode/decision mismatch; outside gpu_runs refused; missing Large decision (3); consumer argv parse.
+  Mutants: 9 tried, 8 killed. 1 equivalent survivor: the explicit incumbent-mode check, implied by the
+  decision-equality check plus the consumer's own validator.
+
+LIMITATIONS
+  - consumer.validate_recipe, consumer dev/test execution and CSV validation are mocked in the runner self-test.
+    They are covered by the consumer's own suite; the runner was not run on real data.
+  - The negative branch binds the Large decision and cohort incumbent but does not run the consumer's full
+    decision()/parent_record, because those need the two parent files that a negative branch never downloads.
+  - No collection watcher or automatic download; no submission.

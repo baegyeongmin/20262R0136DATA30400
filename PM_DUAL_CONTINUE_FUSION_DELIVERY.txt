@@ -1,0 +1,167 @@
+DUAL CONTINUATION FUSION DELIVERY -- 2026-11-23
+STATUS: SOURCE READY; SOURCE/PLAN FROZEN FOR REVIEW. NO REAL GRID OR JOB RUN.
+
+FROZEN HASHES
+gpu_dual_continue_fusion.py
+b6088c3e8d408d9df607cff2c42fc390c6623a85e86e8cebd120a164feaf6e45
+GPU_DUAL_CONTINUE_FUSION_PLAN.json (unchanged after PM declaration)
+6025d27a912dd4c848b002a4950cdb708f948a2d07b1c8cf176f9395fa3e1780
+Approved run_large_dense_fusion.py
+fe32c6ba0155711d9a805accc9e6a67855134882da2a5f53274ed55c73bcdd23
+Continuation producer gpu_e5_dual_continue.py
+d7b44384521a9118a8b897538d57e33979de804fe9470a26712456ab3177fad9
+Producer plan GPU_E5_DUAL_CONTINUE_PLAN.json
+369de5379750d5515ad9dbc9e272c5dfc079829c829504f0506ada8952e6f5b1
+Frozen original core
+ae389ddf8688de681c15f519a793abdddd1b15405858186699c272bf3161c928
+All other dependency digests are enumerated in the frozen fusion plan and checked
+against actual source bytes before use. No frozen dependency was edited.
+
+POLICY / IMPLEMENTATION
+Require the COMPLETED Large PM decision; missing/inconsistent decision aborts.
+Accepted Large fusion -> exactly its sealed incumbent weights. Otherwise use
+the sealed first dual+query cohort under its existing accepted/rejected policy:
+accepted cohort recipe, or frozen eight after a rejected cohort. No omission or
+public-score choice. Original main dual checkpoint/products/selection/manifest
+must match the continuation's parent proof, even if its fusion weight is zero.
+
+Only new RRF term is continuation, with exactly [0,1,2,4], offset30, earliest tie.
+All incumbent weights remain fixed;0 must reproduce its recorded dev R10 EXACTLY.
+Accept only strict gain. Continuation must independently have completed two more
+epochs/history0,1,2 with500-horizon schedule, earliest selected epoch1/2 strictly
+above actual fresh warmstart0, done progress and matched parent/mining/parity/
+checkpoint/vector/score receipts. No audit, public tuning, training or GPU work.
+
+Current public .75183 and continuation warmstart .6545 were supplied by PM after
+the declaration; neither was independently measured here or hardcoded into this
+consumer. Actual receipt/recipe values determine the gates. Future continuation
+trained-dev results do not change the grid, policy, source or frozen plan.
+
+EXECUTED TESTS
+  python -B final_project/gpu_dual_continue_fusion.py self-test
+Final exit0:
+  {"checks":42,"model_loaded":0,"network_used":0,"real_grid_executed":0,"real_test_executed":0,"self_test_passed":1}
+  python -B final_project/gpu_dual_continue_fusion.py --help
+CLI parsed successfully. Python AST/JSON syntax and byte SHA checks passed.
+Actual local interpreter was Python312; PYTHONPATH used
+final_project/.venv/Lib/site-packages. No dependency install or network call.
+
+Synthetic coverage: pinned plan/old-grid rejection; real original and continuation
+producer writers (parity, selected-parent validation, selection_for, save_npy,
+export_scores, write_manifest) on tiny fabricated arrays; exact parent proof;
+missing selected/mining/test artifacts; wrong parent/progress/horizon/earliest
+epoch; re-signed wrong kind/source/plan/core/type/parent score metadata; dev/test
+config equality and actual load_extra alignment/pad math; four ordered trials,
+zero-weight reproduction and earliest ties; synthetic full dev/test CSV sealing,
+byte-identical official filename, overwrite rejection, re-signed recipe tamper;
+Large/cohort incumbent weight preservation; mandatory Large decision and its
+ineligible/rejected/accepted branches. Old incumbent-provider verification was
+mocked in targeted branch tests; no real prior run or model quality was tested.
+
+EXACT CLI (RUN FROM final_project; PLACEHOLDERS, NOT EXECUTED)
+  python -B gpu_dual_continue_fusion.py --data-dir DATA --pool-run POOL --words-run WORDS --category-run CATEGORY --ce-scores CE_DEV --ltr-scores NN_DEV --e5-scores E5_DEV --tree-scores TREE_DEV --addition-scores OLD_LORA_DEV --selection-receipt OLD_LORA_PROBE_JSON --base-fusion-run SIX --seven-fusion-run SEVEN --eight-fusion-run EIGHT --incumbent-run gpu_runs/parallel_e5_kaggle_v1 --large-fusion-run gpu_runs/large_e5_kaggle_v1 --large-dir LARGE_RESULTS --parent-run MAIN_V3_RESULTS --query-full-dir QUERY_RESULTS --continue-run CONTINUE_RESULTS --run-dir gpu_runs/dual_continue_fusion_v1 dev
+
+Test uses the identical command with terminal test and only the five score-path
+values CE/NN/E5/TREE/OLD_LORA changed to their test exports. Every recipe/result
+directory stays unchanged. Old addition-scores denotes the ORIGINAL query LoRA,
+not the new full shared continuation. Do not pass inherited --dual-scores/
+--query-full-scores/--large-scores triples: this consumer derives them from the
+mandatory verified decision/directories and rejects manual triple overrides.
+Default chunk64; CPU numerical libraries limited to4 threads. Output run must
+be isolated, outside source directories/cache/output/models and prior runs.
+
+REQUIRED LOCAL CONTINUATION FILES -- ACCEPTED CASE ONLY
+CONTINUE_RESULTS must contain checkpoint_manifest.json plus ALL19 REQUIRED:
+  identity.json
+  plan.json
+  parent_receipt.json
+  benchmark.json
+  budget_estimate.json
+  environment.json
+  progress.json
+  selection.json
+  warmstart_comparison.json
+  warm_fit.npy
+  negative_pool.npz
+  negative_pool.json
+  best_encoder.pt
+  best_products.npy
+  best_dev.npy
+  dev_pool_scores.npz
+  test_pool_scores.npz
+  dev_export.json
+  test_export.json
+These are byte-checked against the producer manifest; NPY header shape/dtype/size
+and negative-pool shape/range are checked. Weight bytes are streamed for SHA,
+never loaded as a model. No parent/new last.pt or optimizer is required.
+
+Collector integration: PM explicitly chooses --consumer-files only for a COMPLETED
+ACCEPTED continuation. Besides normal accepted metadata/scores/best_dev, that
+adds best_encoder.pt, best_products.npy, warm_fit.npy and negative_pool.npz.
+Consumer REQUIRED is intentionally unchanged. The selective collector is owned
+by final-delivery; its final approved hash/tests are a separate delivery, not a
+new dependency or amendment to this plan. Its reported56 tests were not run here.
+
+NEGATIVE COMPLETION: collect metadata only; do NOT request --consumer-files,
+download selected scoring/model/vector assets for fusion, or run a new dev grid
+or test export. Retain the completed negative collection/selection receipt.
+This consumer is an eligible-positive scorer, not a negative-result controller:
+direct invocation on metadata-only rejected results fails closed before search
+(possibly missing-file error3); it does not create an omission/fallback recipe.
+PM must gate invocation by the collector's completed accepted/grid-eligible flag.
+
+OTHER LOCAL FILES / PREREQUISITES
+1 MAIN_V3_RESULTS: checkpoint_manifest.json, selection.json, identity.json,
+  epoch0_comparison.json, best_encoder.pt, best_products.npy, best_dev.npy,
+  dev_pool_scores.npz and test_pool_scores.npz. The first cohort verifier consumes
+  selection/parity/scores/manifest; this new parent binding ALSO needs actual
+  selected original weight/product/dev files. A metadata-only main collection
+  is insufficient. Parent manifests/bytes must be exactly those consumed by
+  continuation; no local re-signing, reserialization or latest-version substitute.
+2 QUERY_RESULTS: selection.json, epoch0_comparison.json, checkpoint_manifest.json,
+  dev_pool_scores.npz, test_pool_scores.npz and best_dev.npy when accepted. Supplied
+  source dirs must exactly match the original cohort PM receipt. The frozen use
+  policy requires its previously eligible query and exact selection digest.
+3 First cohort run: pm_receipt.json, recipe.json, dev_receipt.json; if accepted,
+  prediction_receipt.json and both prior CSV names, with their recorded SHA.
+  Rejected cohort still requires its explicit sealed recipe/decision, no omission.
+4 Large PM run: pm_receipt.json ALWAYS. If a Large grid ran, also recipe.json and
+  dev_receipt.json. If fusion accepted, prediction_receipt.json and both CSV names
+  must hash-match. Missing Large decision always aborts; no public-score fallback.
+5 LARGE_RESULTS: checkpoint_manifest.json plus the frozen runner's completed-source
+  inputs. Ineligible Large: selection.json, epoch0_comparison.json, identity.json,
+  environment.json, anchors/derivation.json (no vectors/scores). Eligible Large:
+  selection.json, epoch0_comparison.json, anchors/derivation.json, best_dev.npy,
+  dev_pool_scores.npz, test_pool_scores.npz. Large model weights are not needed by
+  its frozen score consumer. Do not inflate negative Large collection.
+6 Original frozen eight inputs: SIX/SEVEN/EIGHT recipe.json+dev_receipt.json,
+  EIGHT prediction_receipt.json, original LoRA probe receipt, both split exports
+  for CE,NN,original tree,frozen E5,original LoRA; parent600 pool.json and both
+  pool NPZs; verified words3/category models, vectors, alignments and manifests
+  required by the existing loaders. Reuse the frozen baseline preflight inventory
+  in run_kaggle_dual_fusion.py; no model/feature rebuilding occurs here.
+7 Provided release DATA/catalog.json,train_gold.json,test_queries.json are loaded
+  only inside runtime Python for same dev labels and final test order/IDs. No
+  audit evaluation or token NPZ/raw review logging. Fusion does not require the
+  original numeric-token ZIP, parent optimizer,9GB LTR fit/dev feature maps,
+  fresh E5 inference or any additional dataset. Never print data rows or IDs.
+8 Keep frozen source/plan/use-policy dependencies and their transitive old
+  consumers available exactly as bound. Imports do not launch model experiments.
+
+OUTPUTS / LIMITS
+Dev: NEW_RUN/recipe.json,dev_receipt.json, all4 trials, immutable incumbent and
+continuation proofs. Accepted test only: predictions.csv,2025320605_final.csv
+(byte-identical),prediction_receipt.json;19858 release-order rows,10 distinct
+valid items, official header. Existing outputs are never overwritten. Consumer
+does not submit; at most one dev-selected submission for this cohort is PM policy.
+
+This is CACHED-SCORE fusion, not full model inference. All actual score/vector/
+weight/hash/order/data verification and dev/test/public quality remain unmeasured
+by this agent; only fabricated fixtures were processed. No actual grid, test,
+network, collection, model, GPU, submission or commit was run for this delivery.
+Repeated dev selection is biased. No improvement/public0.9 claim. Real runtime/
+RAM is unmeasured; model assets add I/O, not a model-forward computation. Local
+integrity proofs assume PM-trusted artifacts, not publisher authentication.
+No known source blocker; independent review and complete eligible local assets
+are prerequisites. Only this new delivery note was added for this follow-up;
+consumer/source plan and all frozen dependencies remain unchanged. STOPPED.

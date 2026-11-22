@@ -1,0 +1,212 @@
+CE L12 CONDITIONAL DELIVERY -- preparation only; PM has not authorized a run.
+Owned files: GPU_CE_L12_PLAN.json, gpu_ce_l12_rank.py, this delivery note.
+Status: preparation source complete;52 synthetic CPU checks pass; source/plan
+preserved at the ready hashes below. No real preparation or run authorized.
+
+RANK PACK CONTRACT -- ROOT GENERATES THIS SEPARATELY LATER
+The child does not generate missing S/W/C fit ranks, train parent models, run a
+retrieval grid, or substitute E5 arrays. A missing/incomplete pack fails closed.
+All files and arrays are PRIVATE; no IDs/tokens/text/vocabulary may reach logs
+or an LLM. The schema below contains field names and shapes only.
+
+Directory: rank_pack.json plus fit.npz, dev.npz, test.npz. The caller pins the
+EXACT rank_pack.json raw-file SHA in the CPU request. Each file record below is
+{"size": integer_bytes, "sha256": lowercase_hex64}. All hashes use SHA256;
+signature(x) = SHA256(json.dumps(x,sort_keys=True).encode()) from the child.
+Use the child's signature/array_sha helpers rather than a different serializer.
+
+rank_pack.json required fields:
+ version=1
+ kind="frozen_swc_rank_pack_v1"
+ selector=the exact SELECTOR object exported by gpu_ce_l12_rank.py:
+   kind="frozen_swc_first100_v1", weights={sparse:1.0,word:1.0,category:0.25},
+   offset=30,parent_width=600,k=100,fit_top32=32,ties="stable_parent_position",
+   source_sha256=175aa1eee0ebdef1f58a1aeca94b7df884f2352b39b93570f47ed186cf793624
+ candidate_selector_sha256=signature(selector)
+ gold_used_for_generation=false; heldout_labels_used=false; audit_used=false
+ split_proof=EXACT object returned by load_split_proof(original_split_dir)[2]:
+   input_manifest_sha256=56d7ba8bad7f88a61b785dc4349f5d6cd487d26a7147c750f47eba698ace3d65
+   input_fingerprint=5045d483c646806337cfd67950e60d446738384043b62db94448cc3e6233d271
+   seed=42; split_hash=original manifest.e5_meta.split_hash
+   order_sha256={products,fit,dev,test}:signature(each_order.astype(str).tolist())
+   labels_sha256={fit,dev}:child array_sha(original numeric label array)
+   data_hashes=original manifest.data_hashes (catalog/train_gold/test_queries JSON)
+ files={"fit.npz":record,"dev.npz":record,"test.npz":record}
+ source_hashes={source_filename:sha256,...}, including the selector and all
+   S/W/C generation dependencies; each must match incumbent.source_hashes.
+ parent_models={sparse:entry,word:entry,category:entry}, entry exactly:
+   {identity_sha256:hex64,files:[{path:absolute_readonly_parent_file,size,sha256},...]}
+   sparse.identity_sha256=verified parent pool sparse_fingerprint
+   word.identity_sha256=frozen selected word model SHA
+   category.identity_sha256=frozen category manifest raw-file SHA
+   Include all frozen files used to generate the ranks, not just one receipt.
+
+NPZ schemas (allow_pickle=False; exact keys; no labels/text/token arrays):
+ fit.npz: pool,sparse_rank,word_rank,category_rank,query_ids,first100,top32
+ dev/test.npz: same keys except top32 is absent.
+ N: fit16000,dev2000,test19858; catalog size50000.
+ pool: integer[N,600], unique valid catalog positions per row, -1 padding allowed.
+ ranks: integer[N,600]; sparse in[-1,799], word/category in[-1,599].
+ Sparse is the FULL rare/presence union rank from two frozen top400 lists,
+ not a within-pool permutation. Never clip/renumber it. Padding ranks are-1.
+ Word/category ranks must each permute0..(real_count-1); nonnegative sparse ranks
+ must be distinct within the row. This catches malformed fit-rank exports too.
+ query_ids: original split order, must match original numeric split proof.
+ first100: integer[N,100], all valid/nonduplicate, MUST equal swc_first100(pool,ranks).
+ top32 (fit): integer[16000,32], all valid/nonduplicate, EXACT first100[:,:32].
+ The top32 prefix is LABEL-FREE. It is not refilled from deeper ranks. The child
+ later filters own FIT gold/content-identical encoded products and samples7
+ without replacement at seed42. Fewer than7 eligible candidates is an error.
+ Dev/audit product labels never filter fit negatives; no catalog/random refill.
+
+CPU preparation independently compares dev/test pack pools and all three rank
+matrices to the verified frozen legacy retrieval inputs, then recomputes K100.
+It cross-binds S/W/C model identities to that input provenance and rehashes
+parent files after processing. Fit generation remains PM's sealed attestation:
+it is NOT regenerated or claimed verified by running the parents in this child.
+The split_proof's dev-label HASH is alignment provenance, never a retrieval input.
+
+CPU REQUEST CONTRACT -- PRIVATE JSON, raw SHA required by --request-sha
+Exact top-level keys:
+ version=1
+ data_dir:provided course JSON directory
+ split_dir:original verified numeric input directory (input_manifest/order/labels)
+ rank_pack:{manifest:absolute_rank_pack_json_path,sha256:hex64}
+ l12_assets:{directory:offline_L12_asset_directory,metadata:absolute_JSON_path,sha256:hex64}
+ incumbent:{source_dir,source_hashes,recipe:{path,sha256},dev_receipt:{path,sha256},
+   arguments:{dev:{...legacy_input_args...},test:{...legacy_input_args...}}}
+
+incumbent.source_hashes must cover source_closure(source_dir,
+"gpu_parallel_dense_fusion.py"), the frozen module.code_hashes() map, and rank
+pack source_hashes (including JSON plan/amendment receipts). Every local imported
+module must resolve to the verified directory. Parallel engine is pinned to
+42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d.
+The child calls only validate_recipe(), receipt_for(), inputs() and the frozen
+retrieval input loader; it NEVER calls search()/dev()/a grid. Recipe and receipt
+must be the already PM-selected dual+query incumbent under its existing policy.
+An unaccepted recipe is usable only as that policy's exact zero-addition .711
+fallback. No recipe/weights may be chosen after L12 dev results.
+
+arguments.dev/test are the existing frozen parallel inputs namespaces: paths
+pool_run,words_run,category_run,ce_scores,ltr_scores,e5_scores,tree_scores,
+base_fusion_run,seven_fusion_run,addition_scores,selection_receipt plus optional
+dual_scores/dual_selection/dual_parity and
+query_full_scores/query_full_selection/query_full_parity triples. Use matching
+dev/test exports and the selected incumbent's exact source receipts. data_dir
+and chunk64 are set by preparation. Do not invent a missing candidate triple.
+The exact argument namespace is the one used by the frozen parallel engine;
+additional path fields its verified loaders require remain in the request.
+
+L12 METADATA / FRESH TOKENIZER PROOF
+PM must separately stage the pinned PUBLIC asset bytes and metadata receipt;
+no acquisition command exists here. metadata JSON schema:
+ {version:1,model:"cross-encoder/ms-marco-MiniLM-L12-v2",
+  revision:"7b0235231ca2674cb8ca8f022859a6eba2b1c968",files:{...}}
+ files has EXACTLY config.json,model.safetensors,tokenizer.json,
+ tokenizer_config.json,special_tokens_map.json,vocab.txt, each {size,sha256}.
+ model.safetensors: size133469020,
+ SHA1ed84b90cdf3518f76ec9bb93a16f97887eea7c4e7ee5dfb03cc297e394fbbc3.
+ CPU prepare verifies the five small files against the PM-pinned receipt; GPU
+ train additionally verifies weights. Config must be BERT12/hidden384/heads12/
+ intermediate1536/vocab30522/one label/positions>=512/type_vocab>=2.
+ Special IDs: CLS101,SEP102,PAD0,UNK100,MASK103; tokenizer length/vocab30522.
+ Fresh packing: query351 (5 independent69-token head-tail review budgets),
+ product160 head, final separator; true total<=512. Private q_boundaries retain
+ the five actual review boundaries, so literal special IDs inside review bodies
+ do not incorrectly invalidate otherwise faithful packing.
+ No incidental L6 metadata byte-equality is required. No L6/E5 arrays are reused.
+ compatibility.json binds L12 asset SHA/metadata/packing/special IDs/source/plan/
+ exact HF library pins; no vocabulary/token contents are logged.
+
+COMMANDS -- FUTURE PM AUTHORIZATION REQUIRED; NOT RUN HERE
+CPU:
+ .venv/Scripts/python.exe -B gpu_ce_l12_rank.py prepare --request REQUEST.json
+   --request-sha RAW_REQUEST_SHA256 --output NEW_PRIVATE_PREPARED_DIR
+CPU output is sealed prepared.json + documents/fit/dev/test/order NPZ,
+incumbent_dev/test NPZ, compatibility/incumbent/model_metadata JSON. The manifest
+binds source/plan/request/rank-pack/data/split/order/parent/model/tokenizer proofs
+and every file's size/SHA. Repeated preparation into a nonempty root is refused.
+
+GPU (two free T4s; explicit command only):
+ torchrun --standalone --nproc_per_node=2 gpu_ce_l12_rank.py train
+   --input-dir PREPARED_DIR --prepared-sha RAW_PREPARED_JSON_SHA256
+   --model-dir OFFLINE_L12_SNAPSHOT --run-dir NEW_RUN --max-seconds 14400
+CE_L12_MODEL_DIR is also accepted. The offline directory needs the six verified files; its basename is
+not an identity check because exact metadata/file hashes bind it.
+Pins: transformers4.57.3,HF-hub0.36.2,tokenizers0.22.2,safetensors0.8.0.
+They must be preinstalled; the child never installs. CPU prepare and GPU verify
+the same pins. Parent legacy CPU helpers also need their existing dependencies.
+
+TRAINING / SELECTION / BUDGET
+One epoch =250 QUERY-BATCH ATTEMPTS,64 queries/attempt,8 pairs/query. DDP2 ranks:
+one8-pair group/GPU/microstep,32 accumulation steps; group-local softmax CE.
+All pretrained classifier parameters train; fresh AdamW2e-5/wd.01/clip1;
+25 warmup updates then linear250-update horizon,FP16/checkpointing. A normal
+GradScaler skip consumes the batch without makeup and does not advance LR.
+attempted/applied/skipped are explicit; updates is an alias for APPLIED only.
+Loss nonfinite is an error. Eight consecutive skipped attempts is the declared
+persistent-failure threshold. DDP verifies applied/scale agreement across ranks.
+
+Before model quality evaluation,3 actual training benchmark attempts and3
+end-to-end inference cycles (fit pairs only) exercise real packing/transfers,
+score serialization and two-T4 execution. Benchmark-only inputs pad to512 as a
+compute upper bound. At least one Adam step must apply to establish optimizer
+allocation; isolated skips are allowed/reported. Reload pristine/hash-check and
+reset optimizer/scaler/scheduler/RNG afterwards. Gate elapsed + cold once +
+max(last2)*249 remaining attempts +2385800/min_inference_rate +900s <=14400s.
+Remaining planned pairs account for already evaluated phases on resume, with
+full accepted test still reserved. No batch/K/split/epoch search or silent shrink.
+
+Evaluate epoch0 and1 with fixed K100. Selection is earliest strict maximum FINAL
+parent600 fused devR10 at fixed new RRF weight1, never standalone CE R10. Accept
+only strict incumbent gain. Epoch0 can win, but both epochs' protocol must finish.
+Test is scored only after acceptance. Incumbent/old CE remain outside100 fallback.
+last.pt seals model/optimizer/scaler/scheduler and per-rank RNG plus counters;
+score caches bind checkpoint parameter identity. All logs/errors are numeric.
+
+EXPORT CONTRACT
+dev_scores.npz and accepted test_scores.npz: EXACT standard fields pool,scores,
+query_ids,model_sha256,checkpoint_sha256,data_hashes_json,scoring_config_json.
+They contain K100 relevance logits. fused_dev_scores.npz/fused_test_scores.npz
+contain parent600 fused scores.
+Padding in fused pools is -inf. No CSV or submission command exists.
+Config kind=ce_l12_fixed_rrf_addition; fused kind=ce_l12_fixed_rrf_fused.
+Within each kind dev/test config is byte-identical. It binds selected checkpoint,
+new source/plan/prepared SHA, L12 weight identity, tokenizer proof, packing,
+incumbent engine/recipe/receipt/fixed weights/input receipts, selector/rank-pack,
+split/order/data hashes, selection receipt and attempted/applied/skipped counts.
+Consumers must preserve all of those identities and fixed weight1.
+
+LIMITATIONS / EXECUTION BOUNDARY
+No real PM rank pack or L12 assets were consumed. The live frozen-incumbent CPU
+adapter was inspected against source but has not assembled real inputs here.
+GPU DDP/FP16 memory, NCCL behavior and end-to-end runtime remain UNMEASURED;
+actual two-T4 benchmark must pass. No model quality gain is claimed. Only source
+and synthetic CPU fixtures were used; no audit/test/model/GPU/network job,
+download, install, real grid, submission or commit was run. Existing frozen
+sources/plans/models remain unchanged. PM alone authorizes future actions.
+
+FINAL VALIDATION / HASHES
+ Source gpu_ce_l12_rank.py SHA256:
+ e21019535c8f431e241ed1b66327449c1b1d72528a53876838fa15a37b2eb7f4
+ Plan GPU_CE_L12_PLAN.json SHA256:
+ ea7d75749ea2b7913e47607f969481bba36556ac30cf0fa6fb0315de18cf4b56
+ Executed from final_project:
+ .venv/Scripts/python.exe -B -W ignore gpu_ce_l12_rank.py self-test
+ Result:52 checks passed,max_gradient_difference2.87545844912529e-08.
+ Includes synthetic full CPU prepare/load roundtrip, real split-proof loader on
+ fabricated files, selector ties/prefix/bounds, duplicate-negative exclusion,
+ held-out-label invariance of sampling, grouped/DDP gradient arithmetic,
+ tiny random BERT pretrained-head loading seam, missing-head rejection,
+ dropout/Adam/scheduler/RNG resume, recovered AMP overflow bookkeeping,
+ selection/fixed-weight fusion/export identity/tampering and invalid CLI no-write.
+ Syntax/AST checks passed: exact plan/model/protocol pins; two from_pretrained
+ calls both local_files_only; no network/download/grid calls; seven frozen base,
+ large and legacy CE/fusion artifact hashes unchanged. No CLI test artifact remains.
+ Actual NCCL/FP16/T4 execution and real frozen-incumbent adapter use remain
+ untested. Root must supply the rank pack, assets and preselected recipe first.
+
+NARROW PRE-RUN INTERFACE CORRECTION
+ Sparse rank bound now reflects the canonical full top400+top400 union.
+ Synthetic627/799 accepted;800 rejected. Word/category permutation rules,
+ source42d07..., plan/protocol/K/negative sampling remain unchanged.

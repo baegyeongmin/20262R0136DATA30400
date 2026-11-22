@@ -1,0 +1,150 @@
+S/W/C RANK PACK GENERATOR -- SOURCE READY, REAL INFERENCE NOT RUN
+Owned files: prepare_swc_rank_pack.py and this note. Existing models/sources,
+archives, submitted files and selected cohort remain read-only.
+
+VALIDATION
+ .venv/Scripts/python.exe -B prepare_swc_rank_pack.py self-test
+ Result:51 CPU checks passed; network=false,real_inference=false. Includes
+ actual local code-only binding positive/negative checks, no real data inference.
+ Covers exact consumer load_rank_pack roundtrip (fabricated counts), complete
+ NPZ schemas, first100/top32/stable ties, sparse627/799 acceptance and800
+ rejection, padded ranks/permutations/duplicates, model-file mutation, source
+ request hash, traversal/output/no-overwrite gates, mandatory parent-file seal
+ before any loader, and semantic top32 tampering with rehashed NPZ/manifest.
+ An AST check rejects calls to fitting, gold_indices, model downloads or grids.
+ Consumer's current sparse-bound amendment is required and is SHA-pinned by PM
+ in the request; no old fixed consumer SHA is silently accepted/substituted.
+
+SOURCE SHA256
+ prepare_swc_rank_pack.py:
+ 93f8cc30db278a4bba3f09b4d9eafaf4305124b4eefef5d394db82aef3486649
+ Supersedes585c after PM-approved selector source-filename binding correction
+ and explicit dynamic legacy source coverage. Selector175aa binds
+ gpu_postrank_subset.py, not gpu_retrieval_fusion.py (fd8bb771...). All parent
+ source bytes already matched their frozen metadata; no parent/math changes.
+
+RETAINED ASSET INVENTORY -- FILENAME/SIZE/METADATA ONLY
+ All necessary selected parents are LOCAL:
+ gpu_runs/words_nov20_v1/{best.pt,fit_manifest.json,selection.json,
+   prediction_manifest.json,products.npy,dev_vectors.npy,test_vectors.npy,
+   dev_retrieval.npz,test_retrieval.npz,alignment.npz,cache/index.joblib,...}
+ gpu_runs/category_nov19_v1/{manifest.json,alignment.npz,products.npy,
+   query_dev.npy,query_test.npy,models/query_vectorizer.joblib,
+   models/query_support.npz,models/query_dual.npy,...}
+ gpu_runs/sparse_nov19_v1/{sparse.json,sparse/{rare,presence}_{dev,test}.npz}
+ gpu_runs/postrank_nov20_v1/{pool.json,pool_dev.npz,pool_test.npz}
+ Word selected checkpoint SHA is c3b675d0e4e5e500ea1f1659394569852682ea442b69fbcf8ad89bacf04b840a.
+ Word/category/sparse/pool share original split fingerprint
+ cb4bed9d3887c3fca8b0861354f95f85797e5095ecd3b0ff7bd9135418fdb45d.
+
+ No existing canonical fit600 pool+all3rank pack was found in retained paths.
+ Only NPZ/NPY HEADERS were inspected for the two misleading fit caches:
+ cache/verified_archive_fit.npz: candidates16000x400 plus unrelated private
+ token/label fields; cache/training_pool.npy:20000x74. Neither is used here.
+ output/ltr_recovery_scp/training_features.tar.gz is6290644823bytes. Its small
+ feature_manifest.json has only whole-archive size/SHA, no member index.
+ It was NOT opened, streamed, extracted, copied or downloaded. Existing legacy
+ retrieval archive sidecar lists all selected words/category/parent600 files;
+ no restore/network is needed because these files are already local.
+
+GENERATION / EVIDENCE
+ 1. Verify PM's raw request SHA, approved L12 source SHA, all source closure,
+    approved frozen parallel engine/recipe/dev receipt, original split proof,
+    all data hashes and complete exact parent_files size/SHA map. Parent files
+    are checked BEFORE deserializing checkpoint/vectorizer/model objects.
+ 2. Load selected word checkpoint, selected category query vectorizer/support/
+    dual, immutable products and original sparse retrieval metadata. No model
+    is fitted. The word cache/index.joblib was built by the SAME frozen
+    gpu_expand.build_sparse call on the original provided corpus; it contains
+    its original vectorizer/IDF/documents. No rebuild or sparse fitting occurs.
+ 3. That saved index MUST reproduce BOTH original dev/test rare+presence top400
+    integer retrieval arrays EXACTLY, including original topk/tie behavior.
+    Fresh selected-word/category DEV inference additionally MUST reproduce
+    canonical dev parent600 and all three within-pool rank matrices EXACTLY.
+    Any mismatch aborts: no tolerance, clipping, new tie rule or substitution.
+ 4. Reuse canonical dev/test matrices from gpu_retrieval_fusion.inputs(). Test
+    word/category full-catalog inference is NOT repeated; receipt states this
+    explicitly. Fit-only inference uses the SAME checkpoint/index/category
+    parameters after original-dev equality succeeds. No other model/OOF cache.
+ 5. For FIT, call original sparse_retrieve, learned.encode/retrieve,
+    category kernel_scores+same saved temperature/softmax, category_top and
+    gpu_postrank.build_pool(base400,budget600). Within-pool word cosine and
+    category score_pairs ranks use original gpu_retrieval_fusion helpers.
+ 6. Consumer's exact fixed S1/W1/C.25 offset30 selector yields first100 and
+    fit top32=first100[:,:32]. No positive injection, gold filtering, heldout
+    label exclusion/refill, audit review inference or parent/K/model search.
+    Split gold arrays are read ONLY by original proof loader for their hashes,
+    then deleted; no generation function receives them. Only fit/dev review
+    rows selected by original query order are inferred; audit reviews unused.
+ 7. Before/after SHA checks cover all parent/source/data/split/request/selected
+    recipe receipts. Each NPZ has the exact child schema. rank_pack.json is
+    published ONLY AFTER the real consumer's load_rank_pack passes on a pending
+    manifest; a failure leaves no final rank_pack.json completion marker.
+
+PRIVATE REQUEST SCHEMA -- PM SEALS AFTER SOURCE ACCEPTANCE
+ Exact top-level keys:
+ version=1
+ consumer_sha256:PM-approved CURRENT gpu_ce_l12_rank.py raw SHA
+ source_hashes:{local_source_filename:raw_SHA,...}
+ parent_files:{absolute_readonly_parent_path:{size,sha256},...}
+ data_dir:absolute original provided course JSON directory
+ split_dir:absolute output/kaggle_20261123/split_proof
+ sparse_run:absolute gpu_runs/sparse_nov19_v1
+ words_run:absolute gpu_runs/words_nov20_v1
+ category_run:absolute gpu_runs/category_nov19_v1
+ pool_run:absolute gpu_runs/postrank_nov20_v1
+ incumbent:{source_dir:absolute final_project,
+   source_hashes:source_hashes map covering all required sources,
+   recipe:{path:absolute gpu_runs/parallel_e5_kaggle_v1/recipe.json,sha256},
+   dev_receipt:{path:absolute same_run/dev_receipt.json,sha256}}
+ Additional incumbent arguments used by the L12 preparation can be retained;
+ generator does not execute their score grid, selection or test scoring.
+
+ PM can construct source_hashes with generator.required_sources(consumer),
+ which covers source_closure, the exact selector file, gw.SOURCES and explicit
+ dynamic legacy common/next_words imports, parent module.code_hashes() maps,
+ frozen parallel module.code_hashes() and GPU_CE_L12_PLAN.json digest. Give the
+ same full map to request.source_hashes and incumbent.source_hashes.
+ Metadata-only helper parent_file_plan(request) returns args,grouped_paths;
+ snapshots(p for group in grouped_paths.values() for p in group) constructs
+ EXACT parent_files including files original loaders verify indirectly.
+ Reading/hashing these files is separate from actual inference. No file
+ contents or vocabulary/token/query/catalog values should be printed.
+
+ FUTURE EXACT COMMAND -- NOT EXECUTED; PM AUTHORIZATION STILL REQUIRED
+ .venv/Scripts/python.exe -B prepare_swc_rank_pack.py generate
+   --request PRIVATE_REQUEST.json --request-sha EXACT_RAW_REQUEST_SHA
+   --output output/kaggle_20261123/swc_rank_pack
+
+ Output must not exist and must be below final_project/output. It cannot be an
+ ancestor/descendant of a supplied parent/data/split/request input. Tiny legacy
+ import directories are isolated in a temporary directory and removed; no term
+ caches, index duplicates, full data copies, model exports or archive extracts
+ are produced. CPU arrays stay in memory until the three final NPZ writes.
+ Failures emit only error code/type and source basename/line frames, never the
+ exception string, row contents, IDs, vocabulary or token arrays.
+
+LIMITATIONS / PM DECISIONS
+ Real frozen-parent CPU inference, exact sparse-index reproduction and current
+ cohort adapter have NOT run; they are mandatory gates, not claimed successes.
+ Runtime/working memory are unmeasured. Full fit catalog retrieval is inherently
+ substantial CPU work; no GPU/network/model-download fallback exists here.
+ The original-dev equality may fail on numerical library/tie differences; if so
+ STOP and investigate with numeric-only diagnostics, do not loosen or renumber.
+ Root already created/verified the three small original split_proof files.
+ Sparse ranks preserve original rare/presence union positions0..799, including
+ existing test rank627. Word/category remain within-parent0..599 permutations.
+ BGE consumes this SAME K100 pack with its declared first50 prefix; generator
+ does not change selector K or create a separately tuned BGE candidate pack.
+ SEALED METADATA REQUEST -- completed after root approval; no inference
+ output/kaggle_20261123/swc_rank_pack_request.json rawSHA:
+ fae083e51c3a883ae76a0dec0cc72c18a7ab134da9f6b751227c9df9e2be8961
+ 33 source/plan files;38 unique parent files totaling1375033674bytes.
+ Parent group counts:word16,category14,sparse9 (shared word index counted once).
+ All declared frozen artifacts, model identities, original data hashes, split
+ proof, source maps and before/after snapshots MATCH. Approved consumer SHA:
+ e21019535c8f431e241ed1b66327449c1b1d72528a53876838fa15a37b2eb7f4.
+ Incumbent recipe rawSHAadb516ce84eeba0d978e58b6606861607f636d82afad3bc52affb4bda0318cce;
+ recipe fingerprint23f8678a05e3e78784b4ce619b1b643c92744a84e4584e2205aad52bd19d2248;
+ dev receipt rawSHA81f714395ea7ecec826dac5b8f4ea48f7c69cc03ad45fb44ab70ad7dc798aabe.
+ Status:REQUEST SEALED FOR ROOT REVIEW; NO ACTUAL GENERATION/INFERENCE RUN.

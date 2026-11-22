@@ -1,0 +1,120 @@
+CONTINUATION CONTROLLER -- SOURCE READY, NOT STARTED
+Owned only finish_kaggle_continue.py and this note. No existing source/model/
+data file changed. No real watcher/collection/download/grid/test/submission.
+
+SOURCE SHA256
+ 514b8d54d3ad9cd468c78b07187b21da8e82d6d34be84dee4807d7ebd8afcf98
+
+TESTS
+ .venv/Scripts/python.exe -B finish_kaggle_continue.py self-test
+ C:/Users/pure3/AppData/Local/Programs/Python/Python312/python.exe -B
+   finish_kaggle_continue.py self-test
+ BOTH interpreters:42 synthetic checks PASS; network/grid/test execution0.
+ Actual local source/launch-binding code-only checks pass. No SDK auth/network
+ is instantiated in tests. AST valid; no --submit flag or submission/API call.
+ Production code reuses shared locks/atomic journals/process/CSV validation;
+ it does not copy the existing500-line controller or edit its source/globals
+ in another process. Only this process temporarily binds shared context.
+
+EXACT FUTURE USAGE -- ROOT REVIEW/FREEZE BEFORE EXECUTION
+ & 'C:/Users/pure3/AppData/Local/Programs/Python/Python312/python.exe' -B finish_kaggle_continue.py run --expected-self-sha 514b8d54d3ad9cd468c78b07187b21da8e82d6d34be84dee4807d7ebd8afcf98 --max-wait-seconds 14400
+ No --submit capability exists.
+ The SYSTEM interpreter is required for official authenticated Kaggle SDK;
+ CPU runner always uses final_project/.venv/Scripts/python.exe explicitly.
+
+FIXED PATHS / SOURCES
+ State:output/kaggle_20261123/continue_controller
+ CONT:output/kaggle_20261123/collected/e5_dual_continue
+ Main:output/kaggle_20261123/collected/e5_dual
+ Large decision:gpu_runs/large_e5_kaggle_v1/pm_receipt.json
+ CPU run/output:gpu_runs/continue_e5_kaggle_v1
+ Prior selected cohort and all prior artifacts remain untouched.
+ Exact CONT kernel pure30101/data304-dual-continue-20261123/3;
+ exact Main kernel pure30101/data304-private-e5-dual-20261123/3.
+ Pins:consumerb6088c3e..., plan6025d27a..., runnerd7c5d1de...,
+ collector74f92815..., launch binding1b11c430..., shared658f9aff...,
+ base collectorf98cfc8c..., old Large runnerfe32c6ba..., old frozen Large/
+ parallel consumers, policies/plans and all consumer.binding dependencies.
+ Parent manifest rawSHA:
+ c3ac439d36bfa5de0f812fb4cc087f2c0004183b986d5d085067c3964eda3c90
+ Parent selection rawSHA:
+ 04a699cfb9d2a93b31a30d31ad9f223365a3e7e97421997e9f60df8076ed0457
+
+EXECUTION FLOW
+ 1. Before SDK auth: check approved self SHA, all pins, launch version3, parent
+    selection/manifest pins and both interpreters. Separate process lock and
+    immutable launch journal. A completed result is revalidated for adoption.
+ 2. Poll fixed CONT status every45s, max4h, AND wait completed Large PM receipt
+    at fixed path. ERROR/cancel fails immediately; missing Large receipt at
+    deadline fails; no public score, omission fallback or alternative source.
+    PM receipt marker checks completion flags; original frozen runner then
+    revalidates its actual Large/cohort decision and observed byte proofs.
+ 3. Invoke official collector under SYSTEM Python with --consumer-files. Its
+    accepted branch downloads required score/consumer artifacts; rejected
+    branch is normal metadata-only. Revalidate locally using runner's frozen
+    continuation_collected (complete progress/history, exact producer/launch/
+    parent/export contracts and every byte hash). No accepted-flag shortcut.
+ 4. Rejected CONT: fetch_parent returns immediately; no Main SDK/download or
+    large parent files needed. Accepted CONT: require EXACT local original
+    manifest+selection+launch pins, model checkpoint identity, hardcoded two
+    records. Verify existing files before network; corrupt bytes fail, never
+    overwrite. Fetch ONLY whichever of the two are missing:
+     best_encoder.pt435631245bytes
+      SHA55de79e8ab2d23249021fd5d3888a79d841dfc962ded9622105d1511d299fd8c
+     best_products.npy153600128bytes
+      SHA16971d43c2b6e09c795baba1572913cbfef9a1bd3a7f3f03d7cf712bbc8bc148
+    Use BASE f98 OfficialSDK(status/list/download), not ContinuationSDK which
+    correctly restricts listing to CONT kernels. Fixed parent must be COMPLETE;
+    remote filenames validated and exact e5_dual/ whitelist. SDK streams bytes;
+    local SHA hashes in bounded blocks. Both staging files size/SHA-verified,
+    parent lineage and destinations rechecked before atomic no-overwrite
+    hardlink publication. No last.pt/logs/weight deserialization/model loading.
+ 5. Durable/fsync fusion_attempt.json BEFORE invoking frozen CPU runner ONCE.
+    No automatic retry. A prior attempt with no completed pm_receipt -> code8,
+    stop for PM. A valid completed receipt can be adopted without running a
+    grid again, with or without an existing controller attempt ledger. Existing
+    partial run directory without a valid completion is not reused.
+ 6. Frozen runner decides: negativeCONT receipt only; acceptedCONT one fixed
+    four-weight dev grid; strict incumbent gain only -> accepted test/CSV.
+    Controller validates real consumer recipe, exact dev receipt, frozen
+    incumbent, earliest-tie grid, same continuation checkpoint/config/manifest/
+    parent provenance and all PM fields. Declined fusion has no test files.
+ 7. Accepted candidate: both CSV copies and prediction receipt hashes equal;
+    standard19858x10 contract, same recipe/provenance/weights, no audit/test/
+    public tuning. Reuse shared row/catalog validator AND independently bind
+    its order NPZ to original provided input_manifest SHA56d7ba8b... before
+    any row validation. Private arrays/IDs remain inside Python.
+ 8. Recheck source/decision/collection/parent bytes, publish immutable result:
+    candidate_ready=true/false, manual_submission_required=true only on gain.
+    Result has submitted=false. No competition/submission API method or flag,
+    no public score polling, job launch, cleanup or model download.
+
+SYNTHETIC CHECK COVERAGE
+ Source pins and separate shared context restoration; negative no parent SDK;
+ exactly2missing files fetched or only1missing fetched; existing correct files
+ reused; corrupt download publishes neither; actual parent_records fabricated
+ positive + wrong manifest/launch and corrupt existing bytes reject BEFORE
+ SDK auth; incomplete Large marker rejects; absent decision deadline stops;
+ combined readiness requires both CONT COMPLETE and Large decision; poll45s;
+ attempt journal precedes CPU call; exactly1call under repeated invocation;
+ interrupted attempt without completion refuses retry; completed PM adoption
+ does not invoke runner. Real frozen recipe validator plus controller completed
+ receipt adoption: accepted gain -> candidate/manual review; corrupt CSV,
+ wrong Large decision or checkpoint reject; accepted CONT with declined fusion
+ -> no CSV; negative CONT -> no recipe/CSV; unexpected negative CSV rejects.
+ Original-order manifest binding and changed order rejection; tiny genuine CSV
+ contract/order negative check. No submission API in AST; no submit CLI flag.
+
+LIMITATIONS
+ Real CONT/Large completed integration remains unrun and source-ready only.
+ Actual completed production receipts may expose an interface issue; the
+ controller fails closed and requires PM correction/review, never softens a
+ binding or changes selector/weights. Actual CPU/model quality is unmeasured.
+ Parent transfer can be589231373bytes plus CONT consumer assets; only exact
+ required artifacts retained. Collector timeout3600s; CPU runner timeout3600s.
+ A timeout after grid attempt is ambiguous and MUST NOT be blindly rerun.
+ The original row validator is mocked in full synthetic accepted-receipt tests;
+ the real small CSV contract and original-manifest binding are separately
+ exercised. Real19858-row CSV validation runs only on the future real result.
+ Root alone launches the approved foreground exec session, controls resources,
+ reviews candidate artifacts and performs any separately authorized submission.

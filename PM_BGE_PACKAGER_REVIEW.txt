@@ -1,0 +1,105 @@
+PM_BGE_PACKAGER_REVIEW.txt -- independent review of the BGE Kaggle packager / generated wrapper
+Reviewer: final-research (w10:p2). Not edited by the reviewer. No private NPZ/raw data/token contents
+opened; no network, model acquisition, staging, upload, job or submission. No model-quality claim.
+
+Reviewed: prepare_bge_kaggle.py a30e12ac03af39ecc3ef958c6b70dc6faf0275e7ca7b6ccc2e38f630314115a0 (661 lines)
+ against frozen child gpu_ce_bge_rank.py fa939dc7... and plan GPU_CE_BGE_PLAN.json 409cbbd3... (both
+ re-hashed unchanged), PM_CE_BGE_PACKAGING_REQUIREMENTS.txt 39cdc7b9..., PM_CE_BGE_DELIVERY.txt.
+Test: python -B prepare_bge_kaggle.py self-test (OMP threads 1) -> 56/56, real_bootstrap_executed 0,
+ real_staging_executed 0 (the generated wrapper is exec'd with mocked hub/torch/processes).
+
+Requirement-by-requirement
+ 1 Code payload: wrapper embeds the exact child and plan (zlib+base64), restores both into
+   /kaggle/working/bge_code side by side, verifies SHA before and after an atomic write (existing file
+   must match), so the child's ROOT finds its own plan; wrapper/packager/kernel-metadata SHAs are
+   separate receipt fields; exported code_sha256 stays the child SHA. Bootstrap/acquisition live in
+   the wrapper; the child runs in a fresh subprocess after setup.
+ 2 Portable payload: stage() validates the sealed prepared dir (exactly prepared.json + the ten
+   manifest files, regular non-symlink, raw prepared SHA pinned, fingerprint recomputed, child/plan/
+   rank-pack SHAs, pins, counts, no audit/test labels) and writes a flat 11-file ZIP. At runtime
+   find_payload requires exactly ONE /kaggle/input mount containing a prepared.json or ZIP with the
+   pinned raw SHA (<= 1 root and <= 1 archive; ambiguity -> code 8, never first-match), supports
+   Kaggle's ZIP and auto-extracted forms (cross-validating both when present), and extract_zip takes
+   only the exact flat 11 regular files, rejects traversal/duplicates/symlinks/size mismatch, bounds
+   sizes from the manifest and publishes atomically after full validation. Manifest JSON is never
+   rewritten; no data bytes are embedded in the kernel code (self-test sentinel check).
+ 3 Model dir: snapshot_download of exactly the metadata-listed files at the pinned revision; snapshot
+   basename == REVISION; all five assets (config, model.safetensors, tokenizer.json,
+   tokenizer_config.json, special_tokens_map.json) plus optional SPM are size+SHA verified through the
+   symlinks, including the 1,112,206,140-byte weights, before any worker starts; the prepared
+   model_metadata.json is authoritative and not regenerated; workers run with HF/transformers offline.
+ 4 Two-T4 launch: same interpreter, python -m torch.distributed.run --standalone --nnodes=1
+   --nproc_per_node=2 <child> train --input-dir --prepared-sha --model-dir --run-dir
+   /kaggle/working/bge_run --max-seconds 14100; environment copied unchanged (both GPUs visible to
+   each worker, torchrun sets WORLD_SIZE/RANK/LOCAL_RANK); bootstrap requires CUDA with exactly two
+   T4 devices first; run dir is new and outside the payload and model dirs; wrapper receipts and logs
+   are written beside it; no child self-test or prepare in the GPU wrapper.
+ 5 Time/failure: outer deadline 14,400 s from wrapper start with a daemon watchdog that kills the
+   whole torchrun process group and exits 124; launch refused unless bootstrap + 14,100 + 30 fits;
+   torchrun bounded to deadline - 15; pip (only on pin mismatch, never torch) bounded. A normal exit is
+   NOT trusted: validate_completion requires completion/identity/selection consistency (child/plan/
+   prepared/weights/world size/cap), exactly 8 trials in order, every weight 0 == .7395, earliest best,
+   strict acceptance, counters, and for acceptance both splits' source+fused file records with equal
+   configs; rejection must have no test export. Budget rejection or budget stop therefore surfaces
+   as a failure code, not completion.
+ 6 Leakage: worker stderr discarded; stdout forwarded only as single-level numeric JSON objects with
+   safe keys (lines > 4 KB dropped); HF/torch imports under redirected stdout/stderr; failure receipts
+   carry code, stage, exception type and file/line only; kernel and dataset private.
+
+Findings (no blocking finding)
+ [PKG1][A, runtime] The fixed 14,100 s child cap leaves 270 s for the whole bootstrap (restore,
+   payload find/extract/validate, optional pip, 1.1 GB snapshot download + SHA, torch import); a
+   slower bootstrap aborts with 124 before launch (fail-closed, no training lost). Pre-provisioned pins
+   and recording bootstrap_elapsed (already in the receipt) cover this; a PM-chosen lower fixed cap is
+   the alternative (it must then stay fixed, since it is part of the child identity).
+ [PKG2][A, runtime] No NCCL environment tuning. A collective hang (including the child's rank-0-only
+   failure paths, BGE review BG2) is bounded only by the NCCL timeout and finally by the outer watchdog.
+ [PKG3][A] Internet is enabled for the public pinned BGE snapshot and optional pins only; every byte is
+   verified against the pinned metadata before use, and workers are offline.
+ [PKG4][A] validate_completion checks the export receipts' configs; the NPZ-embedded
+   scoring_config_json strings are written from the same dict by the child, but any downstream
+   consumer must still verify the NPZ strings itself.
+ [PKG5][A] Disk: last.pt (~3.3 GB) plus its atomic temporary copy, best_model.pt (~1.1 GB), eval/test
+   caches and the extracted payload sit in /kaggle/working; the HF cache is outside it. These are
+   parameter-based estimates, not measured.
+VERDICT (prepare_bge_kaggle.py a30e12ac...): READY. No blocking finding.
+
+DELTA 1, 2026-11-23 -- child labels-dtype fix (source-only)
+ Child gpu_ce_bge_rank.py a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886 vs preserved
+ fa939dc7... (output/kaggle_20261123/bge_prepare_v1_provenance/gpu_ce_bge_rank.py); plan 409cbbd3...
+ unchanged. Diff (reviewer ran it): prepare() line 490 gold[split].astype(np.int32) -> gold[split].copy();
+ self-test fixture labels int32 -> int64; one new self-test check (labels dtype and array_sha equal the
+ split proof after the round trip). Nothing else changed.
+ Assessment: CORRECT and necessary. array_sha hashes dtype + shape + bytes, and load_prepared requires
+ array_sha(labels) == split_proof.labels_sha256, which was computed from the original sealed labels,
+ so the int32 cast made every real prepared directory fail to load. The copy keeps both values and
+ dtype. Every other use of labels is dtype-agnostic: negative sampling (element comparisons, so the
+ sampled negatives are identical), np.r_[label, negatives] (promoted to int64; pair_inputs casts to
+ int64 anyway), recall, intersect1d, min/max. No model, packing, ranking, training, selection or
+ export behaviour changes.
+ Tests (threads 1): child self-test 66/66 (max grad diff 8.1e-9); independent test_ce_bge_independent.py
+ 12/12 against a0a98747....
+ Packager: prepare_bge_kaggle.py is still a30e12ac... and pins APPROVED_CHILD_SHA fa939dc7..., so stage()
+ refuses the fixed child (fail-closed) until final-next updates the pin. Re-review of that pin delta
+ pending.
+VERDICT: child a0a98747... ACCEPTED (bug fix only); packager a30e12ac... READY only for the old child.
+
+DELTA 2, 2026-11-23 -- packager child-pin update (source-only)
+ prepare_bge_kaggle.py 6b65315ee9b8cb1b83d74486c09a2252cf9d01fbd4f2427147a8471bfeb5f7bd (661 lines); child
+ a0a98747... and plan 409cbbd3... re-hashed unchanged.
+ Diff: no preserved a30e12ac copy exists on disk, so the reviewer rebuilt it from its own earlier full
+ read of a30e12ac in this session's transcript (the line content matches; that read shows one extra
+ trailing blank line, so the rebuilt bytes are not hash-identical). Against that copy the only change
+ is line 12, APPROVED_CHILD_SHA fa939dc7... -> a0a98747...; no other line differs, including
+ whitespace. PLAN_SHA, RANK_PACK_SHA, model, revision, weights, asset and library pins, payload set,
+ ZIP, find/extract, bootstrap, launch argv, caps, watchdog, completion validation and numeric filter are
+ all unchanged. No remaining reference to fa939dc7 in the packager.
+ The pin propagates everywhere it is used: stage() requires the supplied child SHA, the literal
+ constants and the actual bytes to match it; validate_prepared requires the manifest and tokenizer
+ proof code_sha256 == a0a98747...; restore_code checks the embedded child against it; and
+ validate_completion requires identity and export config code_sha256 == a0a98747.... So a directory
+ prepared with the old child (v1) is refused, and only the v2 re-prepare is accepted.
+ Test (threads 1): python -B prepare_bge_kaggle.py self-test -> 56/56, real_bootstrap_executed 0,
+ real_staging_executed 0. It embeds and restores the real a0a98747 child bytes.
+VERDICT (prepare_bge_kaggle.py 6b65315e..., child a0a98747..., plan 409cbbd3...): READY for private
+ upload/stage use with the v2 prepared directory. No blocking finding; advisories PKG1-PKG5 unchanged.

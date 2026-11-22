@@ -1,0 +1,73 @@
+BGE LABEL HASH FIX -- INDEPENDENT SOURCE DELTA REVIEW
+2026-11-23. Verdict:NO BLOCKING FINDING in PM's exact dtype-preserving delta.
+This note does not authorize staging,tokenization,quality,acquisition or a job.
+
+Reviewed exact source identities:
+ archived producer fa939dc766d70b77415b42b99829b53564c5ed874bca48910c4bfee1050d0697
+ corrected source a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+ unchanged plan409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b.
+ Both source hashes were verified directly. Compared the archived SOURCE ONLY
+ at output/kaggle_20261123/bge_prepare_v1_provenance/gpu_ce_bge_rank.py to the
+ current source. No original/prepared NPZ,raw records,tokenizer/model or actual
+ labels were read. PM-reported preserved original prepared raw SHA:
+ 1dfbe41a169326cef3c1b228d520e83c356f130dc6448cda64d1fe84f2a85c99.
+
+ROOT CAUSE CONFIRMED FROM SOURCE
+ array_sha around line134 hashes concatenated dtype string,shape string and
+ contiguous C-order array bytes. This is dtype-sensitive evidence,not merely
+ an integer-value hash. load_split_proof around line317 hashes original sealed
+ fit/dev labels without casting and verifies the original labels.npz file via
+ the pinned input manifest. Original prepare line488 cast labels to int32;
+ loader around line562 then compared that changed representation to the original
+ hash. PM's reported int64 producer therefore fails despite equal label values.
+ Previous synthetic fixture used int32 at both ends and missed this path.
+ Packager opaque-file validation is not a substitute for child load_prepared.
+
+EXACT DELTA REVIEWED -- THREE HUNKS ONLY
+ 1. Producer now writes packed["labels"]=gold[split].copy(),with a hash/dtype
+    preservation comment. It preserves original dtype,shape and logical bytes.
+ 2. Full mocked prepare/load fixture now creates BOTH fit/dev gold as int64.
+ 3. After full prepare/load,explicitly checks both loaded label dtypes against
+    producer dtypes and array_sha against the existing split proof.
+ No array_sha,split proof,loader validation,rankpack,plan,packing,model,negative
+ sampling,training,selection or export-policy changes occur in this delta.
+
+CANONICAL PROOF SEMANTICS -- ORIGINAL BYTE EVIDENCE STAYS AUTHORITATIVE
+ The canonical proof for this pinned split remains the ORIGINAL dtype+shape+
+ contiguous array byte representation under existing array_sha. Keep
+ split_proof.labels_sha256 EXACTLY as generated from the sealed labels;do not
+ reinterpret it as a new int32 value hash. Keep original labels.npz bytes and
+ their pinned input-manifest size/SHA evidence unchanged. The new fit/dev NPZ
+ containers have their own separate file SHA records;those container bytes need
+ not equal the source labels.npz container. Their label arrays must match its
+ original dtype-sensitive array proof. .copy() satisfies precisely that contract.
+ No loader canonical cast,int32 coercion,dual-hash fallback,dtype-agnostic compare,
+ proof rewrite,new split,or new label-value hash field is needed or recommended.
+ Earlier canonical-value-hash exploration is superseded by this narrower fix.
+ Validating shape/range and retaining the existing exact hash continues to reject
+ changed labels/order/dtype. NumPy supports these int64 indices in downstream
+ lookup/sampling/packing;no label value or eligible-negative policy changes.
+
+REGRESSION EVIDENCE
+ PM reports corrected child self-test66 PASS,including full mocked int64 producer
+ ->prepare->load and explicit dtype/hash roundtrip. Independent12 is PM-pending
+ at time of this note;no independent12 result is asserted here.
+ Separately executed10 in-memory synthetic checks using the source-extracted
+ unchanged array_sha function,not live child training/model/tokenizer code:
+ original int64 cast to int32 reproduces old mismatch;copy preserves dtype and
+ exact bytes/hash;in-memory compressed NPZ roundtrip preserves dtype/hash;
+ original source arrays remain unchanged. Covered int64,int32 and big-endian
+ int64 representations. All10 checks passed;only numeric aggregates printed.
+ An earlier12-check synthetic exploration confirmed value-only canonical hashes
+ could bridge representations,but it is NOT the accepted fix and adds no fields.
+
+PROVENANCE / NEXT HANDOFF
+ Preserve original source/prepared/request in PM's v1 provenance location.
+ Root's separate fresh v2 preparation must bind corrected producer a0a987...,
+ same request/split/rankpack/model/tokenizer/plan,with its new raw prepared SHA.
+ Do not relabel or overwrite old int32 payload/proof to appear corrected. No
+ migration of original labels bytes or reinterpretation of old hashes is needed.
+ After PM authorized the pin update,packager may change APPROVED_CHILD_SHA only
+ from fa939... to a0a987... and rerun its existing56 synthetic tests. Old v1
+ payload then correctly fails the new source identity check. Plan stays409c...;
+ actual stage/upload remains PM-owned. No source fix was made by this reviewer.

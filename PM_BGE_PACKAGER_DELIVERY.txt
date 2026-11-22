@@ -1,0 +1,170 @@
+BGE PACKAGER DELIVERY -- SOURCE + SYNTHETIC VALIDATION ONLY
+2026-11-23. Owned:prepare_bge_kaggle.py and this delivery note only.
+Ready for PM review before any actual staging/upload/acquisition/job.
+No real prepared output,tokenizer/model assets or rank-pack arrays were opened.
+No network/install/upload/model inference/GPU/job/grid/submission/commit ran.
+
+SOURCE SHA256
+ prepare_bge_kaggle.py:
+ 6b65315ee9b8cb1b83d74486c09a2252cf9d01fbd4f2427147a8471bfeb5f7bd
+
+FROZEN INPUTS PRESERVED -- HASHES RECHECKED
+ gpu_ce_bge_rank.py:
+ a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+ GPU_CE_BGE_PLAN.json:
+ 409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+ gpu_ce_l12_rank.py:
+ e21019535c8f431e241ed1b66327449c1b1d72528a53876838fa15a37b2eb7f4
+ GPU_CE_L12_PLAN.json:
+ ea7d75749ea2b7913e47607f969481bba36556ac30cf0fa6fb0315de18cf4b56
+ Parent42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d unchanged.
+ Canonical rank-pack manifest raw SHA is pinned in the packager:
+ f1a1e2526e803c19a233c7ab3b8ba9141249668e9bfa3db3060325757a9f967f.
+ Neither the rank-generation session nor actual BGE preparation was touched.
+
+UTILITY / FUTURE PM CLI
+ Stdlib-only local utility; no child import,NPZ decoding,HF model import or
+ network action during import/stage. Subcommands are self-test and explicit
+ stage; missing command/arguments fail numerically. Source/plan SHA arguments
+ must match embedded approved hashes,not merely caller-selected replacements.
+ Caller must additionally supply approved raw prepared.json SHA and PM's raw
+ declaration SHA. The declaration digest is recorded,not fabricated/fetched.
+
+Executed ONLY:
+ .venv/Scripts/python.exe -B prepare_bge_kaggle.py self-test
+
+Future PM staging example,NOT executed here,from final_project:
+ .venv/Scripts/python.exe -B prepare_bge_kaggle.py stage
+   --child-source gpu_ce_bge_rank.py
+   --training-plan GPU_CE_BGE_PLAN.json
+   --prepared-dir output/kaggle_20261123/bge_prepared_v2
+   --expected-child-sha a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+   --expected-plan-sha 409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+   --expected-prepared-sha APPROVED_RAW_PREPARED_JSON_SHA256
+   --declaration-sha RAW_PM_CE_BGE_DECLARATION_JSON_SHA256
+   --output-dir NEW_PM_STAGING_DIRECTORY
+ Use one shell invocation with proper continuation/argument handling; displayed
+ lines are the CLI contract,not a shell script run here. Child/plan paths default
+ to adjacent frozen artifacts when the corresponding options are omitted.
+
+OUTPUT / PRIVATE DATA BOUNDARY
+ New output directory is published atomically after all checks; existing output
+ is refused. It contains:
+ kernel/kaggle_bge_rerank.py
+ kernel/kernel-metadata.json
+ dataset/bge_prepared.zip
+ dataset/dataset-metadata.json
+ stage_receipt.json
+ Stage verifies exact source/plan bytes,matching embedded pins,raw prepared SHA,
+ internal manifest fingerprint,source/plan/rankpack/flags/counts/tokenizer proof/
+ model-metadata identities and every ten-file size/SHA record. NPZ arrays remain
+ opaque; the frozen child independently checks their semantics before quality.
+ Prepared root must contain EXACT prepared.json plus10 regular nonsymlink files:
+ documents.npz,fit.npz,dev.npz,test.npz,order.npz,incumbent_dev.npz,
+ incumbent_test.npz,compatibility.json,incumbent.json,model_metadata.json.
+ No raw reviews,parent models,E5 arrays,canonical rank-pack NPZ or helper/source
+ datasets are copied. Original Windows parent paths remain metadata only.
+ ZIP has exactly11 flat regular entries,streamed without rewriting file bytes,
+ with deterministic timestamps/private mode,atomic publication and SHA/size
+ receipt. Source records are rechecked before publication. Utility never uploads
+ or removes the ZIP. PM uploads privately and removes it only after remote proof.
+ Wrapper embeds only exact child+plan code bytes and hashes/public constants;
+ prepared manifest/data/model bytes are NOT embedded in kernel code.
+
+METADATA
+ Kernel id=pure30101/data304-bge-rerank-20261123
+ title=data304 bge rerank 20261123;script/python,is_private=true,
+ enable_gpu=true,enable_internet=true,enable_tpu=false.
+ dataset_sources EXACTLY [pure30101/data304-bge-private-inputs-20261123];
+ kernel_sources=[],model_sources=[],competition_sources=[].
+ Dataset id=pure30101/data304-bge-private-inputs-20261123,
+ title=data304 bge private inputs 20261123,licenses=[{name:unknown}].
+ PM must use private dataset creation and verify actual remote visibility;
+ this utility supplies no upload/create command and metadata is not remote proof.
+
+GENERATED WRAPPER -- FUTURE AUTHORIZED EXECUTION ONLY
+ Uniquely resolves an expected-manifest-SHA payload in mounted dataset inputs.
+ Supports private ZIP,auto-extracted eleven-file root,or both forms within one
+ dataset mount with validation. Multiple matching roots/archives/mounts fail;
+ never chooses the first rglob match. ZIP rejects duplicate/traversal/directory/
+ symlink/encrypted/extra entries; bounds manifest size,checks declared member
+ sizes and validates every extracted record before atomic publication.
+ Restore exact frozen child+plan beside each other; never rewrite constants or
+ import live Windows parent helpers. Wrapper hash remains separate from child.
+ Install only missing/mismatching four declared pins with the SAME interpreter:
+ transformers4.57.3,huggingface-hub0.36.2,tokenizers0.22.2,safetensors0.8.0.
+ No torch reinstall. Setup subprocess output is filtered/discarded numerically.
+ Public snapshot is pinned BAAI/bge-reranker-base revision
+ 2cfc18c9415c912f9d8155881c133215df768a70. Fetch all FIVE required files,
+ including tokenizer17MB and weights1.112GB; verify every byte-size/SHA against
+ prepared model_metadata.json AND embedded ASSET_PINS/weight pins. Optional SPM
+ is included if metadata lists it and verified if present. Normal HF snapshot
+ symlinks to cached blobs are allowed only for hash-verified model assets;
+ prepared files and archive members remain regular/nonsymlink.
+ Restore offline flags BEFORE fresh worker launch. Both T4s remain visible to
+ both workers; no DataParallel/per-worker-single-device/single-GPU fallback.
+ Worker invocation is exactly equivalent to:
+ SAME_PYTHON -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node=2
+   EXACT_CHILD train --input-dir RESOLVED_PAYLOAD --prepared-sha APPROVED_SHA
+   --model-dir VERIFIED_SNAPSHOT --run-dir /kaggle/working/bge_run
+   --max-seconds 14100
+ Original C:/ paths are never dereferenced during GPU loading/scoring/export.
+ No CPU prepare or parent retrieval runs in this wrapper.
+
+WALL TIME / OUTPUT VALIDATION
+ Outer watchdog14400s begins before setup; subprocesses launch in a new POSIX
+ session and failures/deadlines terminate the entire launcher process group,
+ including workers remaining after launcher exit. Setup must leave14100+30s;
+ otherwise fail before launching,never silently shorten the child protocol.
+ Child is also bounded by its unchanged benchmark/budget gate. No K/split/
+ epoch/attempt reduction or automatic retry. Wrapper completion requires actual
+ completion.json/selection identity,250attempts/applied+skipped bookkeeping,
+ eight ordered dev trials,earliest ties,weight0=.7395 and strict incumbent gain.
+ Exit0 from budget rejection/stop is incomplete and fails completion validation.
+ Rejected completed experiment needs no test outputs. Accepted completion must
+ have checkpoint hash and both split source/fused file records,matching selected
+ epoch/weight and identical dev/test scoring-config receipts. No submission.
+ Receipts separately bind declaration/source/plan/wrapper/packager/metadata,
+ prepared SHA/fingerprint,model assets,versions,launch/budgets and final artifacts.
+ Run directory remains child-owned; wrapper receipts are outside bge_run.
+ Library/progress/stderr/string exceptions/URLs are suppressed. Only finite
+ numeric JSON dictionaries pass stdout; errors retain exception type/source
+ frames/line numbers privately,never exception messages. No data/IDs/token output.
+
+EXECUTED SYNTHETIC VALIDATION
+ 56 checks passed;real_bootstrap_executed=0,real_staging_executed=0.
+ Fabricated opaque payload files only; frozen actual child/plan read as source
+ bytes for exact embedding verification. No real output directory was inspected.
+ Includes manifest/file corruption/extras;exact11-member ZIP/byte preservation;
+ unsafe traversal/duplicates/symlinks/member-size rejection;ZIP-only/autoextract/
+ combined exposure;ambiguous/missing payload rejection;restored source/plan SHA;
+ private metadata and no data embedding;explicit launch argv and numeric filter;
+ mocked subprocess timeout/process-group kill;accepted/rejected/missing/tampered
+ completion/export receipts;numeric error messages without URLs;CLI refusals.
+ Full generated-bootstrap flow was exercised with FAKE HF/torch modules and
+ MOCKED acquisition/install/launch/timer APIs:exact4pin install,noTorchinstall,
+ five-file snapshot request,asset hash checks,offline two-worker environment,
+ unchanged GPU visibility,fixed14100 child cap,slow-setup refusal and watchdog.
+ HF-symlink allowance versus prepared-file rejection also tested without real
+ symlinks/assets. Tests produced only temporary fabricated staging directories.
+ Additional AST syntax/embedded-public-pin checks passed;all five frozen source/
+ plan hashes above preserved. Packager imports stdlib only.
+
+LIMITATIONS / STATUS
+ No actual staging/archive/upload/bootstrap/model/GPU/job was executed. Windows
+ tests mock POSIX/NCCL/HF/process behavior; actual Linux two-T4 runtime,download
+ throughput,remote dataset extraction,visibility,quota and disk/memory still
+ require PM checks. Child's independent approval does not constitute an
+ independent packager review. Real prepared SHA remains PM-supplied after its
+ running preparation finishes. Ready for review;PM owns all next actions.
+
+PM-AUTHORIZED LABEL-DTYPE PIN DELTA
+ Prior independently reviewed packager a30e12ac03af39ecc3ef958c6b70dc6faf0275e7ca7b6ccc2e38f630314115a0.
+ Exact code delta is ONE APPROVED_CHILD_SHA literal:fa939... ->a0a987....
+ Reverse-substitution reproduces prior a30 SHA exactly;no other source changes.
+ Existing56 synthetic checks pass again. Plan/model/protocol pins unchanged.
+ PM_BGE_LABEL_HASH_FIX_REVIEW.txt accepts the exact producer .copy() fix,
+ retaining original sealed dtype/hash evidence. Old prepared v1 raw SHA
+ 1dfbe41a169326cef3c1b228d520e83c356f130dc6448cda64d1fe84f2a85c99
+ remains preserved;packager now requires freshly sealed v2 with corrected source.
+ No actual staging,tokenization,acquisition or job was performed here.

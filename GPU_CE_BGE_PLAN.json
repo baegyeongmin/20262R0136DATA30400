@@ -1,0 +1,141 @@
+{
+  "experiment": "ce_bge_base_top50_20261123",
+  "version": 1,
+  "status": "PREPARATION ONLY; predeclared before any real preparation, model/tokenizer acquisition, training, evaluation or GPU job",
+  "public_context": {
+    "verified_public": 0.75183,
+    "target": 0.9,
+    "target_achieved": false
+  },
+  "model": "BAAI/bge-reranker-base",
+  "revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+  "weights_sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+  "weights_size": 1112206140,
+  "architecture": {
+    "model_type": "xlm-roberta",
+    "layers": 12,
+    "hidden_size": 768,
+    "intermediate_size": 3072,
+    "heads": 12,
+    "vocab_size": 250002,
+    "max_position_embeddings": 514,
+    "type_vocab_size": 1,
+    "num_labels": 1,
+    "preserve_pretrained_scalar_head": true
+  },
+  "research_memo_sha256": "fcb210c76e13f4ef3251ec891ca49bf0daed78bf6d3b2f4748cbafa0a0ecb44d",
+  "eligibility": "Official author reranker corpus disclosure in PM_STRONG_RERANKER_RESEARCH.txt: Chinese T2Ranking/mMARCO/DuReader/cMedQA-v2/nli_zh; English MS MARCO/NQ/HotpotQA/NLI; Mr.TyDi and cross-language mMARCO. No Amazon-product fine-tuned checkpoint identified under current policy. Generic web foundation pretraining is allowed. No external datasets/labels will be acquired or imported for this project.",
+  "source_fork_sha256": "80fbd9d618c9dba833b338df84486b4c1a3e68da04a92ce3b126b163f7d2a199",
+  "incumbent": {
+    "dev_r10": 0.7395,
+    "recipe_sha256": "adb516ce84eeba0d978e58b6606861607f636d82afad3bc52affb4bda0318cce",
+    "dev_receipt_sha256": "81f714395ea7ecec826dac5b8f4ea48f7c69cc03ad45fb44ab70ad7dc798aabe",
+    "recipe_fingerprint": "23f8678a05e3e78784b4ce619b1b643c92744a84e4584e2205aad52bd19d2248",
+    "parallel_engine_sha256": "42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d",
+    "dual_weight": 2.0,
+    "query_full_weight": 0.0,
+    "policy": "Exact completed original dual+query recipe only; all its parent weights stay frozen. No Large replacement, retuning or public feedback selection."
+  },
+  "assets": {
+    "config.json": {
+      "size": 799,
+      "sha256": "289adf7ada1eb6b4afa7589a48a032d45a076cf2e46dcdb3b4cabc33be14f708"
+    },
+    "tokenizer.json": {
+      "size": 17098107,
+      "sha256": "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e"
+    },
+    "tokenizer_config.json": {
+      "size": 443,
+      "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+    },
+    "special_tokens_map.json": {
+      "size": 279,
+      "sha256": "d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535"
+    }
+  },
+  "optional_sentencepiece": {
+    "name": "sentencepiece.bpe.model",
+    "size": 5069051,
+    "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    "policy": "Optional with pinned fast tokenizer.json; if staged/listed, verify its identity; never download from child"
+  },
+  "packing": {
+    "model_native": "XLM-R pair: BOS query SEP SEP product SEP",
+    "reviews": 5,
+    "per_review_budget": 68,
+    "query_truncation": "equal head-tail per review",
+    "internal_review_separators": 4,
+    "query_raw_max": 344,
+    "product_raw_max": 160,
+    "native_pair_specials": 4,
+    "active_pair_max": 508,
+    "pad_length": 512,
+    "token_type_ids": "omitted; never BERT segment1",
+    "fresh_only": true,
+    "reuse_bert_or_e5_arrays": false
+  },
+  "rank_pack": "Same separately PM-sealed frozen S/W/C parent600 rank pack as L12: validate full first100 and raw fit top32, source/model/split/order/candidate-selector hashes. Fixed BGE shortlist is first50 of that first100. S/W/C weights remain sparse1,word1,category.25,offset30; no label-based K/selector tuning. Missing pack is a blocker, never fabricated. Sparse rank uses full frozen top400+top400 union: range[-1,799], never clipped/renumbered. Word/category within-row permutation unchanged.",
+  "negative_sampling": "Within fit's first50, remove own gold and content-identical encoded product groups, then take first up-to32 eligible positions and sample7 distinct with seed42. Require at least7; no catalog/deeper-rank refill and no dev/audit-label exclusions. Pack raw top32 remains a label-free prefix attestation; the BGE loss sampler uses the first32 eligible of50.",
+  "data": "Same provided files, original pinned numeric split proof, seed42 product-disjoint fit16000/dev2000/test19858, catalog50000. No audit processing/evaluation or test labels. Separate CPU prepare handles provided text privately with pinned fresh XLM-R tokenizer; no text/IDs/token/vocab content is emitted to any LLM.",
+  "training": {
+    "epochs": 1,
+    "query_batch_attempts": 250,
+    "effective_queries": 64,
+    "world_size": 2,
+    "queries_per_gpu_microbatch": 1,
+    "pairs_per_gpu_microbatch": 8,
+    "accumulation": 32,
+    "positive_count": 1,
+    "negative_count": 7,
+    "loss": "group-local softmax cross-entropy with gold column0",
+    "optimizer": "fresh AdamW all encoder/head parameters",
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "clip_norm": 1,
+    "schedule_max_updates": 250,
+    "warmup_updates": 25,
+    "schedule": "linear, applied updates only",
+    "precision": "FP16/GradScaler with FP32 loss",
+    "gradient_checkpointing": true,
+    "amp_skips": "Recovered skip consumes its query batch, no makeup. Record attempted/applied/skipped;8 consecutive skips or nonfinite loss is error."
+  },
+  "dev_trials": {
+    "epochs": [
+      0,
+      1
+    ],
+    "added_rrf_weights": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "count": 8,
+    "order": "epoch outer, weight inner; earliest trial wins ties",
+    "metric": "FINAL parent600 fused devR10",
+    "baseline_check": "Every weight0 exactly reproduces frozen .7395",
+    "acceptance": "Strict .7395 dev gain only; no public tuning; no extra grid/K/epoch trials. Epoch0 can win, but complete250 attempts and both epoch evaluations before selection/test."
+  },
+  "test": "Score fixed50 test pairs only for the accepted selected epoch/weight; leave incumbent and outside50 fallback unchanged. No test labels or CSV/submission command.",
+  "budget": {
+    "max_seconds": 14400,
+    "reserve_seconds": 900,
+    "planned_fit_pairs": 128000,
+    "planned_dev_pairs": 200000,
+    "planned_test_pairs": 992900,
+    "planned_inference_pairs": 1192900,
+    "benchmark": "Actual2T4 three grouped training attempts plus3 end-to-end inference cycles before any new dev metrics. At least1 applied Adam step exercises allocation; record AMP skips. Reload/hash-check pristine/reset RNG and optimizer afterwards. Elapsed + cold-once + max(last2)*249 remaining attempts + full planned inference/min measured rate + reserve must fit4h. No silent K/split/epoch/batch reduction.",
+    "inference_pairs_per_gpu_batch": 64,
+    "capacity": "FP32 parameter/gradient/Adam floor about4.45GB per GPU plus activations/workspace; actual memory and timing unmeasured until authorized benchmark"
+  },
+  "exports": "kind=ce_bge_fixed_rrf_addition, standard top50 NPZ; selected weight in[1,2,4] only after strict acceptance; fused parent600 export separate. Byte-identical dev/test config binds exact original .7395 incumbent hashes, all8 trials/selection, XLM-R tokenizer/assets/native packing, rank pack, source/plan/data/order/model/checkpoint, and attempted/applied/skipped counts.",
+  "runtime": "Self-contained fork of frozen L12 generic runtime; no live L12 import on GPU. CPU incumbent adapter uses pinned read-only parent sources. No install/download/network command. Root supplies offline assets/rank pack/recipe and authorizes any future real preparation/run separately.",
+  "validation": "Synthetic CPU XLM-R native double-SEP/pad/type-ID semantics, fresh-tokenizer proof and asset rejection, tiny random XLM-R head load/gradients, grouped/DDP arithmetic, normal AMP recovery/resume, top50/eligible-negative exclusions, exact8-trial selection/ties/weight0, export/provenance and budget checks. No real-data/model-quality run.",
+  "ownership": [
+    "GPU_CE_BGE_PLAN.json",
+    "gpu_ce_bge_rank.py",
+    "PM_CE_BGE_DELIVERY.txt"
+  ],
+  "prepared_portability": "CPU prepare alone dereferences and verifies original Windows data/rankpack/source/parent paths. GPU train/eval/test load sealed portable prepared numeric files plus explicit GPU model-dir and exact child/plan only. Original parent/source/data paths are provenance metadata, never dereferenced by GPU loaders. Cache incumbent per-candidate scores/pool/IDs and dev labels; never bundle parent models. Synthetic relocation makes original request/data/rankpack/source/assets unavailable and verifies load, explicit model-dir validation, selection and dev/test export."
+}

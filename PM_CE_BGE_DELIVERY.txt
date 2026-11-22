@@ -1,0 +1,212 @@
+CE BGE BASE CONDITIONAL DELIVERY -- SOURCE PREPARATION ONLY
+2026-11-23. Owned: GPU_CE_BGE_PLAN.json, gpu_ce_bge_rank.py, this note.
+Status: source and synthetic validation complete; ready for independent review.
+No real preparation/model acquisition/training/evaluation/job is authorized here.
+Current verified public .75183 is PM-provided context; .9 remains unachieved.
+
+READY IDENTITIES
+ gpu_ce_bge_rank.py SHA256:
+ fa939dc766d70b77415b42b99829b53564c5ed874bca48910c4bfee1050d0697
+ GPU_CE_BGE_PLAN.json SHA256:
+ 409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+ Source fork: L12 80fbd9d618c9dba833b338df84486b4c1a3e68da04a92ce3b126b163f7d2a199;
+ generic runtime copied into this child, with BGE-native changes and the narrow
+ sparse-union bound correction. GPU execution never imports live L12/helpers.
+ Later L12 interface correction source SHA:
+ e21019535c8f431e241ed1b66327449c1b1d72528a53876838fa15a37b2eb7f4
+ Its unchanged plan SHA:
+ ea7d75749ea2b7913e47607f969481bba36556ac30cf0fa6fb0315de18cf4b56
+ PM_CE_L12_DELIVERY.txt now records the corrected schema and52 passing tests.
+
+PINNED MODEL / ELIGIBILITY
+ BAAI/bge-reranker-base@2cfc18c9415c912f9d8155881c133215df768a70
+ model.safetensors:1112206140bytes,
+ SHAced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd.
+ XLMRobertaForSequenceClassification,12layers,hidden768,heads12,intermediate3072,
+ vocab250002,positions514,type_vocab1,one pretrained scalar relevance head.
+ All pretrained encoder/head parameters train; missing/mismatched/unexpected
+ checkpoint keys fail closed. No random replacement classifier is accepted.
+ PM_STRONG_RERANKER_RESEARCH.txt SHA:
+ fcb210c76e13f4ef3251ec891ca49bf0daed78bf6d3b2f4748cbafa0a0ecb44d.
+ Its official author corpus disclosure supports eligibility under the current
+ no-Amazon-product-fine-tuned-checkpoint policy. This is not a claim that generic
+ web pretraining excluded all Amazon text. No extra corpus/data/labels imported.
+ Official author references (already researched; no new browsing here):
+ https://github.com/FlagOpen/FlagEmbedding/blob/7ccaf64e7b9e513b4df604a7ec3b2a905393dda6/research/reranker/README.md#fine-tune
+ https://huggingface.co/datasets/Shitao/bge-reranker-data/blob/f29040988fc657e53df2b273f429fc6b16cd97fd/README.md
+
+FRESH XLM-R TOKENIZER / ASSET CONTRACT
+ Root stages assets and PM-pinned model_metadata.json separately. Schema:
+ {version:1,model:MODEL,revision:REVISION,files:{filename:{size,sha256}}}.
+ Required files:config.json,model.safetensors,tokenizer.json,
+ tokenizer_config.json,special_tokens_map.json. Optional:sentencepiece.bpe.model.
+ Exact public metadata pins, also embedded in source and plan:
+ config.json:799,289adf7ada1eb6b4afa7589a48a032d45a076cf2e46dcdb3b4cabc33be14f708
+ tokenizer.json:17098107,9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e
+ tokenizer_config.json:443,a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b
+ special_tokens_map.json:279,d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535
+ sentencepiece.bpe.model:5069051,cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865
+ Small asset bytes and config semantics are verified during CPU preparation;
+ weights are additionally verified before GPU loading. If SPM is staged/listed,
+ its hash is verified. Fast tokenizer.json is the primary local tokenizer path.
+ Tokenizer must be fast, length/vocab250002, native pair special count4 and
+ CLS/BOS0,SEP/EOS2,PAD1,UNK3,MASK250001; segment IDs must all be zero.
+ No L6/L12 metadata equality prerequisite; NO BERT/E5 token arrays are reused.
+ Five separate68-token head/tail review budgets plus4 internal SEP =>344 raw
+ query tokens; product head160. Native pair BOS,Q,SEP,SEP,D,SEP has at most508
+ active tokens, padded to512. token_type_ids are omitted. Private boundary
+ arrays retain actual five-review segmentation, including empty reviews.
+ compatibility.json kind=fresh_bge_xlmr_packing_v1 binds all assets, native
+ template/special IDs/packing, metadata raw SHA, source/plan and library pins.
+
+SAME CANONICAL PM-SEALED NUMERIC RANK PACK AS L12
+ Root generates this separately later; no fit pack currently exists. This child
+ does not synthesize missing parent ranks or run parent training/retrieval grids.
+ rank_pack.json schema, serializer and full requirements are documented in
+ PM_CE_L12_DELIVERY.txt; source SELECTOR is byte-equivalent in meaning:
+ kind=frozen_swc_first100_v1,weights={sparse:1,word:1,category:.25},offset30,
+ parent_width600,k100,fit_top32=32,ties=stable_parent_position,
+ source_sha256=175aa1eee0ebdef1f58a1aeca94b7df884f2352b39b93570f47ed186cf793624.
+ Manifest version1/kind=frozen_swc_rank_pack_v1 binds selector+selector SHA,
+ split_proof, files, source_hashes and parent_models={sparse,word,category}.
+ Each parent has identity_sha256 and every used frozen file's path/size/SHA.
+ gold_used_for_generation=false,heldout_labels_used=false,audit_used=false.
+ Fit/dev/test NPZ exact keys:pool,sparse_rank,word_rank,category_rank,query_ids,
+ first100; fit additionally top32. No labels/text/tokens in the rank pack.
+ Counts:fit16000,dev2000,test19858,products50000. Pool[N,600] has unique valid
+ catalog indices and optional-1 padding. All padding ranks must be-1.
+ Sparse rank[-1,799] is the FULL union of two frozen top400 lists; nonnegative
+ values are unique per row. NEVER clip/renumber to600. Word/category ranks
+ remain exact within-row permutations0..real_count-1. Full first100 must match
+ recomputed frozen float64 SWC selector; fit top32 is exact label-free prefix.
+ BGE consumes precisely first100[:,:50]; it does NOT require selectorK50,
+ regenerate ranks, tune K or alter the original selector weights.
+ BGE negatives:filter own FIT gold and encoded-content-identical products from
+ first50, take first up-to32 eligible, sample7 distinct at seed42. Fewer than7
+ fails; no deeper/catalog refill or dev/audit-label exclusions. Raw top32 pack
+ field remains a label-free prefix attestation. This BGE eligibility rule is
+ predeclared separately from L12's raw-top32-then-filter sampler.
+ CPU preparation compares dev/test pools/ranks to pinned frozen parent inputs,
+ checks source/model identities and rehashes parents after preparation. Fit
+ generation is PM's sealed attestation; this child does not claim to rerun it.
+
+FROZEN INCUMBENT -- NO RESELECTION
+ Required engine SHA42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d.
+ Exact original completed parallel dual+query recipe,devR10=.7395,dual2/query0.
+ recipe.json SHAadb516ce84eeba0d978e58b6606861607f636d82afad3bc52affb4bda0318cce
+ dev_receipt.json SHA81f714395ea7ecec826dac5b8f4ea48f7c69cc03ad45fb44ab70ad7dc798aabe
+ recipe fingerprint23f8678a05e3e78784b4ce619b1b643c92744a84e4584e2205aad52bd19d2248.
+ No fallback, replacement by Large, weight search or public-score tuning.
+ CPU adapter calls only verified validate_recipe/receipt_for/inputs; validates
+ source closure and module origins, never calls dev/search/grid. GPU standalone
+ runtime reads sealed incumbent scores and proof; parent models stay read-only.
+
+CPU REQUEST / CLI -- FUTURE PM ACTION ONLY; NOT EXECUTED HERE
+ Request JSON exact top-level keys:
+ {version:1,data_dir,split_dir,rank_pack:{manifest,sha256},
+  bge_assets:{directory,metadata,sha256},
+  incumbent:{source_dir,source_hashes,recipe:{path,sha256},
+   dev_receipt:{path,sha256},arguments:{dev:{legacy_args},test:{legacy_args}}}}.
+ Paths/args are private. Legacy arguments/source closure follow the existing
+ L12 delivery contract. Exact original input_manifest SHA:
+ 56d7ba8bad7f88a61b785dc4349f5d6cd487d26a7147c750f47eba698ace3d65;
+ fingerprint5045d483c646806337cfd67950e60d446738384043b62db94448cc3e6233d271.
+ Same seed42 product-disjoint fit16000/dev2000; no audit/test labels.
+ .venv/Scripts/python.exe -B gpu_ce_bge_rank.py prepare --request REQUEST.json
+   --request-sha RAW_REQUEST_SHA256 --output NEW_PRIVATE_PREPARED_DIR
+ Prepare packs provided raw files locally; no text/IDs/vocab/tokens are logged.
+ Output sealed prepared.json + documents/fit/dev/test/order NPZ,
+ incumbent_dev/test NPZ,compatibility/incumbent/model_metadata JSON. Manifest
+ binds all file SHA/size, request/rankpack/source/plan/data/split/order/parents/
+ incumbent/assets/tokenizer proof. A nonempty output directory is refused.
+
+ torchrun --standalone --nproc_per_node=2 gpu_ce_bge_rank.py train
+   --input-dir PREPARED_DIR --prepared-sha RAW_PREPARED_JSON_SHA256
+   --model-dir OFFLINE_BGE_SNAPSHOT --run-dir NEW_RUN --max-seconds 14400
+ CE_BGE_MODEL_DIR also supplies model-dir. Root must ship exact child+plan.
+ No implicit execution; commands are self-test,prepare,train only. HF is offline.
+ Preinstalled pins:transformers4.57.3,huggingface-hub0.36.2,tokenizers0.22.2,
+ safetensors0.8.0. No installation/downloading/bootstrap in this child.
+
+PORTABLE GPU INPUT ACCEPTANCE
+ GPU train/eval/test dereference only the sealed prepared numeric directory,
+ explicit model-dir and shipped child/plan. Original Windows parent/data/source/
+ rankpack/request paths remain metadata; no parent models are copied into GPU
+ inputs. Incumbent pool/IDs/per-candidate scores and dev labels are cached in
+ prepared files. CPU-only preparation is where original paths are verified.
+ Meaningful synthetic relocation passed: move prepared to another root, stage
+ fake assets at an explicit model-dir override, make original data/rankpack/
+ parent sources/parent file/request/assets/metadata unavailable, then load pack,
+ verify model asset bytes through real validation, validate selection and export
+ both splits with identical config. Only the HF weight loader returns a tiny
+ random XLM-R in this fixture; no real assets/model inference was performed.
+
+FIXED TRAINING / EIGHT DEV TRIALS / BUDGET
+ One epoch=250 QUERY-BATCH ATTEMPTS of64 effective queries,1positive+7negative
+ grouped softmax CE. Exactly2T4/DDP,one8-pair group/GPU/micro,32 accumulation.
+ Fresh AdamW2e-5,wd.01,clip1,FP16/GradScaler,checkpointing. Fresh schedule:
+ 25 applied warmup updates,linear250-update horizon. Recovered AMP skip consumes
+ batch with no makeup; scheduler advances only on applied update. Record
+ attempted/applied/skipped; updates aliases applied. Nonfinite loss or8
+ consecutive skips errors; a single recovered skip does not abort the run.
+ Epoch0/1 x weights[0,1,2,4],exactly8 FINAL parent600 fused devR10 trials.
+ Order:epoch outer/weight inner,earliest ties; every weight0 must equal .7395.
+ Complete protocol before selection; accept only strict incumbent gain. Only
+ accepted selected epoch/weight gets fixed50 test scoring. Outside50 incumbent
+ scores are unchanged; no audit/test feedback or additional tuning.
+ Three actual train benchmark attempts plus3 end-to-end fit inference cycles
+ precede quality metrics; at least1 applied Adam step verifies allocation.
+ Then reload/hash-check pristine and reset RNG/optimizer/scaler/scheduler;
+ restore an exact resumable checkpoint only after the pristine reset.
+ Planned pairs:128000fit,200000dev(2*2000*50),992900test(19858*50).
+ Gate:elapsed + first cold attempt once + max(last2)*249 +
+ 1192900/min_observed_inference_rate +900s reserve <=14400s.
+ Resume accounts for remaining attempts/phases and reserves full accepted test.
+ Real fit benchmark includes native512 packing, transfers, scoring/reduction and
+ score serialization; inference64pairs/GPU uses local modules without DDP
+ rebroadcast per batch. No silent K/split/epoch/batch reduction or grid.
+ FP32 params/grads/Adam states alone about4.45GB/GPU; buckets, activations and
+ temporary buffers are extra. Neither T4 memory fit nor end-to-end time is proven.
+
+EXPORT CONTRACT
+ dev_scores.npz/test_scores.npz exact standard fields:pool,scores,query_ids,
+ checkpoint_sha256,model_sha256(==checkpoint),data_hashes_json,scoring_config_json.
+ pool/scores[N,50] are native relevance logits. Separate fused_dev_scores.npz/
+ fused_test_scores.npz contain parent600 fused scores,padding-inf.
+ kind=ce_bge_fixed_rrf_addition; fused kind=ce_bge_fixed_rrf_fused,version1.
+ Within each kind dev/test config is byte-identical. Binds selected epoch and
+ weight(1/2/4 after acceptance),allowed weights/dev_trial_count8,selection raw
+ SHA and full8-trial receipt,checkpoint/source/plan/prepared/model/tokenizer/
+ packing/native template,incumbent recipe/receipt/weights/input proofs,
+ selector/rankpack,split/order/data and attempted/applied/skipped counters.
+ selection.json includes baseline,best,history,selected_epoch,new_rrf_weight,
+ accepted,audit_used=false,test_tuning=false,selection_biased_dev=true,identity.
+ Consumers must verify all identities and preserve selected weight. No CSV or
+ submission command exists. last.pt binds optimizer/scaler/scheduler/per-rank
+ RNG/counters; caches bind parameter/checkpoint and input identities.
+
+EXECUTED VALIDATION -- FABRICATED CPU FIXTURES ONLY
+ .venv/Scripts/python.exe -B -W ignore gpu_ce_bge_rank.py self-test
+ 65 checks passed; maximum gradient difference8.149072527885437e-09.
+ Covers full private prepare/load roundtrip; rank627/799 acceptance and800
+ rejection through selector AND full sealed pack loader; fullK100/top32 checks;
+ fixed50 prefix; own-positive/content-duplicate filtering without heldout-label
+ exclusions; native HF XLM-R double-SEP/allzero-segment/512padding semantics;
+ legacy BERT/E5 proof/config rejection; tiny random real XLM-R pretrained-head
+ preservation/loading failure/finite gradients; grouped reference versus2rank
+ gradient arithmetic; exact dropout/Adam/scheduler/RNG resume; recovered AMP
+ skip bookkeeping; eight trials/earliest ties/weight0; export provenance,
+ dev/test config identity and checkpoint/manifest/cache tampering; numeric CLI.
+ Static AST/plan/model/asset pins pass; two pretrained loaders both local-only;
+ no network or live L12/E5 runtime imports. Nine preserved source/plan hashes
+ checked,including corrected L12 and unchanged42d parent engine.
+
+LIMITATIONS / NEXT AUTHORITY
+ No real data/rank pack/model/tokenizer vocabulary was accessed or acquired.
+ No training/quality/audit/test/GPU/network/job/grid/submission/commit ran.
+ Synthetic random tiny models are not real-checkpoint validation. Actual NCCL,
+ FP16/T4 memory/speed and live parent adapter assembly remain unmeasured.
+ Root must generate the missing canonical rank pack, stage verified assets and
+ exact incumbent, obtain independent acceptance, then decide any future run.
+ Source readiness is complete; execution ETA depends on the future measured
+ benchmark and PM authorization. No measured gain or .9 result is claimed.

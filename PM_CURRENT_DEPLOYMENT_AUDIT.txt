@@ -1,0 +1,235 @@
+CURRENT DEPLOYMENT AUDIT -- 2026-11-23 -- METADATA/SOURCE ONLY
+TARGET: official public .76180,submission58741075 (PM evidence, not re-fetched).
+VERDICT: current result has matching sealed receipts, but the existing grading
+entrypoint/bundler still targets older results. Build a NEW portable Large cached-
+component replay and bundle; preserve every frozen source/recipe/old entrypoint.
+Model recomputation is a distinct deliverable and is not yet asset-complete.
+
+1. Exact release target, checked through filtered JSON only
+Current run: gpu_runs/large_e5_kaggle_v1.
+Recipe FINGERPRINT (not raw file hash):
+e3e7147a3e9a0fad2ab5f06ad3d3fabea1a74a3e36e11c5fd43fdbc2cc89ab34
+recipe.json RAW SHA:
+6829e921875b6b5c1b9383a177b366284838fc1cedefa2eb2c25b8826115c2f2
+Prediction-receipt SHA:
+b5cd128fda9d3a914d5f33a1f8268e7caedb70d99711add703d7a4b8693389b9
+PM-receipt SHA:
+4656c9b10abaa8aa546c397a6c15c07b2239961ab01563a3182f29246307e255
+CSV reference (prediction/PM receipts agree with PM's server-download evidence):
+8395f8beaa690ced9878ec7fa4081b1ecab923235a66a6cb9992eea46c871cb6
+Official filename:2025320605_final.csv;19858 rows,10 valid unique items/row.
+Delivered path documented by README:
+output/submission_20261123_large/2025320605_final.csv.
+
+Selected dev .7450,strict gain over .7395 incumbent; selection-biased,NOT public
+.76180. Frozen weights: sparse1,word1,category.5,CE1.5,NN/ltr1,frozenE5.5,
+original tree1,original LoRA.5,shared dual2,query_full0,Large query2. Offset30.
+Large selected epoch3,checkpoint
+4a57d5327132021533fc3cb80d70c5e2ebf4105595ed4a844873ee46b933bb12.
+No continuation/BGE component belongs to this selected release. Its local
+availability or an ongoing dev/fusion result is not authority to substitute it.
+
+2. Official grading/documentation requirements actually available locally
+Read assignment PDF documentation only,not examples/data pages:
+01_수업자료/final_project.pdf SHA
+c25b30f6e0567d225a3d1c4201490a43a1b07705eb3a9a35aa4fbebd8a5971f7.
+Pages1/2/6/7 establish:
+- Deadline December19,2026,23:59 KST; Kaggle prediction plus LMS English PDF
+  report (maximum8 pages) and GitHub repository link.
+- Repository named20262R0136DATA30400,clonable executable code with no edits,
+  detailed README and a .sh for a multistep process; large intermediate/model
+  files may be externally hosted with actual download links in README.
+- Kaggle CSV must be studentID_final.csv. Team NAME must equal assigned course
+  User ID from User_IDs.xlsx; account/login name alone does not prove this.
+  PM must verify that mapping privately; this audit did not open the workbook.
+- Performance50%,report50%; private leaderboard determines performance grading.
+  Participation includes at least10 commits; after-deadline commits excluded.
+- Report must compare actual Kaggle Recall@10 for BM25,dense retrieval and
+  learning-to-rank fine-tuning,and include a success/failure case discussion.
+  Do not replace missing comparison scores with dev scores or fabricated values.
+- Fix Python/numpy/PyTorch seeds. Provided-data-only/pretrained-model provenance
+  restrictions and prohibition on external review text/summaries remain. The
+  assignment also specifies external-LLM call/model limits and retained prompt/
+  output files where applicable; PM owns accurate disclosure/evidence.
+No report or model-usage compliance conclusion is asserted by this source audit.
+
+CSV schema is corroborated by current frozen validators:
+query_id,item_id_1,...,item_id_10; exact supplied test release order,all queries
+once,10 distinct catalog members per row,no extra columns. Verify inside Python
+against course files without printing IDs/reviews. Byte SHA must match target,
+including CSV encoding/newlines. Assignment-required filename is mandatory even
+if predictions.csv is also published. Keep both byte-identical when using the
+existing consumer's two-file contract.
+
+3. Existing entrypoints do NOT reproduce this .76180 result
+run_submission.sh SHA
+4c6cda547b95e0da2cfa4a97564976ffc5a87687cd4782446b558b4a731b8af4
+calls replay_eight_nov20.py. That helper binds the old eight-source recipe and
+its original prediction receipt/CSV: dev .7110/public .71819. It has no shared-
+dual or Large term. README's current top pointer now correctly says .76180 and
+explicitly labels this .sh historical; the executable gap remains.
+
+run_nov20.sh/replay_nov20_fusion.py are an even earlier six-source workflow;
+their scratch mode does not train/replay the current shared+Large additions.
+reproduce_submission.py targets the October28 compact cache/old211-feature NN.
+package_submission.py is historical v1: a short old source whitelist and old
+comparison CSV locations plus delivery_audit.json. It does not include the new
+Large closure/current final CSV and must NOT be called the current grading bundle.
+gpu_final_fusion_deploy.py targets a different final20k-refit lineage and the
+older late-fusion interface; it is not a shortcut for this11-term selected model.
+gpu_neural_inference.py avoids FIT/DEV maps,but still needs ALL original verified
+TEST feature/chunk artifacts. At19858x400x312,float32,features_test alone is
+9913113600 bytes (~9.91GB). It is model-forward inference on features,not the
+compact cached fusion path,and does not rebuild those test features itself.
+
+4. Minimum practical CACHED-COMPONENT replay using unchanged validators
+Recommend NEW replay_current_large.py + prepare_current_replay.py +
+run_current_submission.sh (proposed names,not implemented). Primary mode verifies
+saved component score bytes and reruns frozen fusion,not training/dev search.
+Compose existing replay8 namespace/model/retrieval checks,cohort validators and
+gpu_large_dense_fusion.test. Do not overwrite run_submission.sh or re-sign recipes.
+New wrapper must bind current original recipe/dev/prediction/PM receipts and
+expected server CSV SHA,then publish a NEW directory atomically only after match.
+
+Suggested portable layout / manifest groups:
+- parent600/:pool.json,pool_dev.npz,pool_test.npz and all original loader receipts.
+- words3/,category/:complete loader-verified saved runs,models,alignments,index/
+  vectorizer manifests and required vectors/distributions. Existing static
+  retrieval manifest lists33 members;declares retrieval_assets.tar.gz889352800B,
+  SHA21fdd47628ded0486538af3d35031fa9aa8a2a7c2069fc9339e73b88e64d6b90.
+  Only that manifest was found under output/release_assets in this audit; the
+  tar may be elsewhere/remotely retained. A manifest alone cannot restore bytes.
+- swc200/,e5/,ltr312/,nn312/,lora/:same verified old eight dev/test score exports,
+  small selected models/norm/selection metadata required by replay8,CE/LoRA
+  remote manifest+mirror-state proofs,original LoRA probe receipt. No9.91GB test
+  features or FIT/DEV maps for cached replay. Do not replace old LoRA with CONT.
+- fusion_nn/,fusion_seven/,fusion_eight/:byte-exact original recipes/receipts.
+- dual/:original main dev_pool_scores.npz,test_pool_scores.npz,selection,
+  epoch0 parity,checkpoint_manifest and required identity/software receipts.
+- query_full/:same score/selection/parity/manifest plus actual best_dev.npy.
+  Weight0 does NOT permit omission under frozen cohort provenance. Its loader
+  still validates this declared source; do not silently remove the component.
+- large_query/:both score NPZs,selection.json,epoch0_comparison.json,
+  checkpoint_manifest.json,best_dev.npy,anchors/derivation.json plus collection/
+  identity/environment evidence. Current frozen Large consumer checks vector
+  headers and anchor RECEIPT records,not actual best_encoder/anchor arrays.
+- fusion_cohort/,fusion_large/:byte-exact recipes,dev/prediction/PM receipts and
+  original publication evidence. Never rerun the16/4 grids in replay mode.
+- evidence/:PM official submission ID/score/download SHA receipt,artifact file
+  size/SHA manifest,selected source/plan/model identities,data hashes,environment
+  lock,original and replay receipts,declared cached-only capability.
+
+This path needs no Large encoder weights or actual anchor products for CSV
+replay. It still recomputes word/category coherence from saved vectors using
+original bounded math; neural score matrices are cached. It must say so clearly.
+The old eight bundle is a reusable BASE,not a complete current bundle. Retain
+model/hash/receipt checks; do not supply fake arrays or drop provenance for size.
+
+Portable-path caution: PM run_large_dense_fusion.incumbent enforces a hardcoded
+operational cohort path. A portable replay should use the frozen CONSUMER's
+explicit-path incumbent/selection validators with new namespace checks,not run
+the PM live controller or fake its ROOT. Preserve PM decision links as evidence.
+The replay must copy originals unchanged to new temporary output and make only
+the new prediction receipt a new replay attestation,not fabricate a dev receipt.
+
+5. Model-forward / from-scratch distinction and exact missing Large assets
+Canonical local collection directory was inspected by stat and JSON metadata
+ONLY; no weight/vector/score contents or payload SHAs were read here.
+output/kaggle_20261123/collected/e5_dual contains selected weights435631245B,
+products153600128B,dev6144128B. CONT equivalents are also local; neither set
+needs recovering to perform this selected current cached replay.
+
+MISSING in collected/e5_large_query (PM also reports not local elsewhere):
+- best_encoder.pt:1336496589B,manifest SHA
+ 4a57d5327132021533fc3cb80d70c5e2ebf4105595ed4a844873ee46b933bb12
+- anchors/products.npy:204800128B,(50000,1024) float32,derivation SHA
+ 9ff9d9f555c8d74ed11b27fef235d4de79578a8c3c749ee7604e13425f6b15c7
+- anchors/dev_reference.npy:8192128B,(2000,1024),derivation SHA
+ f70372e60854ddd407f0ea433fbfa071fbcf6fc1fc6a9f46e2229f934799cd00
+Total1549488845B; these are separate from already-local best_dev.npy8192128B
+SHA84fda2dfcff3a80b6bd0deb640825ad78bb6dc0e54e33c3d15f60eb42c86a195.
+Anchor receipt8ac1d2b2... exists locally and names them,not their actual bytes.
+
+Recover/seal those three missing files BEFORE remote outputs disappear if PM
+wants independent model-forward or pristine-baseline regeneration. No recovery
+was attempted here. Strict test forward minimally needs selected encoder+fixed
+products; dev_reference is needed for the original baseline/parity reproduction.
+Also retain exact model config,shared-tokenizer/provided-numeric-input proof,
+original token packing/order and software/precision/batch identity.
+
+Large model is intfloat/e5-large-v2 revisionf169b11e22de13617baa190a028a32f3493550b6,
+NOT the separate BAAI BGE experiment. Large training changed QUERY encoder while
+products stayed PRISTINE 1024-D anchors. Re-encoding docs with selected query
+weights,using Main's768-D selected products,or using public pretrained weights
+instead of the selected encoder changes the model. Main is shared fine-tuned;
+its own selected query+product path must stay together.
+
+A NEW frozen model-forward predict wrapper is needed: instantiate from the exact
+config and strict full selected state,encode provided test queries,score the
+same pools versus sealed products,export identical metadata then frozen fusion.
+If using config+complete selected state,duplicate public pretrained weight bytes
+are not mathematically needed for inference; original training/re-derivation
+does require its pinned public snapshot and initialization provenance. Existing
+gpu_e5_large_query.py is a TRAIN/derive pipeline,not a deployment-only predictor.
+
+Full raw-input recomputation additionally needs every old component's tokenizer/
+selected model and numerical preprocessing,word/category transforms,CE pair
+scoring,NN/LTR test feature builder and candidate generator. From-scratch TRAINING
+is still another expensive path requiring full declared OOF/training schedules.
+Do not advertise old run_nov20.sh scratch as either current path. Cross-device
+attention/AMP/library changes can alter close ranks; exact newbest CSV is not
+guaranteed by model weights alone. Cached component replay is the byte-exact
+default; model-recomputed parity must be tested and described separately.
+
+6. Source closure / packaging and verification plan
+Core frozen consumer97696c61...,runnerfe32c6ba...,cohort42d07afc...; preserve all
+15 names in selected recipe.code_hashes and all engine/plan/parity/source hashes
+in its nested provenance. Add gpu_experiment/common and dynamic word helpers
+common,lexical,reviewaware,learned_words,next_words plus their actual imports.
+Static AST local-import scan of Large consumer+old replay8+PM runner found26
+files,including old CE/E5/retrieval helpers. That scan is NOT a complete closure:
+engine source text checks and dynamic spec_from_file_location add files/plans.
+Union these with manifest-pinned files; derive a checksummed source-lock and
+fresh-process import trace in an authorized clean replay. Never ship a guessed
+15-file or historical v1 whitelist. Keep newly active CONT/BGE files outside this
+selected release closure unless actually imported/hashed by frozen dependencies.
+
+Minimal new deployment shell: DATA_DIR,RESTORED_ASSET_ROOT,NEW_OUTPUT_DIR;
+offline CPU replay,4 threads,locked tested package versions,no Kaggle/Colab
+allocation/auth/SSH/upload step. Restore external assets safely (relative paths,
+no unexpected members/symlinks),verify archive+member SHAs,fail on unavailable
+files,bind the exact release target,run frozen math,validate full CSV and SHA.
+Publish predictions.csv +2025320605_final.csv + deployment receipt atomically.
+No copy-only CSV replay masquerading as model inference. Do not round float64
+fusion scores or change stable tie/order arithmetic when compacting anything.
+
+Before grading release,PM should:
+1 Seal release ID/commit,official58741075 receipt/current recipe6829... and CSV
+ 8395...; preserve original .71819/.75183 outputs and active experiments.
+2 Create NEW whitelisted source+CSV+metadata/report package; exclude provided
+ reviews/tokens/vocab,.git,credentials,virtualenvs,logs and arbitrary output trees.
+ Large private intermediates remain in authorized grader-accessible storage.
+3 Publish actual external asset links plus sizes/SHAs/access instructions in
+ README; local paths or a private release the grader cannot access are not links
+ that satisfy reproduction. No current .76180 portable asset URL/entrypoint was
+ verified by this audit. Old docs explicitly say links pending.
+4 In a clean Linux workspace,restore only declared assets,make original Windows
+ paths/caches unavailable,run NEW shell with unmodified source,verify19858x10
+ contract and exact8395... SHA. Record environment and no dev search/refit/
+ audit/test-label use. Then validate archive whitelist/member hashes and shell
+ syntax/help before releasing. Optional model-forward parity is a separate run.
+5 Update primary README grading command and model-provenance index (existing
+ model_provenance.json covers the older model,not the full current E5 chain),
+ report actual Kaggle comparison scores and limits,verify course team name/LMS
+ links/report deadline. Keep historical sections clearly historical.
+
+Genuine current gaps: no .76180 grading shell/bundle yet;Large model-forward
+assets incomplete;clean portable current replay/model-forward not demonstrated
+here;external artifact access/complete source+environment closure must be sealed.
+These do NOT invalidate the PM-verified official CSV. They separate a submitted
+score from a grading-ready reproducible package. No new model experiment needed.
+
+Only PM_CURRENT_DEPLOYMENT_AUDIT.txt written. Read source,official documentation
+and whitelisted JSON fields/file stats only. No catalog/train/test/reviews/vocab,
+private NPZ/NPY contents,models,archives,inference,grid,network,downloads,staging,
+jobs or commits. All frozen/active source and artifacts untouched. AUDIT COMPLETE.

@@ -1,0 +1,194 @@
+BGE LARGE DELIVERY -- 2026-11-23
+STATUS: SOURCE READY FOR INDEPENDENT REVIEW. SYNTHETIC ONLY; NOT LAUNCHED.
+
+FROZEN READY HASHES
+gpu_ce_bge_large_rank.py
+1bf6deb0d066aff577608e83c6fdbab6da1bd823e3d940be74be6cc223b17a6e
+GPU_CE_BGE_LARGE_PLAN.json
+8e4fb9157e1dfa483a6156e8504a3223520ddec70e882363dc9d35672f3a012a
+Exact unmodified companion gpu_ce_bge_rank.py
+a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+Companion GPU_CE_BGE_PLAN.json
+409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b
+PM-provided immutable Base v2 origin (not opened by implementer):
+prepared.json raw SHA
+d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695
+fingerprint
+81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4
+
+Separate Large, fixed incumbent top100 dev/test, unchanged Base fit seven
+negatives/labels/tokens. Fixed .7395 incumbent, no later-public-result choice.
+Inference is EXACT32 pairs/GPU; training1 query/8 pairs/GPU,32 accumulation,
+global64 queries,250 attempts,one epoch. Eight trials epoch0/1 x[0,1,2,4], earliest
+tie, exact weight0 .7395, strict gain only. No adaptive K/batch/epoch fallback.
+
+The new plan's final working-disk rule accounts for existing+atomic replacement
+full checkpoints plus best weights and1GiB reserve. Benchmark temporary checkpoint
+is removed after verified restore. This avoids requiring an unnecessary third
+permanent optimizer copy. Plan/source contain the final rule, not earlier drafts.
+
+EXACT EXECUTED TESTS
+From workspace root, Python312 with final_project/.venv/Lib/site-packages on PYTHONPATH:
+  python -B final_project/gpu_ce_bge_large_rank.py self-test
+Final exit0:
+  {"checks":36,"max_gradient_difference":0.0,"network_used":0,"provided_data_used":0,"self_test_passed":1}
+  python -B final_project/gpu_ce_bge_large_rank.py --help
+CLI parsed successfully. Python AST and JSON syntax checks passed; source/plan/
+companion hashes independently recomputed. No installs or downloads performed.
+
+Synthetic coverage:
+- Real tiny randomly initialized XLM-R sequence-classifier save/load: preserve
+  scalar head and exact parameter hash, all parameters trainable; SDPA plus
+  nonreentrant checkpoint/RNG gradients match reference (max difference0.0).
+- Base-config-as-Large and Base-model-metadata-as-Large rejection.
+- Gradient-storage view pointer survives zero_grad(False); foreach/fused False.
+  Two-rank accumulation arithmetic matches global B64 on synthetic models.
+- Actual pairing/inference helper uses fixed32 batches and512 columns; score
+  cache rejects changed pool/order key. No GPU/DDP process was started.
+- Synthetic interrupted Adam/scheduler/permutation/dropout/numpy RNG resume is
+  bit-identical; changed runtime microbatch identity rejects.
+- FULL-SHAPE synthetic Base prepared pack (~200MB fabricated numeric files),
+  created without touching any provided pack. The EXACT ORIGINAL Base verifier
+  runs unchanged, checks all its files/labels/negative exclusions/incumbent and
+  succeeds. No Base constants/functions are monkeypatched, including in tests.
+- Base vs Large metadata namespaces remain distinct; fit object/data stay origin;
+  immutable origin hashes unchanged after sidecar creation; stable top100 ties;
+  re-signed tokenizer-identity tamper rejects. Relocated exact companion+plan,
+  prepared pack and sidecar load after original paths disappear.
+- Eight-trial ties/order/strict gate; zero-weight bitwise incumbent preservation;
+  top100/full600 standard exports and identical dev/test config, selected model
+  SHA/runtime32/Base-origin bindings; completion is idempotent.
+- Pure memory/host/disk/time gate failures; planned2385800 inference pairs;
+  cached profile rejects8-vs32,zero applied steps,incomplete restore or missing
+  post-Adam proof. No-pending-work completion does not reserve a fictitious hour.
+
+COMMANDS FOR PM -- NOT EXECUTED ON REAL DATA/ASSETS
+Run from final_project. Place exact Base source+plan beside the new source+plan,
+or use --base-code /PORTABLE/gpu_ce_bge_rank.py (its Base plan must be a sibling).
+
+1 CPU sidecar preparation (no model/tokenizer loading):
+  python -B gpu_ce_bge_large_rank.py prepare --base-prepared-dir BASE_PREPARED_V2 --large-metadata LARGE_MODEL_METADATA.json --large-metadata-sha RAW_METADATA_SHA --output NEW_LARGE_SIDECAR
+  Optional: --base-code EXACT_COMPANION.py
+This verifies Base v2 through original load_prepared; writes only
+large_model_metadata.json (raw metadata bytes),dev_candidates.npz,
+test_candidates.npz and large_prepared.json into a NEW isolated sidecar directory.
+Use raw SHA of NEW_LARGE_SIDECAR/large_prepared.json as SIDECAR_SHA below.
+
+2 GPU, only after PM declaration/review/assets/quota approval:
+  torchrun --standalone --nproc_per_node=2 gpu_ce_bge_large_rank.py train --base-prepared-dir BASE_PREPARED_V2 --input-dir NEW_LARGE_SIDECAR --sidecar-sha SIDECAR_SHA --model-dir VERIFIED_LARGE_ASSETS --run-dir NEW_RUN --max-seconds 25200
+  Optional: --base-code EXACT_COMPANION.py
+Max may be LOWER than25200 according to free-quota/outer-job accounting. No paid
+or allocation API. Identical command resumes own NEW_RUN/last.pt; no --resume
+switch. A different source/plan/origin/sidecar/runtime/cap rejects as stale.
+
+PORTABLE INPUTS / ASSET METADATA SCHEMA
+GPU needs only:
+  new source + new plan;
+  exact companion Base source + Base plan;
+  immutable portable Base v2 prepared directory and its10 sealed members;
+  new sidecar four files;
+  explicit offline Large model asset directory.
+Original Windows request/data/rankpack/parent paths are provenance ONLY. Neither
+new runtime nor original portable verifier dereferences them. No parent models,
+raw data files,fit/dev LTR feature maps or retokenization are needed on GPU.
+Packagers must preserve exact source bytes, not rebuild globals using repr(sets)
+or rewrite the companion's PREPARED_FILES line. Canonical JSON uses sorted keys.
+
+LARGE_MODEL_METADATA.json is NEW metadata, not renamed Base metadata:
+  {"version":1,"model":"BAAI/bge-reranker-large",
+   "revision":"55611d7bca2a7133960a6d3b71e083071bbfc312",
+   "files":{"config.json":{"size":801,"sha256":"25dda0319f57e9de243c32eb7ecefa0768271afac6b5d8a94ba7f779198ab102"},
+     "model.safetensors":{"size":2239618772,"sha256":"c5ae4e262c60ed2fb507ec587358285377ec36ee0a2e6da029f0534272b06d36"},
+     "tokenizer.json":{"size":17098107,"sha256":"9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e"},
+     "tokenizer_config.json":{"size":443,"sha256":"a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"},
+     "special_tokens_map.json":{"size":279,"sha256":"d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535"}}}
+Optional sentencepiece.bpe.model is allowed only at the exact size/SHA in the
+new plan; no other metadata file names are accepted. Physical model-dir must
+contain all listed files as actual regular files (symlinks reject). All bytes
+are SHA-verified before model load. No snapshot download, tokenizer load, pip
+install or remote-code trust call exists in this runtime. Package versions
+must already match the four inherited pins.
+
+SIDECAR IDENTITY / IMMUTABILITY
+Original Base classifier metadata/config remains Base origin, including its
+compatibility proof. Large metadata/config/head/weights are separate. Sidecar
+references actual Base prepared raw SHA/fingerprint,source/plan,shared tokenizer
+files/native packing/special IDs and original fit-file SHA. Dev/test candidate
+sidecars are re-derived and checked from cached .7395 parent600 incumbent scores
+with stable sort; no gold injection. Fit remains the exact original Base object.
+GPU never patches a Base global or passes Base metadata to model_for. All original
+Base/source/plan/prepared/parents were preserved. No actual Base v2 bytes were
+read by this agent; the real-origin pin was supplied by PM.
+
+HARD PREQUALITY GATE / CHECKPOINTS
+Two actual T4s/NCCL required. SDPA,nonreentrant checkpointing,preserve RNG,FP32
+parameters/head and loss,FP16 autocast,gradient bucket views,foreach=False,
+fused=False,zero_grad(False),clip1. At least one applied Adam step in3 profile
+attempts,followed by3 fit-only1600-pair end-to-end inference cycles with32/GPU
+and full512 padding WHILE post-Adam state is resident. No Large dev metrics yet.
+Measure both ranks' reserved/allocated device peaks,free device memory,host peak
+RSS/global available RAM and working disk. GPU headroom768MiB,host available2GiB;
+disk available+resident owned checkpoint bytes must cover2 measured full states,
+selected-model bytes and1GiB. Conservative failures stop; no fallback batch/K.
+
+Rank0 streams torch checkpoint storage without cloning whole optimizer to CPU.
+The profile full checkpoint is written+hashed, then model/optimizer released,
+rebuilt and restored serially by rank with mmap. Retained CPU Adam scalars are
+cloned to release old file mappings. Parameters/counters/scheduler verify. It
+is then discarded and pristine public weights/RNG/fresh optimizer are reset.
+Resource checks and all3 train/rate samples are rechecked on cached profiles.
+The benchmark SHA is frozen into state/selection/export config.
+
+Actual time gate before dev:
+  actual elapsed +cold +249*max(last2 training seconds)
+  +2385800/min(3 measured aggregate inference rates)
+  +16*max(measured full checkpoint write/hash,staggered restore)
+  +3600 reserve <= max permitted child wall time (<=7h).
+Resume budgets remaining phases/attempts/checkpoint bound; a completely done
+state has no fictitious reserve and can regenerate a missing completion receipt.
+Inference alone needs>110.45 pairs/s under7h minus1h reserve, BEFORE training/
+checkpoint/startup costs. No such rate/fit is claimed from synthetic tests.
+
+State includes model/Adam/scaler/scheduler,rank-local RNGs,original permutation,
+cursor,attempted/applied/skipped,history,best checkpoint and elapsed. Periodic25
+attempt saves plus phase saves are atomic. Eight consecutive skips abort; normal
+AMP backoff consumes a batch without makeup. Full Large states are about6.72GB;
+selected weights about2.24GB. Actual working disk/host peaks must be checked,
+especially first iteration and restore. Root must monitor actual resources.
+
+PM later measured about0.998319 quota-hour per T4x2 wall-hour,not an assumed2x
+factor. Source does not query account/quota. Recheck remaining free quota after
+active jobs; cap/authorize externally before launch. No purchase/fallback.
+
+OUTPUT CONTRACT
+selection.json after all250 attempts and8 trials; best_model.pt,best_dev.npz,
+last.pt,progress/runtime_budget/benchmark/budget_estimate/reset/completion JSON.
+Acceptance required before dev/test exports. Model can be selected at epoch0.
+New addition kind ce_bge_large_incumbent100_rrf_addition:
+  dev_scores.npz (2000x100),test_scores.npz (19858x100).
+New fused kind ce_bge_large_incumbent100_rrf_fused:
+  fused_dev_scores.npz (2000x600),fused_test_scores.npz (19858x600).
+Keys: pool,scores,query_ids,checkpoint_sha256,model_sha256,data_hashes_json,
+scoring_config_json. Parent pads remain-inf; all real candidate scores finite.
+Dev/test configs match within each kind and bind Large model/revision/assets,
+own code/plan,exact Base companion/origin/tokenizer/fit hashes,sidecar/selector,
+runtime32,checkpoint/selection/benchmark SHA,counters and selected RRF weight.
+Outside100 incumbent scores remain unchanged. Export receipts hash both score
+files; completion verifies them and is immutable/idempotent. No CSV/submission.
+
+LIMITATIONS / REVIEW STATUS
+No real Large weights/tokenizer/private arrays/data/reviews were downloaded,
+opened,processed or evaluated by this agent. Only synthetic models/arrays and
+source/plan bytes were used. No actual prepare,model inference,network,upload,
+GPU/DDP job,quality grid,Kaggle call,commit or change to active Base occurred.
+CPU rank-arithmetic tests do NOT prove NCCL/bucket memory behavior or T4 SDPA
+performance. Full GPU benchmark and actual immutable-v2 adapter run remain
+Root-owned and unmeasured. Raw-logit floating point may differ by kernel; no
+quality/public gain or .9 achievement is claimed. Dev selection is biased.
+At failed memory/time/OOM/finite gate the experiment stops rather than altering
+its recipe. Quota/outer-runtime permission remains separate from source readiness.
+The child timer is cooperative: a forward/backward or atomic I/O operation is
+not interrupted halfway, and budget-stop checkpointing takes time. PM must set
+the outer job cap and leave checkpoint/termination headroom within free quota.
+No known source blocker; independent review required before any real execution.
+Only the three authorized NEW Large files were written. STOPPED FOR PM REVIEW.

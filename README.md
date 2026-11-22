@@ -2,25 +2,26 @@
 
 ## Verified submission and active experiments
 
-The verified Kaggle public Recall@10 is **0.75183** for submission **58736341**,
-up from **0.71819**. The delivered file is
-`output/submission_20261123/2025320605_final.csv`, SHA-256
-`d0e84f6ec7458a7aeaac3378d306170dcdf128b7daea870b58cb592a3fd6716c`.
+The verified Kaggle public Recall@10 is **0.76795** for submission **58741490**,
+up from **0.76180**, **0.75183**, and the earlier **0.71819**. The delivered file is
+`output/submission_20261123_continue/2025320605_final.csv`, SHA-256
+`6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d`.
 The authenticated official API confirmed the score, and a downloaded server
 submission matched the local file hash. The target **0.9** has not been achieved.
 
-The new selected development Recall@10 is **0.7395**: the eight fixed sources
-remain unchanged and the fully trained shared E5 receives added RRF weight2.
-The independently trained query-only E5 receives weight0. Selection used the
-predeclared 16-combination grid; the frozen recipe and receipts are in
-`gpu_runs/parallel_e5_kaggle_v1`. Repeated dev selection makes this estimate
-selection-biased. The original 0.71819 CSV and unique assets are preserved.
+The selected development Recall@10 is **0.7465**. The eight fixed sources and
+the prior shared-E5 weight2/query-only weight0 stay fixed; E5-large query and
+the hard-negative shared-E5 continuation each receive added RRF weight2 from
+separate predeclared four-value grids. The recipe and receipts
+are in `gpu_runs/continue_e5_kaggle_v1`. Repeated dev selection makes this estimate
+selection-biased. Earlier CSVs and unique assets are preserved.
 
-The shared E5 selected epoch3 at standalone dev Recall@10 **0.6545**. Two private,
-bounded GPU experiments now run: E5-large query training and a two-epoch shared
-E5 continuation with freshly mined hard negatives. The continuation's warmstart
-reproduced **0.6545**. A reviewed watcher will collect and evaluate the Large
-result under its frozen policy. No audit or public-score weight tuning is used.
+The shared-E5 continuation completed at standalone dev Recall@10 **0.6845**
+versus its parent's **0.6545**; its selected fusion was manually submitted once.
+A private BGE-base reranker job is queued, using a verified portable input pack.
+A separate BGE-large experiment with fixed incumbent top100 candidates passed
+source review and portable-input verification; GPU execution is pending.
+No audit or public-score weight tuning is used.
 See [PM_STATUS.txt](PM_STATUS.txt) and [PM_TEAM_OPERATION.txt](PM_TEAM_OPERATION.txt).
 
 [README_NOV20.md](README_NOV20.md) and `run_submission.sh` retain the earlier

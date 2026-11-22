@@ -55,8 +55,36 @@
       "submission_ref": 58736341,
       "verified_at": "2026-11-22T18:40:08.754968+00:00",
       "private_score": null
+    },
+    {
+      "version": "large_query_addition_20261123",
+      "file": "output/submission_20261123_large/2025320605_final.csv",
+      "sha256": "8395f8beaa690ced9878ec7fa4081b1ecab923235a66a6cb9992eea46c871cb6",
+      "public_recall_at_10": 0.7618,
+      "dev_recall_at_10": 0.745,
+      "dev_selection_biased": true,
+      "source": "Authenticated official Kaggle API; downloaded server submission matches local SHA256.",
+      "submission_ref": 58741075,
+      "verified_at": "2026-11-22T20:35:22.139094+00:00",
+      "private_score": null,
+      "recipe_fingerprint": "e3e7147a3e9a0fad2ab5f06ad3d3fabea1a74a3e36e11c5fd43fdbc2cc89ab34"
+    },
+    {
+      "version": "dual_continue_addition_20261123",
+      "file": "output/submission_20261123_continue/2025320605_final.csv",
+      "sha256": "6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d",
+      "public_recall_at_10": 0.76795,
+      "dev_recall_at_10": 0.7465,
+      "dev_selection_biased": true,
+      "source": "Authenticated official Kaggle API; downloaded server submission matches local SHA256.",
+      "submission_ref": 58741490,
+      "verified_at": "2026-11-22T20:44:38.083183+00:00",
+      "private_score": null,
+      "recipe_fingerprint": "daf319ab8f2453492bd58903674fc997c5943972c675dfeba466a441ef41491c"
     }
   ],
   "latest_user_reported_score": 0.71819,
-  "latest_verified_public_score": 0.75183
+  "latest_verified_public_score": 0.76795,
+  "best_verified_submission_ref": 58741490,
+  "best_verified_submission_file": "output/submission_20261123_continue/2025320605_final.csv"
 }

@@ -1,0 +1,78 @@
+PM_BGE_CONTROLLER_REVIEW.txt -- independent source + synthetic review of the BGE v2 controller
+Reviewer: final-delivery (HERDR w10:p5). Owner: internal helper. The reviewer did NOT edit any source.
+No live binding read for collection, no network/auth, no private arrays opened, no process/job launched,
+no submission. All probes ran on fabricated data in temp dirs; no real state/collection/delivery dir was created.
+
+AUDITED (raw SHA256, verified on disk)
+  finish_kaggle_bge.py              f9d285cd4220406663c8d0f256db4c94231f1401f697112b965d306488adbb0b
+  PM_BGE_CONTROLLER_DELIVERY.txt    5aae5846a994efaa2a9154634be8321f7481f470d56503ead5c6271eca19988e
+  against accepted: collector collect_kaggle_bge_result.py f420ca18..., runner run_bge_delivery.py 69ba8189...,
+  packager 6b65315e..., shared finish_kaggle_parallel.py 658f9aff..., base collector f98cfc8c..., child a0a98747...,
+  plan 409cbbd3..., actual binding output/kaggle_20261123/bge_launch_binding.json dee6f137... (SHA only, not used).
+
+TESTS RUN
+  Owner self-test: .venv -> 40 PASS; SYSTEM Python312 -> 40 PASS (network 0, delivery 0, gpu 0).
+  Reviewer probes (scratch script, synthetic):
+   P1  REAL collector f420 writer output (its own fake-backend collect(), accepted AND rejected, no weights)
+       -> controller collection_proof: both PASS (real metadata_complete + real exports_complete, no mocks).
+   P1b the same accepted receipt claiming weights_downloaded=true -> refused (7).
+   P2  REAL runner csv_write on scores with many exact ties and -inf pads -> controller csv_matches PASS;
+       a tied top-2 also matches (both use stable argsort over the same pool order). Promoting a low-ranked
+       item to top-1 -> reject (7); reordered query rows -> reject (7).
+   P3  leftover .collect_stage_* dir inside the collection -> refused (7) (see A2).
+   P4  SDK status NEW_SCRIPT -> stop (7) (see A1).
+   P5  runner timeout AFTER the durable attempt -> first run raises TimeoutExpired; rerun refuses replay (8);
+       CPU invoked exactly once.
+   P6  expired durable deadline -> stop (4) with ZERO SDK construction and ZERO subprocess.
+   P7  runner_attempt.json present, no PM receipt -> stop (8) before any SDK/subprocess.
+   P8  wrong interpreter (not SYSTEM Python) -> refused (2) before anything.
+
+VERIFIED
+  Pins: config is raw-SHA pinned; exact key set; controller SHA == file == --expected-self-sha; binding dee6,
+   prepared d5fa / fingerprint 81e4 fixed; collector/runner SHAs from the PM config (not guessed) and re-hashed
+   before auth, before collection, around delivery and at the end; child/plan/packager/shared/base fixed literals.
+  No stale latest: KERNEL is the literal ".../data304-bge-rerank-20261123/2"; launch() requires binding
+   kernel_version == 2 and packager 6b65 and child_seconds 14100 via the approved collector's launch_binding
+   (including CL1b canonicalization). Status polls only that exact version.
+  Interpreters: run() requires sys.executable == SDK_PYTHON (system Python312, kaggle SDK). Collector subprocess
+   = SDK_PYTHON; CPU delivery subprocess = absolute .venv/Scripts/python.exe. The controller imports no runner
+   or model; it loads the collector only after its SHA matches.
+  COMPLETE before collect: SDK status loop (45 s, QUEUED/RUNNING wait; ERROR/cancel -> 4) runs only when no
+   local collection receipt exists; then the collector itself re-requires COMPLETE before any download.
+  No weights: the collector command has no --include-weights; collection_proof requires weights_requested and
+   weights_downloaded false and the exact metadata(+exports if accepted) file set.
+  Durable deadline: wait_started.json is write_once (fsync, no overwrite); remaining is recomputed from it on
+   every restart; max <= 21600 and must equal the launch value.
+  One CPU call: runner_attempt.json is fsynced BEFORE the single venv call; an attempt without a completed PM
+   receipt stops (8) at run() entry and in deliver_once; DELIVERY must not pre-exist for a first attempt.
+   Never blind re-execution. A completed PM receipt is adopted only after full validation.
+  Runner config: runner_approval.json exactly matches the 69ba approval() schema, binding the ACTUAL collection
+   receipt SHA, absolute paths, and runner/collector/packager SHAs; it is write_once.
+  Delivery validation: field-for-field against the 69ba writers (attempt.json, recipe.json, pm_receipt.json),
+   the collected selection/history/identity/checkpoint, approval and receipt SHAs; all model/network/grid/tuning/
+   submitted flags false. Accepted: identical scoring config in both exports and the recipe, strict gain over
+   .7395, selected metric == selection best == PM, byte-identical official/predictions copies, and an independent
+   row-by-row comparison with the stable top-10 of the collected fused TEST scores in the exact release order
+   (order.npz test_ids/products_ids and split_proof.order_sha256 match the actual prepared v2 schema).
+   Negative completed: normal, no CSV allowed.
+  No submission: no submit option, no competition API call; result.json submitted=false,
+   manual_submission_required. No GPU launch path exists (SDK use is status-only; downloads are inside the
+   approved collector subprocess).
+
+ADVISORIES (non-blocking; all fail-closed)
+  [A1] NEW_SCRIPT (KernelWorkerStatus 6) is not mapped and stops with 7. Harmless for the queued v2; if it ever
+       appears, the PM simply re-runs once the status is QUEUED/RUNNING.
+  [A2] If the collector process is KILLED (e.g. its 3600 s timeout), its .collect_stage_* temp dir can remain in
+       bge_rerank_v2. The exact-set checks in the controller and the runner then refuse (7). Recovery needs a PM
+       look and manual removal of that one temp dir. The note's "partial collection may be recovered" holds only
+       for a normal collector exit.
+  [A3] A runner timeout surfaces as error_code 1 (TimeoutExpired) on that run, not 4/8; the next run correctly
+       refuses replay with 8. Treat any nonzero first exit after stage 3 as "PM intervention".
+  [A4] launch.json is immutable (sources, approval SHA, max wait). Any later config change needs a fresh STATE
+       dir: intended.
+  [A5] The deadline uses wall-clock time.time(); a system clock jump can shorten or extend the wait. Minor.
+  [A6] The AST no-submit check is shallow, but a source read confirms no submission or network path besides
+       SDK status.
+
+VERDICT (finish_kaggle_bge.py f9d285cd...): READY -- no blockers. Advisories A1-A6 are fail-closed operational
+notes for the PM; no source change requested.

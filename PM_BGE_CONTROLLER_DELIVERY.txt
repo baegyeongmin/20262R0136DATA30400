@@ -1,0 +1,138 @@
+BGE V2 FOREGROUND CONTROLLER -- SOURCE READY, NOT STARTED
+Owned only finish_kaggle_bge.py and this note. No active/frozen file changed.
+No real binding, private array/data/tokenizer/model/Kaggle authentication was
+read or invoked during implementation. No watcher/collection/CPU delivery/job/
+submission started. Synthetic tests only; actual runtime remains PM-owned.
+
+SOURCE SHA256
+ f9d285cd4220406663c8d0f256db4c94231f1401f697112b965d306488adbb0b
+
+TEST COMMANDS
+ .venv/Scripts/python.exe -B finish_kaggle_bge.py self-test
+ C:/Users/pure3/AppData/Local/Programs/Python/Python312/python.exe -B finish_kaggle_bge.py self-test
+ BOTH:40 checks PASS,network_executed0,real_delivery_executed0,gpu_job_launched0.
+ Source checks read approved code only. Collector metadata_complete is exercised
+ on fabricated documents; its accepted NPZ/export validator is a mocked seam.
+ Full run() negative-completion adoption is mocked at SDK/binding/process seams:
+ no SDK auth and no subprocess occurs. Real tiny CSV comparison tests actual
+ cached-score ranking/query-order/valid-item behavior. No production binding or
+ production prepared/collected NPZ was opened.
+
+PM APPROVAL CONFIG -- EXACT KEYS; ROOT WRITES THIS AFTER REVIEW
+ {
+   "version":1,
+   "kind":"pm_bge_controller_approval_v1",
+   "signed_by":"PM",
+   "pm_config_approved":true,
+   "controller_sha256":"f9d285cd4220406663c8d0f256db4c94231f1401f697112b965d306488adbb0b",
+   "collector_sha256":"ACTUAL_INDEPENDENTLY_APPROVED_COLLECTOR_SHA",
+   "runner_sha256":"ACTUAL_INDEPENDENTLY_APPROVED_RUNNER_SHA",
+   "launch_binding_sha256":"dee6f1370b82619755f6cdd126cb7536b49a8896f9e06455ab0683cfe8916c6c",
+   "prepared_sha256":"d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695",
+   "prepared_fingerprint":"81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4"
+ }
+ Collector/runner approved hashes are CONFIGURABLE, not future guessed literals
+ in controller source. Root currently reports runner69ba8189... independently
+ accepted; collectorf420ca180db06ca9217cac6cf5de13fb0852794e9d13a5f7d4e21f4a84b66c04
+ with92root tests and actual local binding check passed, independent delta
+ review pending. Root must use final accepted hashes. Config rawSHA and BOTH
+ config.controller_sha and --expected-self-sha bind the reviewed controller.
+
+EXACT FUTURE COMMAND -- ROOT MUST REVIEW/FREEZE BEFORE EXECUTION
+ & 'C:/Users/pure3/AppData/Local/Programs/Python/Python312/python.exe' -B finish_kaggle_bge.py run --approval output/kaggle_20261123/bge_controller_approval.json --approval-sha EXACT_RAW_CONFIG_SHA --expected-self-sha f9d285cd4220406663c8d0f256db4c94231f1401f697112b965d306488adbb0b --max-wait-seconds 21600
+ No --submit option or submission/API call exists. No Large/cohort prerequisite.
+ SYSTEM Python is required for official SDK2.2.5/collection; frozen CPU delivery
+ always runs final_project/.venv/Scripts/python.exe explicitly. No package install.
+
+FIXED ROOT PATHS
+ State:output/kaggle_20261123/bge_controller
+ Binding:output/kaggle_20261123/bge_launch_binding.json
+ Prepared:output/kaggle_20261123/bge_prepared_v2
+ Collection:output/kaggle_20261123/collected/bge_rerank_v2
+ Delivery:gpu_runs/bge_delivery_kaggle_v2
+ Kernel:pure30101/data304-bge-rerank-20261123/2 ONLY, never latest.
+ No prior-cohort/run path is changed. All above directories are private local
+ output/artifact locations. CPU delivery output remains a new-run-only directory.
+
+PINNED SHARED DEPENDENCIES
+ finish_kaggle_parallel.py658f9aff... lock/fsync atomic journal/process/status only;
+ collect_kaggle_e5_result.pyf98cfc8c... official SDK/path/file helpers via collector;
+ childa0a98747..., plan409cbbd3..., packager6b65315e.... Exact raw hash checks
+ occur before auth and again around collection/delivery. The collector is
+ imported only AFTER its root-approved source digest matches; no runner import
+ or model load occurs in this controller. Its approved source is executed ONLY
+ in the explicit venv CPU subprocess.
+
+FLOW / DURABILITY
+ 1. Verify config/self/code/interpreter pins. Invoke approved collector's LOCAL
+    launch_binding validator: exact binding dee6,actual kernel version2,
+    prepared d5fa/fingerprint81e4,packager6b and14100child seconds. This also
+    checks its reviewed CL1b wrapper canonicalization. No real binding check was
+    performed by this source task; root separately reports its live local PASS.
+ 2. Separate process lock+immutable launch journal. If no complete local
+    collection, establish durable wait_started timestamp and max21600seconds.
+    Deadline persists across process restarts. SDK polls exact v2 every45s;
+    ERROR/cancel/unknown status stops. No GPU launch or public score polling.
+ 3. Invoke SYSTEM Python approved collector with exact --launch-binding and
+    --output-dir, default NO weights. Collector rejects budgetstop/bootstrap/
+    rank errors/incomplete progress and only accepts COMPLETE. Existing valid
+    collected receipt is locally revalidated/adopted, with NO auth/network.
+    Partial unsealed collection may be recovered by the collector's immutable
+    publication rules; corrupt/conflicting bytes fail, never overwritten.
+ 4. Locally revalidate complete receipt/source/launch/prepared/kernel/hash chain,
+    every file and exact set, raw selection/completion/bootstrap links and
+    actual collector metadata_complete. Accepted: exports_complete verifies
+    configs/NPZ headers/small string members/export proofs. Rejected: metadata
+    only, no score/weight file allowed. Optional weights are deliberately NOT
+    supported by this watcher; the fixed collection must be default/no-weights.
+ 5. Build EXACT run_bge_delivery69ba approval schema as immutable
+    state/runner_approval.json: raw selected collection receiptSHA + approved
+    self/collector/packager/binding/prepared/path pins. No fabricated hash/version.
+ 6. Fsync runner_attempt.json BEFORE exactly ONE venv CPU call. Attempt context
+    binds command/source/collection/approval. A prior attempt with no completed
+    PM receipt stops code8; never blind-retry. A validated completed PM result
+    can be adopted, even if controller died before recording runner_done. A
+    preexisting partial delivery directory without completion is not reused.
+ 7. Validate completed delivery69ba recipe/PM/attempt fields against exact
+    collected selection/history/identity/checkpoint/approved request and raw
+    receipt hashes. Strict selected gain over.7395; model/network/grid/tuning/
+    submission flags false. Negative result MUST have no CSV.
+ 8. Accepted result: same source config in both exports and recipe, selected
+    dev metric==selection best==PM metric; immutable recipe/PM/CSV records;
+    byte-identical predictions/official copy;19858rows/10items. Independently
+    rehash sealed prepared order and compare CSV rows against stable top10 of
+    the collected fused TEST scores, catalog IDs and exact release query order.
+    This repeats no dev grid/fusion/model computation and reads no test labels.
+    The approved delivery runner already recomputes the ONE selected dev/test
+    fusion; watcher does not perform another selection.
+ 9. Recheck sources and collection; immutable result.json contains
+    candidate_ready,no_csv_rejected,manual_submission_required,CSV SHA/bytes,
+    selected dev metric,recipe andPM receipt hashes. Numeric/hash stdout only.
+    submitted=false; controller STOPS FOR MANUAL PM REVIEW, no competition API.
+
+TEST COVERAGE
+ Source/config/self approval positives + wrong raw/self/collector/runner/binding/
+ prepared hashes; shared globals restored; exact-version-only queued/running/
+ complete,45s polling/deadline/error/cancel; real stable CSV cached-score order
+ and query-order negatives; venv command shape; attempted-before-call;1call on
+ repeat; completed adoption; changed context refusal; ambiguous prior attempt
+ refuses replay; local fake-binding positive/wrong version; real approved
+ collector metadata validator on negative/accepted fabricated documents,
+ incomplete phase rejection, missing accepted fused file and unexpected test
+ file rejection; real negative delivery metadata + unexpected CSV refusal;
+ full mocked run negative adoption repeated twice with ZERO SDK/subprocess;
+ accepted delivery metadata adoption with row validator mocked, corrupt CSV
+ raw hash and changed dev metric refused; no submission call/CLI in AST.
+
+LIMITATIONS / HANDOFF
+ Actual foreground wait/SDK/collector/delivery integration remains unrun.
+ Root must review source and author the raw-SHA-pinned config, then launch in
+ its exec session. Current active GPU/CPU jobs and33rank-generation sources/
+ actual prepared/request files were never modified. No actual model-quality
+ or Kaggle score claim. Accepted-row validation tests use small fabricated
+ arrays plus a mocked full-size adoption seam; real19858row comparison runs
+ only when a future accepted artifact arrives.
+ Collector and runner process timeout each3600seconds. A timeout after the
+ durable runner attempt is ambiguous and requires PM intervention, no retry.
+ No automatic cleanup, source modification, training, new grid, optional weight
+ download, other account communication or competition submission is implemented.

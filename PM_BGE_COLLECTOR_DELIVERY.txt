@@ -1,0 +1,126 @@
+PM BGE COLLECTOR DELIVERY - final-delivery (HERDR w10:p5) - 2026-11-23 KST
+Owns ONLY: collect_kaggle_bge_result.py (NEW) and this note; synthetic tests are inside its self-test.
+Source-only: no network, collection, job, submission or private NPZ was touched. No frozen file was changed.
+
+SHA256
+  collect_kaggle_bge_result.py           f420ca180db06ca9217cac6cf5de13fb0852794e9d13a5f7d4e21f4a84b66c04  (CL1 + CL1b fix)
+    superseded, preserved byte-identical under output/kaggle_20261123/superseded_sources/:
+      collect_kaggle_bge_result.32c249b9.py (pre-CL1), collect_kaggle_bge_result.c386647a.py (CL1, had CL1b)
+  pinned: approved fixed child gpu_ce_bge_rank.py  a0a98747a534ea01fd71d6469d7a4acf82da2320c8e32bffb43a895989e1c886
+          (narrow label-serialization fix, PM_CE_BGE_PREPARE_FIX_DECLARATION.json f3fab0c1; the fa93 child is rejected)
+          GPU_CE_BGE_PLAN.json            409cbbd3039941dfdd038bfa94faf3b9060294bfa8ffe959830d7163a8ecb50b (unchanged)
+          collect_kaggle_e5_result.py     f98cfc8c7da64f1b39693337d007f6ce173fab81e493a5718c18d09222853e3e (frozen helpers reused)
+          prepare_bge_kaggle.py (reviewed packager) 6b65315ee9b8cb1b83d74486c09a2252cf9d01fbd4f2427147a8471bfeb5f7bd (CL1)
+  supplied by the binding: wrapper, kernel metadata, prepared SHA and fingerprint, declaration; all are then
+    re-derived from the pinned packager, so only the exact reviewed build passes.
+
+USAGE (PM only)
+  python -B collect_kaggle_bge_result.py check-binding --launch-binding output/kaggle_20261123/<binding>.json   (local only)
+  python -B collect_kaggle_bge_result.py collect --launch-binding <binding> [--include-weights] \
+      [--output-dir output/kaggle_20261123/collected/bge_rerank]          # LIVE: system Python (kaggle 2.2.5), ONLY after COMPLETE
+  .venv/Scripts/python.exe -B collect_kaggle_bge_result.py self-test
+  -> {"self_test_passed": 1, "checks": 92, "network_executed": 0}
+  ACTUAL root binding (local check-binding only, no network): output/kaggle_20261123/bge_launch_binding.json
+    dee6f1370b82619755f6cdd126cb7536b49a8896f9e06455ab0683cfe8916c6c -> binding_valid 1, kernel_version 2, child_seconds 14100.
+  CLI: collect without a binding -> 2; missing binding -> 3; both before any SDK construction.
+
+LAUNCH BINDING SCHEMA (PM-authored JSON under output/kaggle_20261123; EXACT key set)
+  {"version": 1, "kind": "ce_bge", "signed_by": "PM", "pm_config_approved": true,
+   "kernel": "pure30101/data304-bge-rerank-20261123", "kernel_version": <int > 0, the ACTUAL pushed version>,
+   "child_source_path": "gpu_ce_bge_rank.py", "child_source_sha256": "a0a98747...",
+   "plan_sha256": "409cbbd3...", "wrapper_path": "<ROOT-relative pushed wrapper>", "wrapper_sha256": "<its SHA>",
+   "packager_sha256": "6b65315e... (MUST equal the pin)", "kernel_metadata_sha256": "622896efeda31c5686b5d0b98188d07c823955b6dc541735b6834f7b1fd784f2",
+   "prepared_sha256": "<SHA256 of the RAW prepared.json file, NOT the ZIP>", "prepared_fingerprint": "<prepared.json fingerprint>",
+   "declaration_sha256": "...", "created_unix": <number>}
+  Actual prepared v2 (root portable-load PASS): prepared_sha256 d5faef1b220d18a9113dd5a16913eaea9e88589a06dd0a5f3187307bce959695,
+    prepared_fingerprint 81e41f892b6a9d40e3ca0a57e5976ea49aaa01677c97d8a33f7d91384d4b25d4. The child identity, the wrapper
+    EXPECTED_PREPARED_SHA and the export configs all carry this raw prepared.json SHA.
+  CL1 (packager/wrapper provenance): binding.packager_sha256 == the pin, and the on-disk packager bytes == the pin.
+  Only then is that exact packager loaded (stdlib-only module body behind a __main__ guard; never another file).
+  Then BYTE EQUALITY: wrapper == packager.wrapper_bytes(child, plan, prepared_sha256, prepared_fingerprint,
+  declaration_sha256, kernel_metadata_sha256); and kernel_metadata_sha256 == SHA of
+  json.dumps(packager.kernel_metadata(), sort_keys=True, indent=2) + newline (stage() encoding) = 622896ef....
+  This pins the full executable body, CHILD_SECONDS 14100 / OUTER_SECONDS 14400 and every embedded constant at once.
+  The packager file is re-hashed after loading. The earlier constant-only wrapper checks are superseded by this equality.
+  CL1b (cross-process determinism): repr(PREPARED_FILES set) order depends on PYTHONHASHSEED, so the pushed wrapper
+  (staged in another process) differs from a rebuild only on that line. In BOTH the actual and the rebuilt bytes:
+  exactly one line starting PREPARED_FILES (no nested, augmented or annotated assignment either), and it must be a
+  top-level single-line `PREPARED_FILES=<literal>` with nothing else on the line. Its ast.literal_eval must be a set
+  equal to the reviewed packager's PREPARED_FILES. That one line is replaced by a canonical sorted literal, then the
+  remaining bytes (body, caps, constants, embedded child/plan) must be IDENTICAL. The binding's wrapper_sha256 still
+  pins the actual raw pushed wrapper SHA separately (unchanged).
+  Local checks: child file == pinned SHA; plan file == 409cbbd3 and the child's PLAN_SHA;
+  wrapper digest, and its literal constants APPROVED_CHILD_SHA, APPROVED_PLAN_SHA, EXPECTED_PREPARED_SHA/FINGERPRINT,
+  KERNEL_METADATA_SHA, DECLARATION_SHA, PACKAGER_SHA, MODEL, REVISION, WEIGHTS_SHA and CHILD_SECONDS (<= 14400).
+  ENCODED_CHILD/ENCODED_PLAN must decompress to exactly the pinned child/plan. Producer constants (MODEL, REVISION,
+  WEIGHTS_SHA, GRID, BASELINE, TOPK, COUNTS) are read from the approved child by AST, never imported.
+
+REMOTE PROTOCOL (frozen OfficialSDK)
+  status of exactly <kernel>/<kernel_version> must be COMPLETE before any download; typed paginated listing (page 20,
+  label v<N>); the builder refuses any other kernel, version 0 or "latest". Streamed downloads go to a private staging
+  dir, then two-phase check-all-then-hardlink no-overwrite publication; an existing different file fails and is preserved.
+  Fail as incomplete (4): bge_bootstrap_error.json, bge_run/budget_stop.json, bge_run/error_rank*.json, or progress not
+  done / cursor 250 / attempted 250 / applied+skipped 250 / consecutive_skips < 8. A budget stop is never a negative result.
+
+INTEGRITY CHAIN (no checkpoint manifest exists and the listing has no sizes)
+  Metadata FIRST: bge_bootstrap_receipt.json, then bge_run/{completion, selection, identity, progress, budget_estimate,
+  reset_receipt, runtime_budget}.json.
+  bootstrap receipt: child/plan/wrapper/packager/kernel metadata/prepared/fingerprint/declaration == binding,
+    private_required, 2 GPUs, process_returncode 0, completion_sha256 and selection_sha256 == actual bytes, accepted.
+  completion.selection_sha256 == sha(selection.json); completion identity == identity.json == selection identity.
+  identity: approved child, plan, model/revision/base weights, prepared SHA/fingerprint, world 2, 64 queries,
+    250 attempts/schedule, allowed weights [0,1,2,4], max_seconds == wrapper CHILD_SECONDS.
+  selection: exactly 8 trials in (epoch 0,1) x (weight 0,1,2,4) order; every weight-0 trial == baseline .7395 exactly;
+    EARLIEST maximum; accepted iff strictly > .7395 (selected weight then in 1,2,4); 250 attempted,
+    skipped == 250 - applied, updates == applied == progress.applied, schedule 250, no audit/test tuning.
+  reset/runtime receipts bind signature(identity); budget estimate accepted.
+  Accepted only: dev/test_export.json first; then each NPZ is downloaded and verified against its export record
+    (size+SHA), and the bootstrap exports must equal the same records.
+
+DEV/TEST NPZ CONTRACT (checked from zip member npy HEADERS plus small string members; no rows printed)
+  {dev,test}_scores.npz  (kind ce_bge_fixed_rrf_addition) and fused_{dev,test}_scores.npz (kind ce_bge_fixed_rrf_fused):
+  exact keys pool, scores, scoring_config_json, query_ids, model_sha256, checkpoint_sha256, data_hashes_json.
+  source pool/scores (N, 50), fused pool/scores (N, 600), query_ids (N,), N = 2000 dev / 19858 test, float scores,
+  integer pool. model == checkpoint == selection checkpoint; identical data_hashes; dev/test configs byte-identical
+  with the approved child/plan/prepared/fingerprint/model, selection receipt SHA, selected epoch/weight/checkpoint,
+  allowed weights, 8 trials, topk 50, rank offset 30, incumbent SHA and attempted/applied/skipped; fused config ==
+  source config with the fused kind.
+  Rejected (completed, no strict gain): metadata-only, a NORMAL outcome; test exports must be absent;
+  the receipt sets grid_eligible=false and selected_scoring_config_fingerprint=null.
+  --include-weights: best_model.pt only when accepted, SHA == selection checkpoint; ignored when rejected.
+  Never collected: last.pt, best_dev.npz, eval/test caches, prepared inputs, tokens, reviews, IDs, logs.
+
+DEFERRED (separate future runner, not in this collector)
+  Narrow CPU validation of the accepted fused test NPZ into the official 19858x10 CSV, with no extra grid or fitting.
+
+TESTS (fake backend; real pinned plan/packager/base bytes copied to a temp root; fabricated approved-child stand-in)
+  72 checks: listing refusals; accepted metadata-first order and anchored exports (tie -> earliest weight 2); reuse;
+  weights opt-in; rejected metadata-only (even with --include-weights); bootstrap error / budget stop / rank error /
+  RUNNING / 3 incomplete progress forms; missing completion / fused export; 13 metadata tampers incl. bootstrap
+  child/plan/wrapper/returncode/completion; 9 consistently re-anchored selection-rule violations (later tie, order,
+  count, weight-0 off baseline, counters, schedule, tuning flag, baseline) plus an isolated weight-0 case;
+  corrupt NPZ; valid-but-unanchored NPZ; re-anchored wrong fused kind; consistent re-anchor passes; config drift;
+  test-label flag; 14 binding mutations; missing child; missing key; pre-fix child with a self-consistent wrapper;
+  5 wrapper constant/embedding mismatches; outside-root binding; destination conflict preserved; root output refused.
+  CL1 tests: the real packager builds every fixture wrapper; rejected, each otherwise self-consistent: appended
+  bootstrap body; CHILD_SECONDS 14400; OUTER_SECONDS 14700; other MODEL; other child bytes; other plan bytes;
+  kernel metadata SHA consistent across binding and wrapper but != kernel_metadata(); an edited packager with
+  the binding re-signed to it plus an edited body and the 14400 cap (the reviewer's probe); the pinned SHA named
+  while the file on disk is edited; the loader alone refuses the edited file; the exact reviewed build passes.
+  CL1b tests: genuine wrappers built in SUBPROCESSES with PYTHONHASHSEED 1-4 (raw bytes differ, and only on the
+  PREPARED_FILES line) all PASS. Rejected: missing file, extra file, list instead of set, a second statement on
+  the line, duplicate line, later re-assignment, nested assignment, appended body, CHILD_SECONDS 14400, non-UTF-8.
+  (While adding them I found and fixed a fixture-order bug that had made the first build of these loops hollow.)
+  CL1b mutants: raw compare (the original bug), no set equality, over-broad canonicalization: all killed. 1 equivalent
+  survivor: weakening the single-line rule, because an extra assignment exists only in the actual bytes and fails
+  the byte comparison anyway.
+  Mutants: 12 earlier, all killed. CL1 mutants: 5 tried, 4 killed. 1 equivalent survivor: checking the on-disk
+  packager against binding.packager_sha256 instead of the pin (the binding SHA must already equal the pin, and the
+  loader re-checks the pin).
+
+LIMITATIONS
+  - No real SDK call or download was exercised; BgeSDK reuses the frozen OfficialSDK status/download.
+  - The collector imports the pinned packager in-process, only after its exact bytes verify (CL1 design).
+  - identity/progress/budget/reset/runtime documents have no independent SHA anchor (no manifest); they are bound by
+    exact identity equality and the signature(identity) fingerprints only.
+  - The actual kernel version arrives later, in the PM binding (prepared v2 values are listed above).

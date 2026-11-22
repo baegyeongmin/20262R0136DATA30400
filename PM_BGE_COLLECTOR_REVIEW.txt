@@ -1,0 +1,135 @@
+PM_BGE_COLLECTOR_REVIEW.txt -- independent review of the BGE Kaggle result collector
+Reviewer: final-research (w10:p2). Source and synthetic only: no private arrays, network, real collection,
+GPU or submission. Not edited by the reviewer. No model-quality claim.
+
+Reviewed: collect_kaggle_bge_result.py 32c249b999984dc8eb45a2a6df3a230ea7c0ab341743dd5bb9699bb90f6e8bc9 (554 lines),
+ PM_BGE_COLLECTOR_DELIVERY.txt 5278ded7...; checked against the real writers in child gpu_ce_bge_rank.py
+ a0a98747... (identity, progress, budget_estimate, reset_receipt, runtime_budget, selection, completion,
+ export_scores, budget_stop, error_rank) and packager prepare_bge_kaggle.py 6b65315e... (bootstrap receipt,
+ validate_completion), plan 409cbbd3..., frozen base collect_kaggle_e5_result.py f98cfc8c... (re-hashed).
+Tests (threads 1): owner self-test 72/72 (network_executed 0); reviewer probe (scratchpad, synthetic):
+ probe_bge_collector_policy.py -> unreviewed packager + hand-edited wrapper body ACCEPTED (see CL1).
+
+Verified OK
+ Remote protocol: the binding supplies the version (int > 0, bool refused); status is requested for
+  owner/slug/N, and the installed kaggle kernels_status parses the version and sends version_label, so
+  COMPLETE refers to that exact version and is checked before any listing or download. Listing is the
+  typed ApiListKernelSessionOutputRequest with page_size 20 and version_label vN, loops on tokens with a
+  repeat/1000-page guard, rejects duplicate names, and ignores response.log.
+ Stops: bge_bootstrap_error.json, bge_run/budget_stop.json and bge_run/error_rank*.json -> 4 (never a
+  negative result); progress must be phase done / cursor 250 / attempted 250 / applied+skipped 250 /
+  consecutive_skips < 8, else 4.
+ Metadata first: the bootstrap receipt and seven run JSONs are downloaded before anything else. Chain:
+  completion.selection_sha256 == sha(selection.json) == boot.selection_sha256; boot.completion_sha256 ==
+  sha(completion.json); completion identity == identity.json == selection identity.
+ Schemas match the real writers key for key: identity (approved child/plan, model, revision, base
+  weights, prepared SHA + fingerprint, world 2, 64 queries, 250/250, allowed weights == GRID, max_seconds
+  == wrapper CHILD_SECONDS); selection (8 trials in epoch-outer/weight-inner order, every weight 0 ==
+  BASELINE .7395 exactly, Python max = earliest tie, strict gain, weight in {1,2,4} when accepted,
+  attempted 250, skipped == 250 - applied, updates == applied == progress.applied, schedule 250, no
+  audit or test tuning, incumbent SHA); budget accepted; reset benchmark_discarded; reset and runtime
+  identity fingerprints == signature(identity); bootstrap receipt == binding for child/plan/wrapper/
+  packager/kernel metadata/prepared/fingerprint/declaration, private, 2 GPUs, return code 0.
+ Exports (accepted only): export records fetched first; every NPZ is verified by size + SHA against its
+  record, and boot.exports must equal the same records. NPZ check: exact 7 keys; pool, scores and
+  query_ids read by npy HEADER only (shapes (N,50)/(N,600)/(N,), N 2000/19858, float scores, integer
+  pool); small string members only; model == checkpoint == selection checkpoint; source and fused data
+  hashes equal; source config == export config and fused config == source config with kind
+  ce_bge_fixed_rrf_fused (exactly what the child writes); dev config == test config; config binds child/
+  plan/prepared/fingerprint/model/revision/weights, selection receipt SHA, epoch/weight/checkpoint,
+  allowed weights, 8 trials, topk 50, rank offset 30, incumbent and 250 counters.
+ Rejected: completed, metadata-only, normal; test exports must be absent; grid_eligible false and the
+  config fingerprint null.
+ Weights: best_model.pt only with --include-weights AND accepted, SHA == selection checkpoint; last.pt,
+  best_dev.npz, caches and prepared inputs are never fetched.
+ Output: guarded under output/kaggle_20261123 (root refused); private staging inside the output dir;
+  every destination checked before any publication; hardlink no-overwrite publish; existing different
+  file -> 7 and preserved; the receipt has no timestamp, so an identical rerun reuses all files.
+ Leakage: stdout carries numeric JSON or error_code/error_type only; SDK calls under silent(); no rows,
+  IDs or logs are printed or saved.
+
+BLOCKER
+ [CL1][B, binding policy] The binding does not enforce the REVIEWED packager. launch_binding only
+  requires sha(ROOT/prepare_bge_kaggle.py) == binding.packager_sha256, so it accepts whatever packager
+  file is on disk; it does not pin 6b65315e.... The wrapper is checked only through its literal
+  constants and the embedded child/plan, never its executable body, and CHILD_SECONDS is accepted
+  anywhere in (0, 14400] although the approved packager fixes 14100. The reviewer's synthetic probe
+  built a temp root with an edited packager (appended line), a wrapper with consistent constants, an
+  arbitrary appended bootstrap body and CHILD_SECONDS 14400: launch_binding ACCEPTED it. Results stay
+  child-anchored, but the provenance claim "approved packager/wrapper" is not enforced.
+  Minimal fix (collector only): pin APPROVED_PACKAGER_SHA = 6b65315ee9b8cb1b83d74486c09a2252cf9d01fbd4f2427147a8471bfeb5f7bd and require
+  binding.packager_sha256 == it; then, after that hash check, load the approved packager from its file and
+  require wrapper bytes == packager.wrapper_bytes(child, plan, prepared_sha, fingerprint, declaration_sha,
+  kernel_metadata_sha) and kernel_metadata_sha == sha of packager.kernel_metadata() serialized as stage()
+  writes it. That pins the body, CHILD_SECONDS 14100 and the kernel metadata in one equality. Add a
+  self-test case for an unreviewed packager and one for an edited wrapper body.
+
+Advisories (not blocking)
+ [CL2] A missing key in a remote JSON raises KeyError, which exits with code 1 rather than 7 (still fail
+  closed, numeric). A watchdog kill (bge_watchdog.json, no completion) surfaces as 3 or 1, not 4.
+ [CL3] identity/progress/budget/reset/runtime have no independent SHA anchor (no manifest); they are
+  bound by identity equality and signature(identity), as declared.
+ [CL4] Rerunning into the same directory with a different --include-weights changes the receipt, so
+  it fails 7 and keeps the old one; use a new output dir.
+VERDICT (collect_kaggle_bge_result.py 32c249b9...): NOT READY -- blocker CL1. Everything else, including
+ the result-integrity chain, matches the real child and packager writers.
+
+DELTA 1, 2026-11-23 -- CL1 fix re-review (source and synthetic only; no binding, network or live call)
+ collect_kaggle_bge_result.py c386647aae6e650b981be25ba593b398378361e664278dd1e3ba395fc9b5ff31 diffed against preserved
+ output/kaggle_20261123/superseded_sources/collect_kaggle_bge_result.32c249b9.py (32c249b9..., re-hashed). Packager 6b65315e...,
+ child a0a98747..., plan 409cbbd3..., base f98cfc8c... re-hashed unchanged. Owner self-test: {"self_test_passed": 1, "checks": 78, "network_executed": 0}
+ The change is collector-only and as described: APPROVED_PACKAGER_SHA 6b65315e pinned and required in the binding;
+ the packager file is verified before loading, exec'd as a non-__main__ module (only constants and
+ functions run at import), and re-hashed after use; kernel_metadata_sha256 must equal the packager's
+ kernel_metadata() serialized exactly as stage() writes it; the wrapper must equal packager.wrapper_bytes(...)
+ byte for byte; CHILD_SECONDS is taken from the packager (14100). CL1's unreviewed-packager and edited-body
+ cases are now rejected. Result-integrity code is unchanged from 32c249b9.
+
+ NEW BLOCKER [CL1b][B, runtime -- a genuine binding is rejected] wrapper_bytes() is not deterministic
+  across processes. It writes repr() of each constant, and PREPARED_FILES is a 10-element set of str, whose
+  iteration order depends on the process's string-hash seed (PYTHONHASHSEED; random by default). Reviewer
+  check: building wrapper_bytes with identical inputs under PYTHONHASHSEED 1, 2, 3 and random gave four
+  different wrapper SHAs; a line diff of two builds differs ONLY in the PREPARED_FILES= line, and
+  PREPARED_FILES is the only set-valued constant. The real wrapper was staged in one process; the
+  collector rebuilds it in another, so the byte equality fails with code 7 for the genuine pushed wrapper,
+  except by chance (about 1 in 10! orderings). The owner self-test does not see this because it builds and
+  checks in the SAME process. Fail-closed (no wrong result accepted), but it blocks collecting the real run.
+  The pushed wrapper is already fixed, so the fix belongs in the collector only: in both the actual and the
+  rebuilt bytes require exactly one line beginning "PREPARED_FILES=", require
+  ast.literal_eval(its value) == packager.PREPARED_FILES (set equality), replace that line in both with one
+  canonical line (e.g. repr(sorted(...))), then require byte equality of the results. That keeps the body,
+  caps and every other constant pinned. Add a self-test whose wrapper is built in a subprocess with a
+  different PYTHONHASHSEED (or with the set literal reordered) and must PASS. Running the collector with
+  PYTHONHASHSEED pinned does not help, because the seed used at staging is not recorded.
+ Root's current local binding check is expected to fail with 7 for this reason unless the orders happen to
+  match; that would not indicate a bad binding.
+VERDICT (c386647a...): NOT READY -- CL1 is fixed, but the fix introduced blocker CL1b. CL2-CL4 are unchanged advisories.
+ CL1b evidence on the real pushed wrapper (reviewer, non-live; code bytes and literals only):
+  output/kaggle_20261123/bge_saved_version2/server_source_exact.py vs packager.wrapper_bytes() rebuilt from
+  its own literals: raw bytes differ (raw_rebuild_equal 0); after replacing only the PREPARED_FILES= line in
+  both with one canonical line they are identical (canonical_rebuild_equal 1); its PREPARED_FILES set equals
+  the packager's, and KERNEL_METADATA_SHA equals the packager's kernel_metadata(). So c386647a would reject
+  the genuine binding, and the proposed canonicalization accepts it with everything else byte-pinned.
+
+DELTA 2, 2026-11-23 -- CL1b fix re-review (source, synthetic and non-live only; no binding or live call)
+ collect_kaggle_bge_result.py f420ca180db06ca9217cac6cf5de13fb0852794e9d13a5f7d4e21f4a84b66c04 diffed against preserved
+ c386647a... (superseded_sources; 32c249b9 also preserved). Packager 6b65315e..., child a0a98747..., plan 409cbbd3...,
+ base f98cfc8c... re-hashed unchanged. Change: launch_binding compares canonical_wrapper(actual) with
+ canonical_wrapper(rebuilt) instead of raw bytes; plus self-tests. Nothing else changed; the binding's raw
+ wrapper_sha256 pin, the packager pin, the kernel-metadata equality and the post-load re-hash all remain.
+ canonical_wrapper: must decode as UTF-8 and parse; exactly ONE line whose stripped text starts with
+  PREPARED_FILES and exactly ONE Assign/AugAssign/AnnAssign to that name anywhere in the AST (nested ones
+  count); it must be a top-level single-target Assign at column 0 spanning exactly that one line and ending
+  at the line's end (no second statement), the line must start "PREPARED_FILES=", and literal_eval of the
+  value must be a set equal to the reviewed packager's PREPARED_FILES. Only that line is replaced by a
+  sorted literal; every other byte is compared exactly. The rule is applied identically to both sides, so
+  it cannot hide a difference anywhere else, and it fails closed (7) on any ambiguity.
+ Tests (threads 1): owner self-test 92/92 (network_executed 0), including subprocess builds at
+  PYTHONHASHSEED 1-4 that pass and 10 rejected variants.
+ Reviewer cross-process check against the REAL pushed wrapper output/kaggle_20261123/bge_saved_version2/
+  server_source_exact.py (code bytes and literals only, numeric output): rebuilt with the pinned packager
+  in 4 separate processes at PYTHONHASHSEED 11-14, giving 4 different rebuild SHAs. Each rebuild differs from
+  the pushed bytes in exactly 1 line, the PREPARED_FILES= line, and canonical_wrapper equality holds for all
+  4. The same check with the pushed CHILD_SECONDS changed to 14400 is rejected (canonical forms differ).
+ CL1b: RESOLVED. CL1: still resolved. CL2-CL4 unchanged advisories.
+VERDICT (collect_kaggle_bge_result.py f420ca18...): READY. No blocking finding.

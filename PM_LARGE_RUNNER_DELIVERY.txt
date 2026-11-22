@@ -1,0 +1,63 @@
+PM LARGE RUNNER DELIVERY - final-delivery (HERDR w10:p5) - 2026-11-23 KST
+Owns ONLY: run_large_dense_fusion.py (NEW) and this note. Frozen and unchanged: consumer, plan, use policy.
+No waiting, network, model, collection, job, submission or real grid/test. Public remains 0.71819; 0.9 not achieved.
+
+SHA256
+  run_large_dense_fusion.py           fe32c6ba0155711d9a805accc9e6a67855134882da2a5f53274ed55c73bcdd23  (supersedes d8e81d79...)
+  matches collector collect_kaggle_e5_result.py f98cfc8c7da64f1b39693337d007f6ce173fab81e493a5718c18d09222853e3e (read only)
+  pins gpu_large_dense_fusion.py      97696c6152e06e43d96b8f6a7b1da624b83d270ddba16f4461a55bff5f4beab1
+  pins PM_LARGE_FUSION_USE_POLICY.json c5caffbddede2a8252bc597a64771c0c8c2fac92e163e69baf64707d0a822ce2
+  pins run_parallel_dense_fusion.py   1118bf4e317681d0d296184a8620618e53831704df24e470107b812d81f0b1fd (helpers reused)
+  via policy/consumer: GPU_LARGE_FUSION_PLAN.json 837afd37..., gpu_parallel_dense_fusion.py 42d07afc...
+
+TESTS (synthetic mocks only; single-thread)
+  OMP_NUM_THREADS=1 .venv/Scripts/python.exe -B run_large_dense_fusion.py self-test
+  -> {"checks": 44, "real_grid_executed": 0, "real_test_executed": 0, "self_test_passed": 1}
+  .venv/Scripts/python.exe -B run_large_dense_fusion.py run   (no --large-dir) -> {"error_code": 2, "stage": 0}, nothing created
+  Runner mutants (7): omission fallback, cohort flags after a rejected prior, test without strict gain, skipped
+  cohort report equality, skipped query-selection pin, skipped prior recipe SHA binding, grid despite a rejected
+  Large. All 7 killed. The consumer itself keeps its own 242-check suite (unchanged).
+  Fix mutants (6): rejected branch requiring best_dev again, skipped cohort validate_recipe, skipped cohort
+  receipt_for, skipped eight binding, skipped rejected metadata checks, skipped best_dev manifest link. All 6 killed.
+
+USAGE (PM only, after the Large run completes and its files are collected; this runner never collects)
+  .venv/Scripts/python.exe -B run_large_dense_fusion.py run --large-dir L \
+      --dual-dir D --query-full-dir Q          # EXACTLY the cohort dirs recorded in the prior pm_receipt
+      [--run-dir gpu_runs/large_e5_kaggle_v1]  # default; must not exist; must be under gpu_runs
+  L must contain what collect_kaggle_e5_result.py downloads, all matching the final manifest SHA/size:
+    always: selection.json, checkpoint_manifest.json, epoch0_comparison.json, anchors/derivation.json
+    rejected Large: + identity.json, environment.json (best_dev.npy and exports are NOT needed)
+    accepted Large: + best_dev.npy, dev_pool_scores.npz, test_pool_scores.npz
+
+FLOW (stages 1..7)
+  1 binding: policy, consumer and cohort-runner SHAs; policy consumer/plan/incumbent path.
+  2 incumbent: ALWAYS gpu_runs/parallel_e5_kaggle_v1. Missing recipe.json, dev_receipt.json or pm_receipt.json -> abort (3).
+    pm_receipt must bind the recipe SHA/fingerprint, acceptance, eligible sources and test-export flag. The supplied
+    cohort dirs == the prior cohort, each re-verified by the frozen completed_source to the IDENTICAL report. The query
+    selection SHA == policy b3339050.... Cohort flags = prior eligible sources only if the prior recipe was accepted;
+    a rejected prior -> no cohort flags (the consumer uses eight through the same --incumbent-run).
+    The prior seal is re-validated with the FROZEN cohort.validate_recipe, and dev_receipt == cohort.receipt_for,
+    BEFORE any Large branch. After preflight, the prior recipe eight identity == the preflight eight fingerprint/SHA.
+  3 Large: own kind (completed_source is NOT reused for Large). Manifest epoch/history/epoch3 rule/selected epoch,
+    file records, best_encoder/parity/best_dev/anchor receipt bindings, Large engine/model/weights/pins. Accepted:
+    frozen consumer large_selection on the real dev export metadata (npz strings only); test config == dev config.
+    Completed negative (metadata-only collection): parity; identity.json == selection identity; environment
+    (offline, no audit, dim 1024, products frozen, 0 product encodes); anchor derivation (sealed, untrainable,
+    pristine, dim 1024, rows, pristine hash, preparation fingerprint, derived != base product SHA, 1024-D npy sizes,
+    manifest anchors entries); best_dev checked ONLY as the manifest digest link == selection best. Receipt only, no grid.
+  4 fixed-eight preflight (unchanged run_kaggle_dual_fusion.preflight; reproduces .711).
+  5 ONE 4-trial dev through gpu_large_dense_fusion.main; recipe validated (consumer validator, 4 trials, grid,
+    plan, incumbent mode/recipe SHA, eight identity, strict-gain flag).
+  6 test only if accepted.  7 prediction receipt + official 19858x10 CSV validation.
+  Every observed source file is re-hashed unchanged before pm_receipt.json is published (refuses overwrite).
+
+LIMITATIONS
+  - FIXED 2026-11-23 (root audit): rejected branch no longer requires the uncollected best_dev.npy, and the prior
+    seal/dev_receipt is validated in every branch. Tests: realistic metadata-only rejected collection through run()
+    (no grid, no test, pm_receipt only), tampered environment/identity/derivation (also consistently re-signed),
+    hidden best_dev link mismatch, tampered prior fingerprint/weights/dev_receipt in BOTH Large branches, eight mismatch.
+    Prior cohort recipes in the tests are REAL sealed outputs of the frozen cohort dev() on fabricated inputs.
+  - The accepted-branch Large consumer check inside large_completed is mocked in the runner self-test; they are covered by the
+    consumer's own suite with the real engine writers. The runner was not run on real files.
+  - The cohort dirs are supplied by the PM: the prior pm_receipt stores reports/hashes, not paths.
+  - No collection watcher or automatic launch (a separate future task).

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "experiment": "selected_dual_continuation_fusion_20261123",
+  "declaration": "Policy/grid declared before continuation launch or any continuation trained-dev result. Final Large runner dependency approved by PM at fe32c6ba after44 synthetic checks; no grid/incumbent-policy change. Source preparation and fabricated CPU tests only; no actual grid or submission authorized.",
+  "frozen_dependencies": {
+    "gpu_e5_dual_continue.py": "d7b44384521a9118a8b897538d57e33979de804fe9470a26712456ab3177fad9",
+    "GPU_E5_DUAL_CONTINUE_PLAN.json": "369de5379750d5515ad9dbc9e272c5dfc079829c829504f0506ada8952e6f5b1",
+    "gpu_e5_dual.py": "ae389ddf8688de681c15f519a793abdddd1b15405858186699c272bf3161c928",
+    "gpu_parallel_dense_fusion.py": "42d07afcf103f9f20870e36ffbe4cfb573bf369a523feb3f08da79c261cf4d3d",
+    "gpu_large_dense_fusion.py": "97696c6152e06e43d96b8f6a7b1da624b83d270ddba16f4461a55bff5f4beab1",
+    "run_parallel_dense_fusion.py": "1118bf4e317681d0d296184a8620618e53831704df24e470107b812d81f0b1fd",
+    "run_large_dense_fusion.py": "fe32c6ba0155711d9a805accc9e6a67855134882da2a5f53274ed55c73bcdd23",
+    "GPU_LARGE_FUSION_PLAN.json": "837afd3792433b780e69a060b912b0c233e636e5d55b419428010ea467589c01",
+    "PM_LARGE_FUSION_USE_POLICY.json": "c5caffbddede2a8252bc597a64771c0c8c2fac92e163e69baf64707d0a822ce2"
+  },
+  "incumbent_policy": "Require completed Large PM decision pm_receipt.json, even when Large is ineligible. If fusion_accepted is true, use exactly its validated accepted Large recipe and all fixed original-cohort weights. Otherwise use the validated completed first dual+query cohort under its existing accepted/rejected policy (accepted cohort recipe; rejected cohort means frozen eight). Missing or inconsistent Large/cohort decision aborts, never choose by public score or manually omit a decision/source.",
+  "incumbent_lineage": "Large PM decision must bind the same original cohort recipe and PM receipt. Revalidate original source reports and frozen consumer recipes/receipts. Require explicit original main dual source, whose completed selected checkpoint/products/selection/manifest/input identity must match continuation.parent. No replacement parent component, even if original dual weight is zero or cohort fusion rejected.",
+  "grid": [0, 1, 2, 4],
+  "math": "Unchanged frozen glf.source_rrf/align/fuse with offset30; add continuation independently to all fixed incumbent terms. Exactly four trials in declared order, earliest tie. Weight0 must reproduce incumbent dev R10 exactly; accept only strict improvement. No retuning original weights or other grid.",
+  "continuation_eligibility": "Complete exactly two additional epochs/history0,1,2,500-attempt horizon; selected epoch1/2 must be earliest strict maximum beating ACTUAL warmstart0. Done progress/counters, exact source/new plan/embedded core/public model/input/parent identities, pass-only warmstart parity, warm-fit and selected-parent-product hard-mining receipts, selected checkpoint/products/dev and both score exports must hash-verify. Reject incomplete, rejected, stale or wrong-parent input.",
+  "producer_contract": "Read actual frozen gpu_e5_dual_continue.py writers; kind=e5_dual_continue_gradcache version1, standard pool/scores/query_ids/model_sha256/checkpoint_sha256/data_hashes_json/scoring_config_json. Identical config across dev/test. Full provenance uses stable selected-file/mining/parent receipts; split-specific score hashes in input receipts.",
+  "data": "Same provided dev2000 and catalog50000 with parent600 pool. Fit/dev/audit/test split unchanged. No gold injection, audit or test labels; no datasets/LLM text/API inference. Runtime Python may verify private numeric bytes, never print them.",
+  "test_and_submission": "Freeze recipe after the four dev trials. Test only if accepted, using exact same provenance and frozen weights, official19858 release-order rows and10 unique valid items, both byte-identical predictions.csv and2025320605_final.csv. New run only; preserve all prior outputs. At most one dev-selected submission for this continuation cohort by PM; no automatic submission, public-result choice or extra search.",
+  "limitations": "Repeated dev selection is biased; no quality/public gain claimed. This plan is immutable after declaration. Conditional experiment depends on completed Large/cohort/continuation decisions; PM alone controls execution and submission."
+}

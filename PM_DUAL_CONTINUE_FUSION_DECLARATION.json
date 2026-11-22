@@ -1,0 +1,8 @@
+{
+  "declared_at_unix": 1795371711.1652217,
+  "plan_sha256": "6025d27a912dd4c848b002a4950cdb708f948a2d07b1c8cf176f9395fa3e1780",
+  "continuation_gpu_job_launched": false,
+  "observed_continuation_trained_dev_results": 0,
+  "draft_saved_without_running": true,
+  "immutable_after_declaration": true
+}

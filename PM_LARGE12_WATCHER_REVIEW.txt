@@ -1,0 +1,58 @@
+PM_LARGE12_WATCHER_REVIEW.txt -- independent source-only review of the Large12 completion watcher
+Reviewer: final-research (w10:p2), 2026-11-23. Source and mocks only: no API, status call, collection, model, arrays
+or job. Not edited by the reviewer. No quality claim.
+
+Reviewed: finish_kaggle_bge_large12.py 78a2ab356e95332a8f1a385412618d9c4813cb43e37c6c3738af8be211f566fd (416 lines),
+ PM_LARGE12_WATCHER_DELIVERY.txt e994fbe0...; interop checked against the frozen collector
+ collect_kaggle_bge_large12_result.py 16260b5f... (CLI, check-binding output, collect return, receipt fields, file
+ names, LargeSDK) and the installed kagglesdk KernelWorkerStatus enum.
+Test: owner self-test 111/111 (network 0, provided data 0, real subprocesses 0); its temporary directory under
+ output/kaggle_20261123 is removed afterwards.
+
+Verified
+ Closure/identity: the approval raw SHA and the expected self SHA are both required, and the approval must repeat
+  the self SHA; exact 15-key schema; the 8-file FIXED map (collector 16260b5f, packager c72a9944, base f98cfc8c,
+  child 6fa8aa58, plan e6a23ba4, Base a0a98747 / 409cbbd3, declaration a3afce6c) must equal the approval and every
+  file is re-hashed; binding raw SHA pinned to 8e9cef06 and size+SHA verified; Base prepared.json d5faef1b and
+  Large12 large_prepared.json fd38204e verified; the version comes ONLY from the hash-pinned binding (no latest);
+  the interpreter must equal approval.python by path and binary size+SHA; explicit PYTHONPATH (absolute dirs).
+  The whole configuration is re-verified before every poll.
+ Order: the frozen collector's local check-binding runs first and must print exactly {"binding_verified": 1}
+  (the collector prints exactly that); only then is any SDK constructed.
+ Durability: OS-held non-blocking lock on state/watch.lock (msvcrt / flock), never unlinked; write-once
+  start.json with identity and deadline (<= 46,800 s host time), re-checked on restart so the deadline never
+  resets; deadline also bounded by a monotonic clock; immutable result.json via hardlink; progress by atomic
+  replace with fsync.
+ Polling: 45 s sleep (<= remaining), each status/preflight child capped at 180 s; the status bridge hash-checks
+  the collector and calls its LargeSDK().status on the exact owner/slug/2 reference (version-specific).
+ Collection: ONLY on status COMPLETE; frozen collector "collect" with the same binding, Base and sidecar JSON and
+  the exact collection dir; --include-best / --include-weights never passed (so best_model.pt is never fetched;
+  last.pt never). The collector re-checks COMPLETE itself. Success requires its published receipt: kind,
+  kernel, COMPLETE, collector and packager SHAs, binding, origin, sidecar, accepted == grid_eligible, all
+  weights/last/job/inference flags false (the collector writes exactly these fields), exactly the expected
+  file set (bootstrap receipt + 8 metadata [+ 6 exports if accepted] [+ retention receipt]; matches the
+  collector's BOOT/META/EXPORTS/SCORES/RETENTION names), every file re-hashed, the completion -> selection chain
+  and progress done 250. A published receipt found on start is reused, never re-collected (dedupe after a
+  crash). No overwrite or deletion anywhere; no submit, CSV, grid or quality math.
+ Privacy: child stderr discarded; only one numeric JSON stdout line accepted; stdout events numeric only;
+  credentials, URLs and logs never printed or saved.
+ Outcomes: 1 collected (incl. a valid completed negative), 2 remote ERROR/cancel, 3 host deadline, 4 collector
+  failure (collection null, never a negative).
+
+Findings (no blocking finding)
+ [W1][A, cancel mapping -- accurate behaviour] The installed SDK statuses are QUEUED, RUNNING, COMPLETE, ERROR,
+  CANCEL_REQUESTED, CANCEL_ACKNOWLEDGED, NEW_SCRIPT; the bridge maps CANCELLED/CANCELED, which never occur.
+  A cancelled job (or NEW_SCRIPT) therefore yields status_code 0 -> the parent raises code 8: the watcher exits
+  8, writes no result.json, keeps start.json, never collects. Each manual restart fails the same way until the
+  host deadline, which then records outcome 3. So a cancel is never labelled "remote cancel" (outcome 2) but is
+  never collected or misreported as a result either. Fail-closed; irrelevant on the normal RUNNING -> COMPLETE
+  path (the job is already RUNNING, so NEW_SCRIPT is past).
+ [W2][A, operational] Any transient status/API failure (bridge exit 7) also stops the watcher with code 8; over
+  ~800 polls in ~10 h one blip is plausible. Restart manually with the same approval; the original deadline
+  is kept and no duplicate collection can occur.
+ [W3][A] A collector failure writes an immutable outcome 4 for this state dir, so this watcher will not retry it;
+  retry by running the frozen collector manually, or with a new approved state dir.
+ [W4][A] The host deadline (<= 13 h) must be set so it covers the GPU job's end (job started ~10:11; Kaggle's
+  12 h session) plus collection time.
+VERDICT (finish_kaggle_bge_large12.py 78a2ab35...): READY for activation on the current Large12 v2 job. No blocking
+ finding.

@@ -1,0 +1,53 @@
+PM_LARGE12_BUDGET_STOP_REVIEW.txt -- read-only diagnostic collection of the BGE Large12 v2 pre-quality stop
+Reviewer: final-research (w10:p2), 2026-11-23. Authorized READ-ONLY collection; no mutation, cancel or run; no logs,
+weights, model, checkpoints, NPZ, tokens or reviews; no source change. No model-quality claim.
+
+Method (same as PM_BGE_LARGE_BUDGET_STOP_REVIEW.txt)
+ Exact kernel pure30101/data304-bge-large12-rerank-20261123 version 2 (status read for owner/slug/2 -> ERROR).
+ Official SDK kaggle 2.2.5 via frozen collect_kaggle_e5_result.py f98cfc8c... (status/download/path/hash/publish)
+ plus typed ApiListKernelSessionOutputRequest (page 20, label v2; response.log ignored). Script: scratchpad
+ collect_large12_v2_stop.py. Output (private): output/kaggle_20261123/bge_large12_v2_prequality_stop/, 8 JSON
+ files no-overwrite published + collection_manifest.json 5ea46df370a78a27661a5802c11365728395c12bd135b99a64ccaa6464975b4f.
+
+Listing (15 files): selection/completion/dev_export/test_export/dev, test or fused scores/best_dev 0; dev/test score
+ caches 0; .pt files 0; budget_stop 0; error_rank* 0; watchdog 0; retention receipt 0; 3 FIT-only
+ profile_inference_*.npz (not downloaded). All 8 requested files present.
+
+Raw SHA256
+ bge_large_run/identity.json          3b15cd5c26f181b3b19a4f09f4c140e52952592c9f22a1848a5721d26b609b62
+ bge_large_run/benchmark.json         229d15ff1642d9e544a11952ac192fcb6ad0497b755d40c0202b5a2b7533bd3d
+ bge_large_run/budget_estimate.json   d306133532d8ea930fcbb59895c8d9c1512e01e1fef7f0ea269e6e65bb3a31d7
+ bge_large_run/reset_receipt.json     90de38b9a41a8c8d07f937f171567767c504b8af794e74db4d20a84d1bd809a5
+ bge_large_run/runtime_budget.json    dca32e399337fdc452da35449539ffac16c5f3dedee25d80e3f77dcecf9baffd
+ bge_large_run/progress.json          eb5b4cee44343b082866ad00947d2ee461e84249c8b9507a987902074b6f018f
+ bge_large_bootstrap_receipt.json     7f0ed84e5362543686c73be1c68264f935800df130664dbb0db8a7be117ae190
+ bge_large_bootstrap_error.json       69442aae8a87f1da1593014868d765c3b56e9e23690708d2f6fc3b3e85944538
+
+Closure (all PASS)
+ Local binding output/kaggle_20261123/bge_large12_launch_binding.json raw SHA 8e9cef06..., kernel large12 version 2,
+ wrapper_sha256 prefix d3be; bootstrap receipt wrapper == binding wrapper; bootstrap source map == child
+ gpu_ce_bge_large_12h.py 6fa8aa58 / plan e6a23ba4 / Base a0a98747 / 409cbbd3; sidecar fd38204e; child 42,600 / outer
+ 43,200; 2 GPUs; remove_completed_last true; bootstrap 76.14 s. identity: code 6fa8aa58, plan e6a23ba4, Base pins,
+ origin d5faef1b + fingerprint 81e41f89, sidecar fd38204e, runtime == RUNTIME, max_seconds 42600. Profile, reset
+ and runtime fingerprints == signature(identity); the profile passes the 12 h child's validate_profile.
+ bootstrap_error: code 1, stage 5 (wrapper completion validation; the child returned after the budget rejection
+ without completion.json) -> kernel ERROR, as designed.
+
+Measured pre-quality gate (2 x T4)
+ Training: 3 attempts, applied 2, skipped 1; seconds [28.601, 26.272, 28.863].
+ Fit inference 3 x 1,600 pairs at 32/GPU, 512, post-Adam: pairs/s [78.046, 73.293, 76.479] (min 73.293).
+ Full checkpoint 6,719,395,991 B; write+hash 28.13 s; restore 12.39 s; restore passed; quality_metrics_computed false.
+ Resources (8 snapshots x 2 ranks): GPU peak reserved 11.229 GiB, GPU free min 3.057 GiB; host available min
+ 25.686 GiB, host peak RSS 8.900 GiB; disk free min 13.244 GiB; all pass.
+ Elapsed at estimate 290.50 s. Estimate (recomputed exactly with the child's formula):
+  cold 28.60 + 249 x 28.863 = 7,186.98 + 2,385,800 / 73.293 = 32,551.43 + 16 x 28.13 = 450.04 + reserve 3,600
+  = 43,817.05 s vs remaining 42,309.48 s -> accepted false; shortfall 1,507.57 s.
+ Break-even minimum inference rate 76.853 pairs/s; measured min 73.293 (4.6% short). Versus the 7 h v2 profile:
+  min inference rate x0.9102 (80.527 -> 73.293), steady training x0.9526 (faster). The rejection is driven
+  entirely by one slower inference cycle on this T4 pair (the other two were 78.0 and 76.5).
+ Scientific quality: 0. No dev/test scoring, selection, completion or export exists.
+
+VERDICT: CONCLUSIVE designed pre-quality resource rejection (same gate, unchanged source/plan/wrapper/binding),
+ not a fault and not a negative scientific result. Valid as the proof for a "prequality_resource_rejected"
+ record. Per the one-shot amendment, no retry. This is the risk flagged in PM_LARGE12_QUOTA_REVIEW.txt (C) and
+ PM_BGE_LARGE12_RUNTIME_REVIEW.txt (R12-1).

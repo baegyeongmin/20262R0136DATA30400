@@ -1,0 +1,158 @@
+ALTERNATIVE COMPUTE -- SOURCE/PUBLIC-METADATA FEASIBILITY ONLY
+2026-11-23. Only this note written. No method/length/index/aggregation selected
+for an actual experiment. No code implementation, model/vocabulary/data/array
+download, private content inspection, training, inference, install, job or API
+inference. Existing best .76795 preserved; no gain/.9 claim.
+
+WHAT ALREADY EXISTS -- DO NOT RELABEL IT AS NEW
+gpu_e5_probe.py query_ids packs five ordinary-token reviews into one512-token
+query, equal per-review head/tail budgets, one query: prefix/CLS/SEP. Products
+use passage: plus common.product_text (title/store/features/description),512
+head/tail. gpu_experiment.embed is FP32 attention-mask mean then L2. Preparing
+the dual input just repackages these sealed tokens; it does not recover text
+lost during original packing. BGE pack_queries instead keeps five68-token
+head/tail groups in344 with separators; documents are160-token HEAD only.
+
+gpu_e5_review_probe.py ALREADY separately encodes all five reviews with their
+own query: head/tail512, and offers mean/max/top3-mean/median cosine on the old
+parent600, unchanged frozen E5 products. expanded_rank.py already has review
+mean/max/min/std/second-highest. next_word_features.fill has23 features, including
+eight MaxSim-style similarities from learned STATIC word IDs (up to32 weighted
+query words against20 selected title terms). gpu_extra_features reuses that
+math plus phrase/character features; feature counts or renaming are not novelty.
+
+Execution evidence is separate: the above is SOURCE/POLICY presence. This audit
+did not open/verify an actual review-probe selection/result receipt. Narrow
+top-level directory-name checks in gpu_runs/output found no matching review run;
+that is NOT proof it never ran or that no archived receipt exists. No historical
+probe score, acceptance/rejection or runtime is asserted here.
+
+GENUINELY DIFFERENT ARM A -- CONTEXTUAL LATE-INTERACTION RETRIEVAL
+Candidate family: official colbert-ir/colbertv2.0. Public metadata describes
+BERT12-layer/768 hidden plus trained128-D projection, query length32, document
+length180, cosine interaction and document-punctuation masking. Official model
+documentation identifies MS MARCO training. No extra corpus/triples should be
+downloaded; only an approved pinned public model would be eligible later.
+Metadata sources:
+https://huggingface.co/colbert-ir/colbertv2.0/blob/main/config.json
+https://huggingface.co/colbert-ir/colbertv2.0/blob/main/artifact.metadata
+https://github.com/stanford-futuredata/ColBERT/blob/main/README.md
+
+Difference: each token vector depends on its surrounding review/product through
+the transformer AND a pretrained retrieval projection; score aligns contextual
+tokens, rather than static word-type lookup or one global pooled vector. Keep
+five separately addressable review groups, never collapse their text before
+encoding. Proposed score family is equal review-level aggregation of token
+MaxSim scores against cached product tokens. Any length normalization, handling
+of empty reviews, aggregation and truncation must be fixed BEFORE dev; no policy
+grid or old score input is implied here. This is not simply adding raw MaxSim
+features to the existing LTR pool.
+
+Important fidelity traps: plain AutoModel/mean pooling drops the trained128-D
+projection/scoring contract. Preserve pretrained linear weights, query/document
+marker tokens, normalization, document masks and query MASK expansion. Native
+query padding is converted to MASK tokens: attention masking and scoring masks
+are not interchangeable. The32-token pretrained query default does NOT preserve
+a long review. Longer128/512 head/tail views or within-review short chunks need
+an explicitly amended input contract; five views alone do not guarantee full
+text retention. A180-token product limit can also truncate useful metadata.
+Do not reuse old E5/BGE token packs merely because a backbone resembles BERT.
+Official source:
+https://raw.githubusercontent.com/stanford-futuredata/ColBERT/main/colbert/modeling/colbert.py
+https://raw.githubusercontent.com/stanford-futuredata/ColBERT/main/colbert/modeling/tokenization/query_tokenization.py
+
+BREAK THE PARENT600/RRF DEPENDENCE
+Option A1: exact chunked MaxSim across ALL50000 products, final standalone scores,
+no incumbent shortlist, trained-score feature or RRF input. This is the cleanest
+independence test if a fit-only timing gate passes.
+Option A2: an index built from ALL catalog token vectors (native PLAID/ANN),
+retrieve each review independently, union its returned product IDs, then exact
+all-five-view MaxSim on that NEW union. A separately predeclared fresh lexical
+retriever could be included, without reading any old learned score. This breaks
+the old600 boundary but remains APPROXIMATE candidate retrieval, not exhaustive
+gold-rank evaluation; measure candidate coverage separately. Token nearest hits
+alone are not exact document MaxSim top-k. Freeze index/search breadth before
+dev, never inject gold. A failed A1 time gate is not permission to silently switch
+to A2. Root must choose the search protocol and any fit-only training beforehand.
+
+STORAGE / ARITHMETIC -- ALL UNMEASURED SCENARIOS, NOT T4 TIMINGS
+Assume50000 products,180 stored token vectors/product,128 dimensions,fp16:
+  9,000,000 vectors *128*2 =2,304,000,000B =2.146GiB raw product vectors.
+  FP32 duplicate alone=4.292GiB. Add lengths/offsets, token->product IDs,
+  encoder, index structures and scratch. Actual lengths may reduce raw size.
+  2-bit residual codes alone=288MB, excluding centroid IDs/codebooks/overheads;
+  native compressed-index RAM is not guaranteed to equal that code size.
+For illustrative L=128 scoring slots/review (NOT a chosen query cap):
+  20000 queries*5*128*128*2 =3.277GB /3.052GiB query-token cache.
+  L=512 would be13.107GB /12.207GiB; stream query shards, not all into RAM.
+  20000 queries=100000 review encodings; plus50000 document encodings once.
+  Actual dev2000+test19858 would be109290 views+50000 product encodings.
+  L128 token slots:~12.8M query+9M product for the rounded20k case.
+
+Exact MaxSim dot-product work is approximately
+  2*Nq*5*L*50000*180*128 FLOPs, excluding encoder/reduction/I/O.
+For Nq20000,L128:29.49PFLOPs; L32:7.37PF; L512:117.96PF.
+Illustrative sustained5TF/s would mean~1.64h for29.49PF ALONE; this is a
+conditional division, not measured/predicted T4 throughput or a walltime bound.
+Max reductions, small kernels, masking and transfers can dominate. No2-GPU2x
+assumption. Avoid the whole intermediate: one L128 five-view query versus the
+whole catalog would produce~11.52GB of fp16 similarities. A256-product tile
+needs~56.25MiB before temporary/reduction buffers. Tile query/doc dimensions,
+mask invalid product slots to -inf, reduce promptly, retain only scores/top-k.
+Replacing2.3858M pair ENCODINGS removes repeated transformer work, but does not
+make token matching free or establish a speedup. Those were batched examples,
+not necessarily2.3858M separate forward calls.
+
+CHEAPER ARM B -- CONTROL, NOT A NEW CONSENSUS CLAIM
+Five independent single-vector embeddings + all-catalog cosine consensus is
+cheap to SEARCH:50000x768 fp16 products=76.8MB;20000x5x768 fp16 queries=153.6MB.
+All five dense dot products cost~7.68TFLOPs for20k queries, versus29.49PF token
+matching in the L128 example (~3840x arithmetic difference, not runtime ratio).
+For mean of cosine scores, ranking equals a dot product with the averaged query
+vector (normalized mean gives same order when nonzero); one search suffices.
+Max/median/top3 need five score streams. Tile query scores; a full20k*50k FP32
+score matrix would itself be4GB. Transformer review encoding cost still remains.
+These aggregators ALREADY exist in the frozen probe. Independent full-catalog
+deployment removes its old pool restriction but is not a new modeling method.
+A fit-only multiview contrastive encoder/consensus objective would be a separate
+training experiment, different from frozen consensus and current packed-review
+training; no such training choice is approved or budgeted here. Use B as a cheap
+control unless Root explicitly chooses that new objective.
+
+IMPLEMENTATION RISK / STOPPABLE PHASES -- FUTURE DESIGN ONLY
+PyTorch-only encoder+trained projection+explicit masks+tiled exact MaxSim avoids
+native ABI/index builds and is easier to validate on Kaggle T4, but exhaustive
+scan is expensive and Python reductions can be slow. Model loading needs strict
+key/projection/tokenization parity, not generic HF auto-loader assumptions.
+Native ColBERT/PLAID provides scalable compressed search but adds extension
+compilation/toolchain/torch-CUDA ABI and index-build complexity. FAISS GPU wheels
+are not interchangeable with CPU packages; official supported installs are
+platform/CUDA-specific, with GPU scratch/stream/precision concerns. FAISS Flat
+token search is still exhaustive token work; ANN introduces recall loss.
+Do not assume a preinstalled package is compatible with Kaggle's exact torch,
+CUDA toolkit,Python or T4. No installation/compatibility test was run here.
+Primary references:
+https://github.com/stanford-futuredata/ColBERT/blob/main/colbert/search/index_storage.py
+https://github.com/facebookresearch/faiss/blob/main/INSTALL.md
+https://github.com/facebookresearch/faiss/wiki/Faiss-on-the-GPU
+
+Separate durable phases: (1) Root pins checkpoint/assets/code/input policy and
+numeric orders; verifies model contract synthetically. (2) BEFORE ANY DEV,
+bounded fit-only speed/memory probe covers cold start, product/view encoding,
+representative180-token chunks, actual search/reduction and shard write+restore.
+Extrapolate encode+index+search+export+backup with reserve; stop if over budget.
+(3) Encode provided products into small hash-receipted shards. (4) Build a
+separately committed index, no giant uninterruptible monolithic phase; mmap raw
+fp16 vectors and release host/GPU intermediates between phases. (5) Encode/search
+query shards with completed-query cursor and numeric-only logs; resume from
+verified checkpoint+policy+catalog-order/index hashes, not a stale in-memory job.
+If any encoder training is later authorized, complete it on fit16000 and freeze
+weights BEFORE building the final product index (changed weights invalidate it).
+Dev used only under predeclared selection; no audit, old gold-filled candidate
+cache, public-score tuning or test labels. No actual phase executed in this audit.
+
+DECISION: contextual full-catalog late interaction is a genuinely different
+retrieval representation/search route worth evaluating for FEASIBILITY; its
+runtime and quality remain unknown. Raw MaxSim feature math and frozen review
+consensus are existing approaches. Root chooses a bounded protocol after this
+note; this note neither starts an experiment nor changes the .76795 artifact.

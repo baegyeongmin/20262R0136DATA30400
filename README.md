@@ -18,14 +18,27 @@ selection-biased. Earlier CSVs and unique assets are preserved.
 
 The shared-E5 continuation completed at standalone dev Recall@10 **0.6845**
 versus its parent's **0.6545**; its selected fusion was manually submitted once.
-A private BGE-base reranker job is queued, using a verified portable input pack.
+A private BGE-base reranker job completed and failed the strict development-gain
+gate. Its best nonzero added weight scored 0.7330 against the fixed 0.7395
+baseline, so no candidate CSV or public submission was produced.
 A separate BGE-large experiment with fixed incumbent top100 candidates ran on
 two T4 GPUs. Its fit-only benchmark passed memory/checkpoint checks but stopped
 before quality evaluation: estimated 41,260 seconds exceeded the 7-hour budget.
 A separately declared 12-hour variant preserves the scientific protocol and
-changes only runtime and provenance. It has not been launched; confirmed
-cancellation of the unstarted Base job and a fresh free-quota check are required.
-The fixed 11-feature group-OOF calibrator is source-tested but has not processed
+changes only runtime and provenance. Kernel version2 ran through the CLI/API,
+with two GPUs confirmed, then stopped before quality evaluation: its fresh
+estimate was 43,817 seconds against 42,309 seconds remaining. Memory and full
+checkpoint restoration passed, but this GPU pair's slowest inference sample
+was below the required rate. No model-quality result or CSV was produced.
+A separately reviewed
+resource-only amendment replaces the obsolete Base-cancellation requirement
+with its verified completion and lowers the extra quota-margin floor to12.25h;
+12.3325h was free/unreserved before this single free 12h attempt. The scientific
+source, model, candidates, training schedule and measured budget gate are unchanged.
+The user requested a fundamentally different strategy; contextual token-level
+late interaction and an independent retrieval pipeline are being researched.
+No new job has been launched for that direction. The fixed 11-feature group-OOF
+calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent
 global-dev selection means its eventual OOF estimate remains selection-biased.
 No audit or public-score weight tuning is used.

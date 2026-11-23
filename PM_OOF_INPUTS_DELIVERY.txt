@@ -1,0 +1,88 @@
+OOF METADATA DRAFT -- FALLBACK CHECKPOINT,NOT APPROVAL OR EXECUTION
+2026-11-23. Owned prepare_oof_inputs.py,this note and authorized private drafts.
+Current direction pause respected:NO actual OOF/features/fits/prediction/CSV/
+submission/model/GPU/API/network or course-report work was performed.
+
+Source prepare_oof_inputs.py SHA256:
+c683279d5daadd15f03743358fa9beb0d25bccde4ebb6dfb108354a098e3e679
+Actual complete draft directory:
+output/kaggle_20261123/oof_preparation/draft_v3
+ approval_candidate.json SHA:
+ d44611da9a5ab5438b537b04d5ff2056d52f31a54d7e7098982b5aa0d526ce3f
+ draft_manifest.json SHA:
+ a41506b4d359629cfa79d325a2f6f16c4ae58ad0ae39f5f5caef1d708416c2b9
+Initial incomplete metadata-only attempts are preserved at the preparation root
+and draft_v2;they stopped at a baseline-history schema mismatch,before config
+extraction. The producer may record a baseline without an epoch key;the narrow
+fix counts existing history entries instead of inventing/requiring epochs.
+Use draft_v3 only. No previous/frozen work was overwritten or removed.
+
+TARGET CONTRACT / DRAFT STATE
+Actual MetaV2 source62a002f6279d7645f869ceacdd9c1468000d872d43325d2455ed219ba11a30a8,
+planb15d1158482773fcf0a34f594f60b44723a2457afec2c792d0ab3008958267ff
+were read as source/docs and hash-checked;neither was imported/executed/changed.
+Approval template follows its exact top-level schema,but pm_config_approved=false.
+All six verification candidates are signed_by=UNSIGNED_DRAFT,
+kind=candidate_calibration_source_v1,status=candidate/root_review_pending,
+producer_protocol_verified=false,source_closure_verified=false. Incumbent and
+formal rejection candidates are likewise unsigned. These deliberately FAIL the
+real calibrator's PM-attestation gates;no final runnable approval was fabricated.
+Root must produce NEW reviewed/signed attestations/formal rejection,rebuild their
+FileRecords,and separately authorize any future run. OOF is currently PAUSED.
+Bias retained everywhere relevant:
+global_dev_selected_components;original_dev_repurposed_for_meta_training;NOT_UNBIASED
+
+ACTUAL INPUTS PREPARED -- NO NEW SCIENTIFIC CHOICE
+Four accepted dense sources:Main3,query-full2,E5Large2,CONT3. Their verified
+COMPLETE collection receipts are supplied as completion proofs (no invented dense
+completion.json). Selection/identity/source/plan/binding and collected JSON
+protocol proofs are raw-pinned. CONT parent/core proofs and fixed fusion source
+closure are included. Every declared FileRecord is EXACT absolute path,size,SHA.
+BaseCE2 is completed_negative,not cancellation or resource failure. Its actual
+collection521af1d9...,complete selection/identity/counters and independent
+PM_BGE_BASE_COMPLETED_REVIEW.txt are included;scoring_config=null,no score keys.
+LargeCE2 is prequality_resource_rejected ONLY after the actual eight diagnostics,
+collection manifest5ea46df3... and independent conclusive stop review were read
+and raw-hash checked. Typed listing counts establish forbidden outputs0/caches0/
+weights0;budget rejected,profile quality=false,reset pristine/no resume and stage5
+missing-completion failure agree with source6fa/plane6a/positive launchversion2.
+No old7h binding or quality-negative claim is substituted. Candidate formal
+rejection is UNSIGNED and Root sign/review remains pending. Its scientific-
+unchanged attestation remains false until Root explicitly reviews/signs it.
+Both CE scoring configs are null;their planned three-zero feature branches were
+NOT computed/materialized here. All11feature math and MetaV2 science unchanged.
+
+CONT incumbent:opaque fixed dev pack4936b0766bc57327fffa1ee1ddd44798702f8d08a275dd7a4c4df30943afeb5c,
+receipt6891f27bf3008e882cf904ad14d78209917df28fc17774f2063bdcd95abd55a3,
+frozen recipe/PM/dev receipts and23 source/protocol closure records. No numeric
+recall or candidate scores were recomputed;recipe metric is metadata only.
+Origin is exact d5fa/81e4 Base prepared manifest,read as JSON only. Fit/audit/
+token/order/candidate/label arrays were NEVER opened. No frozen file changed.
+
+NPZ BOUNDARY / CONFIG PRESERVATION
+Only four NPZ scalar members are dereferenced:scoring_config_json,
+data_hashes_json,model_sha256,checkpoint_sha256. Dev/test configs/checkpoints/
+data hashes are compared against JSON proof/origin metadata;no values printed.
+Private main.cfg,query_full.cfg,e5_large.cfg,continue.cfg preserve EXACT UTF-8
+scoring_config_json bytes and ALL parsed fields. They are referenced/pinned in
+candidate file maps. No pool/scores/query_ids or other NPZ members were read.
+Score files,including fixed CONT dev pack,were hashed opaquely only.126 input/
+candidate FileRecords are preserved in draft_manifest.json;input bytes rechecked
+unchanged before publication. No weights or corpus/model assets were read.
+
+TESTS / USAGE / LIMITATIONS
+ .venv/Scripts/python.exe -B prepare_oof_inputs.py self-test
+ 21 synthetic checks PASS;provided_arrays_read0,actual_fits0,network0.
+Includes deliberately invalid forbidden NPY members that remain unopened while
+the four scalars load;access-spy whitelist;exact raw.cfg/all fields;malformed/
+noncanonical/non-scalar/checkpoint rejection;FileRecords;unsigned draft guards;
+completed-negative vs prequality disposition;no producer/calibrator/ML/API
+imports;CLI refusal. Actual authorized metadata preparation also completed:
+4accepted+1completed_negative+1prequality candidate,4configs,0fits.
+Preparation CLI only writes a FRESH private directory under oof_preparation:
+ .venv/Scripts/python.exe -B prepare_oof_inputs.py prepare --output-dir NEW_PRIVATE_DRAFT
+No run/calibrate/fit/score/submit command exists. Root still must verify all
+producer protocols/source closure/pool/order and scalar-vs-numeric semantics;
+this preparation intentionally does not inspect numerical arrays or claim PM
+verification. Existing drafts are reusable fallback evidence while the new
+method direction is considered. No additional processing is scheduled.

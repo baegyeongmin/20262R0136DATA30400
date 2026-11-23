@@ -1,0 +1,74 @@
+PM_ALTERNATIVE_CHALLENGE.txt -- breaking STRATEGIC path dependence (design note; no code, no new metrics)
+Author: final-delivery (HERDR w10:p5). Basis: source and metadata only. No data, reviews, tokens, NPZ, model, API or GPU
+was used, and no job was started. Old outcomes below are as recorded in PM_STATUS/README; I did not re-verify their
+receipts.
+
+1. WHAT THE FACTS SAY
+ - Candidate pool: the parent600 pool contains the gold product for .987 of dev queries, but the selected fusion
+   ranks it in the top 10 for only .7465 (dev, selection-biased; public .76795). Recall is not the bottleneck;
+   discrimination inside the pool is.
+ - The current path keeps adding fixed sources to one RRF stack and reselects on the SAME dev2000: .711 -> .7395 ->
+   .7450 -> .7465, with each step smaller and each adding selection bias. More of the same is unlikely to close a
+   ~24-point oracle gap.
+ - Bigger joint reranking has not paid: BGE-base CE completed negative (best nonzero .733 < .7395); BGE-large 7h
+   exceeded budget before quality (est. 41,260 s), and the 12h single shot is expensive and quality-unknown.
+ - Already covered (do NOT re-propose): per-review lexical/word/phrase aggregates (mean/max/min/std/second-best/
+   consensus in improve.py, next_word_features.py, phrase_features.py, expanded_rank.py); global-IDF rare/numeric
+   title coverage (improve.py, rare.py); static word/title MaxSim and phrase features (gpu_extra_features.py);
+   per-review frozen-E5 512-token encoding with mean/max/top3/median pooling (gpu_e5_review_probe.py, recorded
+   rejected .4825 vs .5105); pooled dense bi-encoders, LoRA, adapters, CE views.
+ - Missing from all audited code: (a) CONTEXTUAL token-level late interaction, where every review token is matched
+   to its best product token using contextual encoder states rather than pooled vectors or static word vectors;
+   (b) evidence RELATIVE TO CONFUSABLE CATALOG NEIGHBOURS (my grep found no neighbor/variant/sibling features).
+
+2. OPTION A (primary) -- contextual late-interaction ranker, a new standalone track
+ Idea: score each candidate by MaxSim between contextual token states of each of the 5 reviews and the product's
+  title/attribute/description tokens. For each review: sum over review tokens of the max cosine over product tokens.
+  Aggregate across reviews by a fixed rule (for example the sum of the top-3 review scores), so one review's specific
+  evidence can count without being averaged away. Distinct from the rejected probe, which pooled each review to ONE
+  vector before comparing, and from static MaxSim.
+ Hypothesis (falsifiable): the remaining errors are fine-grained mismatches that pooled vectors blur. Token-level
+  contextual alignment then ranks the gold higher within parent600 than any pooled dense source.
+ Track rules: uses ONLY the fixed parent600 candidate set (label-free, .987 coverage) and its own scores, with no old
+  trained score features, no gold injection, no audit and no public tuning. Any learning (a small 768->128
+  projection on frozen E5-base token states, contrastive, FIT16000 only) is developed on a FIT-internal
+  product-disjoint holdout. dev2000 is touched only for the predeclared screen and the one final comparison.
+ Sequence:
+  1. Fit-only speed profile before any quality metric: token-state extraction throughput (products, fit/dev
+     reviews), MaxSim throughput for 2000x600 pairs, compressed storage (128-d fp16 or int8). Hard gate: the full run
+     must fit in <= 4 h of the 12.225 h free quota with reserve.
+  2. Fixed small DEV screen, zero-shot (no training): a predeclared seed-42 random 500-query dev subset, used once.
+     Pass iff standalone R10 within parent600 exceeds frozen pooled-E5 cosine on the same queries by >= 2.0 points
+     (10 queries, paired).
+  3. If it passes: one predeclared trained configuration, then ONE end-to-end standalone run on dev2000 vs .7465.
+ Abandon if any of: the speed gate fails; the zero-shot screen fails; trained standalone dev2000 < .6845 (the best
+  current single source, CONT); or the result needs any grid beyond the predeclared one.
+ Interpretation: standalone > .7465 replaces the stack, which is the only outcome that truly breaks path dependence.
+  Between .6845 and .7465 it is a better single source but not a new path. Any later addition to the old stack is a
+  separate PM decision and re-enters the old path.
+
+3. OPTION B (cheap, CPU-only, diagnostic-gated) -- confusable-neighbour identifier discrimination
+ Idea: for each catalog product, from catalog text only (label-free), find its k=20 nearest catalog neighbours by
+  title token overlap. Then derive its DISTINCTIVE identifiers: tokens and unit-normalized attributes (model
+  numbers, sizes, colors, counts) that most neighbours lack. Evidence = how many of the 5 reviews mention the
+  candidate's distinctive identifiers versus those of its top competitor in the pool. This differs from the existing
+  global-IDF numeric/rare coverage because it is relative to the products it is actually confused with.
+ Hypothesis (falsifiable): a large share of misses are variant confusions (the wrong top candidate is a
+  near-duplicate of the gold).
+ Diagnostic first (CPU, minutes; dev labels and existing predictions are numeric only): the share of the fusion's
+  dev misses in which the gold is in parent600 and the top-1 wrong candidate has title-token Jaccard >= 0.5 with the
+  gold. If below 30% of misses, abandon B. A standalone identifier-only ranker cannot plausibly beat .7465, so B is
+  only worth building as a second-stage layer on Option A's own shortlist (keeping the new track independent of old
+  scores).
+ Abandon if any of: the diagnostic is below 30%; or the layer does not strictly improve A's standalone dev2000 R10.
+
+4. PM RECOMMENDATION
+ - Start no new job during design. First run the two cheap, label-safe diagnostics: B's miss taxonomy (CPU) and A's
+   fit-only speed profile.
+ - Pick A if the speed gate passes; add B as A's second stage only if variant confusions are >= 30% of misses.
+ - Develop on a FIT-internal holdout and spend dev2000 once. Judge the new track STANDALONE against .7465 and do not
+   fold it back into the RRF stack to manufacture a small gain.
+ - If A fails its zero-shot screen or speed gate, stop this direction rather than escalating model size. Keep the
+   .76795 submission as the result, and let the already-declared Large12 and OOF paths finish under their own rules.
+ - Operational side benefit (secondary): emit the new track as stateless, content-addressed phase outputs (npz plus
+   receipt, relative names, no absolute paths or source mirrors), so later phases bind by hash only.

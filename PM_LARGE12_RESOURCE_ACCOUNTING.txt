@@ -1,0 +1,89 @@
+VERDICT: READY -- resource accounting supports ONE bounded12h T4x2 attempt
+under the separate PM operational amendment,with fresh prelaunch recheck and
+no GPU overlap. This is not an unconditional backend billing/completion guarantee
+or permission for another job. No source/plan/packager change is required.
+
+Independent inspection used installed official Kaggle2.2.5 SOURCE and existing
+numeric receipt metadata only. No SDK import/auth/API/network/job/cancel/data or
+array operation occurred. Frozen6fa8aa58/e6a23ba4/c72a9944 hashes unchanged.
+
+Quota arithmetic,using PM's exact12.332500104444446 free hours:
+ 12h outer43200s leaves0.332500104444446h =1197.000376s =19m57s.
+ Proposed minimum12.25h leaves900s =15m beyond the FULL12h session.
+ Actual balance exceeds minimum by297.000376s =4m57s.
+ Old12.5h prerequisite is short by602.999624s;do NOT claim it is satisfied.
+ These margins assume approximately ONE quota-hour per T4x2 bundle wall-hour,
+ not one per physical GPU. At a2x charge,max12h would require24 quota-hours and
+ this balance would be INSUFFICIENT by11.6674998956h.
+
+Evidence for1x is account-specific observation,not SDK pricing law:
+ t4x2_quota_accounting_observation.json records ONLY Large E5 running between
+ snapshots,continuation already completed,BGE launched afterwards,paid=false.
+ Wall0.23776339332262675h;free-quota decrease0.23736374083333445h;
+ ratio0.9983191168173227 quota-hours/T4x2 wall-hour (~14.3minute window).
+ This strongly supports one bundle-hour for the actual shape/account and
+ contradicts simply multiplying by2 because two cards are visible. Use1.0 for
+ planning,not the slightly subunit measured ratio to manufacture extra credit.
+ Observation raw SHA9942677e0409acde64cd0dba58aaa2211c8f9b747637b81ae4b25bbc91daeb4c.
+
+Official SDK2.2.5 source findings:
+ kaggle/api/kaggle_api_extended.py quota_view returns typed accelerator quota;
+ kernels_push(timeout=...) sets session_timeout_seconds=int(timeout). Its doc
+ calls this maximum run time in seconds;no per-device charging multiplier is
+ specified/enforced by this client. no_run means QUICK_SAVE without execution.
+ kagglesdk/kernels/types/kernels_api_service.py ApiAcceleratorQuota defines
+ time_used=weekly consumed,time_reserved=reserved by currently-running sessions,
+ total_time_allowed and is_pay_to_scale_enabled. Durations are timedelta.
+ quota_view_cli displays total-used,ROUNDS to2 decimals,and DOES NOT subtract
+ reservations. Therefore a CLI 'remaining' display alone is insufficient.
+ Root must use full-precision typed total-used-reserved,not double-spend reserved
+ capacity and not add used+reserved as two independent bills for the same run.
+
+Current-account evidence is Root's fresh audit,not old current_quota.json:
+ large12_account_prelaunch_audit.json,observed1795396058.6721885 (PM-reported):
+ saved45:COMPLETE43/ERROR2;active/queued0;two unreferenced rows both non-GPU/non-TPU;
+ GPU reserved0,used17.6674998956,total30,free12.3325001044h,paid=false.
+ With reserved0,remaining and unreserved balance agree. The older quota receipt
+ inspected here had a historical positive reservation and is NOT current proof.
+ Saved-kernel listing cannot enumerate all unsaved interactive sessions;global
+ reserved0 plus non-GPU unreferenced rows supports no reported competing GPU
+ allocation at that snapshot. It is not a guarantee against a later session or
+ reservation lag. Root will recheck immediately before the single launch.
+
+Unchanged runtime/budget evidence:
+ Old7h benchmark:3 attempts,1 applied/2 AMP-skipped,full checkpoint restore passed,
+ post-Adam inference32/GPU,NO quality metrics. All250 ATTEMPTS remain budgeted.
+ Cold27.699476s;max(last2)30.300105s;minimum inference80.526706pairs/s;
+ checkpoint write28.773047s/restore12.817816s;full checkpoint6719395991bytes.
+ Budget=27.699476 +249*30.300105 +2385800/80.526706
+       +16*28.773047 +3600 =41260.232486s.
+ The3600 reserve is ALREADY INCLUDED;do not add another hour outside this sum.
+ Old child consumed278.640028s before gate. If repeated,new42600 child has
+ 42321.359972s left,exceeding that forecast by1061.127486s =17m41s.
+ Worst570 startup +278.640028 profile +41260.232486 budget +30 shutdown
+ =42138.872514s,below43200 by the same1061.127486s. This is a projection from
+ three short samples,not a promise about an11h job;fresh actual child gate still
+ must pass unchanged before quality. No adaptive K/batch/epochs or retry budget.
+ Benchmark SHA939c87b96ada92d3625c0be4806446d0d559e73a7917685d18a1b10fdfd4bf5e;
+ budget SHA385b8a4b64926dae4d3c8e0eaa7a07bd6ae28b45f253a86991b296bd7e5599d9.
+
+Wall/reservation caveats and operational amendment:
+ Outer43200 includes wrapper setup,child42600 and30 shutdown;setup must fit570.
+ Server session_timeout_seconds must also be43200. The profile reserve is inside
+ child accounting,not additional allowed session/quota time. SDK docs do not
+ prove that GPU provisioning before wrapper entry or backend output saving after
+ exit is free or included in that timeout. Actual~20minute quota cushion (minimum
+15minutes) is finite protection,not proof of a bound on those phases. Do not
+ spend that margin on another GPU job;save delays/rounding/metering lag can use it.
+ Recheck exact shape,no overlap,paid=false,global reserved0 and unreserved>=12.25
+ immediately before launch. Unexpected2x charging,new reservations/overlap or
+ insufficient unreserved balance is a BLOCKER;no paid/auto-allocation fallback.
+ Base COMPLETE is resource-equivalent to cancellation only after its session
+ has stopped and reservation is released;do not issue a pointless cancel or
+ describe COMPLETE as cancelled. Its already-consumed hours are already in used.
+ Original frozen plan literally says>=12.5 and cancelled Base. Record the separate
+ prelaunch PM operational amendment explicitly replacing those allocation-only
+ conditions with>=12.25 and Base COMPLETE/no active or reserved dependency.
+ Preserve original declarations and scientific source/plan/packager hashes.
+ Root owns that amendment,current account proof,server timeout and actual launch.
+ One-shot resource readiness ONLY;no further research/checks or actions performed.

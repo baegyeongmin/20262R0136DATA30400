@@ -1,0 +1,110 @@
+INDEPENDENT LOCAL COLBERT CSV HELPER REVIEW
+Reviewer: reference_workflow, 2026-11-23 KST. Internal technical note only.
+VERDICT: READY FOR CONDITIONAL PM ACTIVATION. No source blocker identified.
+This review does NOT create or approve an actual candidate/submission/result.
+
+EXACT REVIEWED SOURCE
+deliver_colbert_submission.py25904B, SHA256
+9b91a6228dae64490a036f596d7b6e31b6fdc8abfdf7f6d92704edf38dba027a.
+Pinned collector collect_colbert_hard_v3.py
+cea07615ed5c2008b987007d79c67c00929022a029329a83b7b55f1de7f6df28.
+Source/delivery note69b61877..., collector contract and common.py submit()/existing
+student-filename source read only. Only this review note written. No actual
+binding/collection/results/order NPZ/private arrays/data/assets, API/auth/network,
+GPU, real CSV, report, source change, live job or observer access. Test writes
+are exclusively fabricated files inside cleaned temporary directories.
+
+EXECUTED EVIDENCE
+.venv/Scripts/python.exe -B deliver_colbert_submission.py self-test
+41 PASS, exit0, actual_csv_created=false/synthetic_csv_only=true.
+Additional15 independent checks PASS on unchanged exact9b91 source:
+-Accepted fabricated collector proof passes; no selected-model path in the
+ helper's actually read/hash-snapshotted files.
+-Re-seal producer JSON AND outer file hashes/collection receipt with DEV=.7465,
+ leaving forged accepted=true: rejects BEFORE NumPy decoding. Independently
+ re-seal a second TEST pass: also rejects before decoding.
+-Change a small proof AFTER a valid synthetic CSV is built: unchanged-input
+ check rejects before publication; no destination directory appears.
+-Accepted synthetic end-to-end CSV reports current_best=false/official_score=null/
+ public_submission=false, correct candidate hash19858 rows, and model record-only
+ flags. Existing candidate bytes survive a prohibited second delivery unchanged.
+-Synthetic comma/quote/Unicode/newline identities round-trip exactly through
+ csv.writer/csv_check; changed mapping rejects. No values were printed.
+-AST confirms load_order accesses ONLY products_ids/test_ids.
+No SDK constructed, service/network used, provided identities/arrays/results read,
+or actual candidate created in either test suite.
+
+ACCEPTANCE / SOURCE / PROOF GATES
+Collector source raw SHA checked before import and rehashed after; its import is
+stdlib-only with SDK lazy/unconstructed. Helper calls only local pure validators.
+Caller must provide raw SHA of collection_receipt.json and explicit binding SHA.
+Initial gate requires accepted classification, accepted=true, COMPLETE. Then
+binding pins exact hard2 kernel plus actual positive version, new trainer4b143,
+sciencea140, reused prepared58dd and static core/preparer/base/data-plan identity.
+No latest, guessed version, source-family fallback or negative/ERROR conversion.
+
+Raw identity JSON must equal the collector's canonical binding/version/source
+identity. File set must equal9 required success JSON plus DEVtop200 and TESTtop10.
+Every bounded file is SHA/size checked; no arbitrary nested/extra proof path or
+selected model blob is read. The approved collector's full resource, training,
+mining, internal earliest-checkpoint and original DEV validators are re-run on
+local proof objects. Receipt outer checkpoint/DEV/export outcome must agree.
+Strict DEV>.7465, exactly one DEV pass and one accepted TEST pass are mandatory.
+NPY validation re-runs strict dtype/shape/body/range/row-distinctness for both rank
+arrays; their file hashes must equal completion export records. Only then TEST
+indices are NumPy-decoded with allow_pickle=false. No new model, metric search,
+inference, test-label use or test-based tuning occurs.
+Negative/error input fails before order or prediction decoding/publication.
+An optional stale/expired watch checkpoint supplies identity/poll/span evidence,
+not a claimed fresh remote status; an accepted explicit collection remains the
+authoritative local outcome.
+
+SEALED ORDER / CSV CONTRACT
+order.npz must match EXACT2261042 bytes and
+ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4.
+Size/SHA before and after lazy loading, and unchanged snapshot before/after publish.
+Only products_ids50000 and test_ids19858 are indexed/copied. FIT/DEV/audit/labels
+NPZ members, raw JSON/reviews/vocabulary are never decoded. String/integer IDs
+convert locally to strings; uniqueness/nonempty and exact shapes checked.
+TEST prediction shapeint32[19858,10], catalog index0..49999,10 distinct per row.
+
+Header matches common.py submit(): query_id,item_id_1,...,item_id_10.
+Filename2025320605_final.csv matches existing delivery student filename.
+UTF-8 without BOM, csv.writer default dialect/newline='' matches common submit.
+Exactly19858 DATA rows,11 total CSV columns including query ID/10 predictions,
+sealed TEST order, valid catalog membership and exact index-to-ID mapping.
+CSV is reread and all those assertions repeated, not merely row-count checked.
+No query/product identity, CSV row, label, token or raw text is printed/recorded
+in the small lineage metadata.
+
+OUTPUT ISOLATION / IMMUTABILITY
+Destination must be NEW and under project output/, excluding output root, all
+input directories/files/source and ancestor/descendant path conflicts. Symlink
+guards and safe member validation reject traversal. Existing best/candidate/input
+paths are never overwritten, moved or deleted. CSV first built in an owned
+temporary sibling, then exclusive output mkdir and hardlink publication. No race
+can replace an existing target. A failed partial new output is retained for PM
+inspection rather than silently reused. Binding/receipt/small proof/NPY/order/
+collector/helper snapshots are checked unchanged before and after publication;
+the published candidate hash must equal the validated staged bytes.
+
+TRUTHFUL LINEAGE / MODEL LIMIT
+Candidate receipt says candidate_only=true,current_best=false,official_score=null,
+public_submission=false, selection_biased_dev=true. It contains raw candidate/
+order/source/binding/collection/proof hashes, selected checkpoint and declared DEV
+metric, one TEST pass and full format validation. These fields describe this
+local delivery operation, not a fresh public leaderboard result.
+Selected model remains RECORD ONLY: rebuilt listing keys come from the approved
+collected proof, not a new server query. No selected_encoder.pt download/open/
+deserialization/hash claim. Explicit selected_model_blob_locally_verified=false
+and selected_model_downloaded_by_helper=false are correct, even if Root separately
+retains model evidence elsewhere. Helper's provided_labels_used=false refers to
+CSV delivery only; the upstream declared model used provided FIT training labels.
+No official/current-best/score-ledger update, model replay, API or submit method.
+
+REMAINING ROOT ACTIVATION GATES
+Require the ACTUAL accepted COMPLETE V3 collection, approved raw receipt/binding
+SHA and exact sealed order. Root pins9b91 and invokes under the NumPy environment
+only after that result exists. Inspect candidate/hash/lineage before a separate
+authorized submit/official-score decision. This source review does not establish
+hard2 outcome, improvement, a new real CSV or0.9. The live job was untouched.

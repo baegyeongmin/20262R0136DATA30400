@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "plan_file": "COLBERT_FIXED_RRF_PLAN.json",
+  "plan_sha256": "64189c2c7a55bbc3e8efe1de79d3ed26cf1d5ef4a880c84c843df0ba25df8a8f",
+  "replay_source": "replay_incumbent_fullrank.py",
+  "replay_cli": "export --split dev|test --root PROJECT --output-dir NEW; self-test",
+  "replay_output": "rankpack.npz + replay_receipt.json only, exclusive new directory",
+  "rankpack_arrays": {"ranked_catalog_indices": "int32[N,600] in exact frozen parent order; valid prefix unique0..49999, padding suffix-1", "valid_count": "uint16[N] in10..600"},
+  "replay_receipt": "version1/kindfrozen_incumbent_fullrank_v1/split/rows/depth600/recipe_sha256724ead.../recipe_fingerprintdaf3.../order_sha256EA184.../query_order_sha256/catalog_order_sha256/parent_tie_policystable_parent_position/rankpack{size,sha256}/inputs exact path-basenames,size,sha256/source_sha256/audit_usedfalse/new_featuresfalse/new_trainingfalse/weight_gridfalse/complete true. Query/catalog digests use frozen prepare_colbert_train_v1.fingerprint(strIDlist), same as58dd manifest alignment. DEV baseline_recall check deferred to Root evaluator; TEST parent_top10_matches_preserved_csv MUST true before publication.",
+  "replay_policy": "DEV from existing4936/6891 pack. TEST narrow NumPy replay from proposal exact18hashes, oldoffset30/12term order/float32/per-source rank-before-align/stable parent-position ties preserved. Stream terms when possible, no6.29GBarchive/modelinference/newword/categoryfeatures. Use four unchanged raw62393 glf puremathfunctions verified/extracted by sourcehash. No provided values stdout or arbitrary old source .inputs/dev/test/grid calls.",
+  "fusion_source": "fixed_colbert_rrf.py",
+  "pure_fusion": "fuse_ranks(parent_indices:int32[N,600], valid_count:uint16[N], new_indices:int32[N,200], topk=10)->int32[N,10]; fixedfloat64k60,parent1,new0.5,missing0,stable ascending catalog index exact ties, no other learned/query-specific params. Padding ignored; ranks among valid prefix start1. No CLIweight knobs.",
+  "fusion_evaluate_cli": "evaluate --parent-dir DIR --parent-receipt-sha SHA --collection-dir DIR --collection-sha SHA --binding FILE --binding-sha SHA --prepared-dir DIR --prepared-sha SHA --data-plan FILE --plan FILE --plan-sha SHA --output-dir NEW; self-test",
+  "fusion_evaluate": "Raw/hash/closed source+order/collection integrity validated; parentDEV only, verifiednewproducerhard2 ranks1479/1600128B, exact6source4b/A140/58dd andcollection2bd41...; require completed_negative producer with TESTfalse is allowed (new separatefusion, don't relabeloldtrial). Read DEV gold only through frozen52aed loader sections=('dev',), DATA parent8c not newRRFplan. Check oldparentR10=.7465/newR10=.6215; onefusedR1/R10 andaggregateoverlap/unioncoverage only. Strict>.7465 accepted, otherwise noTEST/model/CSV. No grids/fit/audit/Testlabels. Newtuple scores0.5 fixed BEFORE anyjointmetric. Record selection_biased_devtrue.",
+  "fusion_outputs": "attempt.json + dev_decision.json + input/source hash receipt; no labels/perqueryerrors/IDs/text/scores/TEST/CSV/model exports. FutureTEST GPU separatelydeclared onlyafterstrictgain. Noactualdata/API/runtimeuntilRootsource review+executionactivation. Synthetic-only atimplementation."
+}

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "experiment": "fixed_incumbent_plus_independent_colbert_rrf_v1",
+  "status": "source_only_until_separate_PM_execution_gate",
+  "reason": "The independently trained hard2 retriever improved but standaloneDEV0.6215 did not beat the multi-source incumbent0.7465. Assess one fixed rank-fusion rule without a DEV grid or further model fitting. This is a new experiment, not retrospective acceptance of the rejected standalone trial.",
+  "producer": {
+    "kernel": "pure30101/data304-colbert-hard2-20261123/2",
+    "run_binding_sha256": "95697e549aaf244696b1d54ab3f1df7bd70db37c56f2fc1c93760f2adf7d0d4b",
+    "collection_receipt_sha256": "2bd41e7b5b4c689c9be682a72ca9818e8e4520025067f3dd5c6e8bce3f0f4c05",
+    "trainer_sha256": "4b143e0dfbca32195f6d533db44e4f57b24a4816a7ad9883916e680748595524",
+    "science_plan_sha256": "a14083ef677bcd5e0e6a4cac8643313337ebebcefaabd6a08bee20ef0709d089",
+    "selected_checkpoint": "hard2",
+    "dev_ranks": {"sha256": "1479d58a1d606961d2c7f99c9907ea6f714ad6ba5a3763034eaaa0658e7b9be8", "size": 1600128, "shape": [2000, 200], "dtype": "int32"},
+    "selected_model": {"sha256": "b7827fbd11d9431a9c5b9db45945dd11d3d1fe0fcb9f4afc40c809e3ceca3db7", "size": 438388909, "current_verification": "Producer declared hash plus remote listing; bytes MUST be verified before future load. No automatic local model download."}
+  },
+  "incumbent": {
+    "recipe_sha256": "724eadcb46fa99fa2767a29fff5fa5199ac8c4cddd01001bccada7ad974b6009",
+    "recipe_fingerprint": "daf319ab8f2453492bd58903674fc997c5943972c675dfeba466a441ef41491c",
+    "dev_cached_scores_sha256": "4936b0766bc57327fffa1ee1ddd44798702f8d08a275dd7a4c4df30943afeb5c",
+    "dev_replay_receipt_sha256": "6891f27bf3008e882cf904ad14d78209917df28fc17774f2063bdcd95abd55a3",
+    "original_dev_recall_at_10": 0.7465,
+    "best_csv_sha256": "6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d",
+    "public_score": 0.76795,
+    "policy": "Frozen complete ranking over its sealed600candidate pool, including all previous terms/weights/tie behavior. Do not retune or retrain any parent. TEST rank replay must reproduce every top10 item/order of the preserved bestCSV exactly. If this cannot be done from existing caches, stop for source review; never substitute top10-only ranks or extract the unique6.29GB archive silently."
+  },
+  "fusion": {
+    "reciprocal_rank_offset": 60,
+    "incumbent_weight": 1.0,
+    "colbert_weight": 0.5,
+    "incumbent_depth": 600,
+    "colbert_depth": 200,
+    "rank_origin": 1,
+    "formula": "For union of incumbent top600 and independent ColBERT top200, score(d)=I(d in incumbent)/(60+rank_incumbent(d)) +0.5*I(d in ColBERT)/(60+rank_ColBERT(d)). Missing source contributes0. Sort descending float64 total, ascending sealed catalog index for exact ties. Return top10 distinct indices.",
+    "learned_parameters": false,
+    "weight_or_offset_grid": false,
+    "query_specific_rules": false,
+    "configuration_count": 1,
+    "standalone_parent_unchanged": true
+  },
+  "evaluation": {
+    "order_sha256": "ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4",
+    "data_parent_plan_sha256": "8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5",
+    "prepared_manifest_sha256": "58ddb220d881f4612ca77a632c33808661246a1edb08ae1f49eec9a8b9064014",
+    "dev_queries": 2000,
+    "test_queries": 19858,
+    "catalog_size": 50000,
+    "dev_passes": 1,
+    "gate": "Execute one fixed DEV fusion comparison after hash/order/source acceptance. Verify incumbent replayR10=0.7465 and ColBERT rankR10=0.6215 as lineage sanity checks, not a search. Strict fusedR10>0.7465 permits conditionalTEST; otherwise reject without model/Test inference/CSV/submission. Do not try another weight on the same results under this plan.",
+    "diagnostics": "Same pass may report marginal error overlap/union coverage and fusedR1/R10. Descriptive only, no postmetric model/rule/weight selection.",
+    "bias": "OriginalDEV has already been used repeatedly for model development; this comparison is selection-biased, not an unbiased final estimate. Incumbent was trained on all originalFIT, so the ColBERT internal1600 is not clean validation for learned incumbent fusion. No fitting any fusion on those labels."
+  },
+  "conditional_test": {
+    "only_after_strict_dev_gain": true,
+    "encoder": "Exactly the internallyselected immutable producer hard2 state, no further training or selection",
+    "native_policy": "Unchanged frozen cored994/query128/doc180/five-viewmean/nativeMASKattention0/documentpunctuation mask; recompute true50000catalog index privately, encodeTEST once, produce top200 then fuse with frozen incumbentTESTtop600 by the same rule.",
+    "model_reuse": "Prefer verified private producer kernel input; no credentials or signed artifact URLs in notebook source. Strict torch.load(weights_only=True) key/shape/dtype checks, no missing/random heads. Verify selectedmodel byteSHA before load. Genericpublic config/tokenizer metadata only may instantiate fixed Encoder to avoid a duplicate pretrained438MB download.",
+    "paid": false,
+    "outer_seconds": 10800,
+    "child_seconds": 10200,
+    "setup_seconds": 570,
+    "shutdown_reserve_seconds": 30,
+    "minimum_fresh_unreserved_hours": 3.25,
+    "other_reserved_hours": 0,
+    "fresh_fit_only_resource_gate": "Before TEST, benchmark the fixed selected state on FIT-TRAIN only, no quality/gradient. Full future encode/index/search+1.5factor/600reserve must fit remaining. No adaptive lengths/tiles or model choice.",
+    "output": "Fused int32[19858,10] catalog indices+numeric provenance only; no input text/IDs/labels/logs/index/model outputs. PM builds standard CSV only after validated accepted completion. No workerpublic submission."
+  },
+  "audit_policy": "Sealed audit2000 remains untouched. Freeze the complete final pipeline before one audit evaluation; do not use its score or errors for choosing these settings.",
+  "execution_gate": "This fixed rule is declared BEFORE any joint DEV fusion metric/error-overlap inspection. Current phase is source/path/schema research only. Actual replay/DEV compare and conditionalGPU each require source reviews, actual lineage acceptance and separate PM activation. No CSV, public submission or finalcourse report authorized by this file alone."
+}

@@ -1,0 +1,135 @@
+COLBERT HARD2 V2 — ACTUAL COMPLETED RESULT REVIEW
+VERDICT: VALID COMPLETED_NEGATIVE under the predeclared standalone gate.
+Not accepted, not a resource error, no TEST/CSV/public submission. Current
+official public best remains0.76795; target0.9 has NOT been achieved.
+
+EXACT JOB / NUMERIC EVIDENCE
+NEW kernel pure30101/data304-colbert-hard2-20261123/2, not the older failed
+pure30101/data304-colbert-hard-20261123/2. Preserve the older a9f rejection.
+Actual PM binding output/kaggle_20261123/colbert_hard2_run_receipt.json
+SHA256 95697e549aaf244696b1d54ab3f1df7bd70db37c56f2fc1c93760f2adf7d0d4b.
+Existing reviewed collectorV3 cea07615...7f6df28 ran under hidden parentPID44016.
+It finished and exited after producing the local validated collection at
+output/kaggle_20261123/colbert_hard2_watch_v3.
+collection_receipt.json SHA256
+2bd41e7b5b4c689c9be682a72ca9818e8e4520025067f3dd5c6e8bce3f0f4c05
+completion.json SHA b7e4d05cd6eb39316f8d7f4a21c130bddee8bff337e5532644934c0c5436f867
+selection.json SHA d22695bdc1f624d43e38200957f3688323001751f17433afc92f1d6fa09079ea
+resource.json SHA af799e8bd9548e03498d04aa149fa9542ca981ce5603231d1f11346843f3a41d
+warmup_history SHA59d0a614c28bd3635c08c4a6cb4e716a73c0f3ff01f003310d7f813eacc904dd
+train_history SHAaba2c7378184ac37245a52b35749c96623233785823504027ced20b4a1d921f6
+
+ACTUAL QUALITY
+Product-heldout internalFIT1600, full true50000catalog:
+ checkpoint     R1         R10        R200
+ warmup         .233125    .555625    .935000
+ hard1          .315625    .638125    .937500
+ hard2          .321250    .650000    .940000
+Selected hard2 by earliest strict internalR10 maximum. Its state fingerprint
+5160522188f5826d2aa82f091d72350fd98c62b8b27bbd55e33174760a816f4d.
+Warm state8d9b305b21fc82d2c32ce4be4c2b6f7117713d162f325e09a6d26217c5b65c27
+matches resource/measurement/mining/selection lineage.
+
+ONLY selected checkpoint originalDEV2000:
+ R1.318000 (636hits), R10.621500 (1243hits), R200.933000 (1866hits).
+Strict incumbent threshold.7465 is not exceeded: gap.1250/250hits. This is a
+DEV component score, NOT a new public score. Comparison is selection-biased
+because originalDEV/incumbent have been reused; no unbiased-final claim.
+
+ACTUAL TRAINING / TIME
+Warm:1800attempted,1797applied,3skips. Hard:7200attempted,7197applied,3skips;
+hard1=3598applied+2skip, hard2=3599applied+1skip. Both finite/skip gates pass.
+Full scheduled training completed before the three internal quality passes.
+Warm cumulative training loss.0449931496 reproduces prior fixed warmup, as
+does internalR10.555625. Hard cumulative loss1.0397241 after3600 to.8454932
+after7200; second hardepoch mean.6513162 and last100mean.6136652. It remains
+a difficult local candidate objective, not a calibrated fullcatalog probability.
+Last100hard attempts took36.399s (~.364s/attempt).
+Child elapsed7855.282477346s =2h10m55.282s; setup24.991878933s. Report these
+receipted phase times rather than equating local collection time with GPU time.
+
+ACTUAL SIX-STEP RESOURCE GATES
+Warm cold times[2.597657076,.464886129,.352953544]s, steady4-6
+[.351512567,.305266787,.349307906]s. Cold applied2/skip1; steady applied2/skip1.
+Warm forecast1.5*1794*MAXsteady+120=1065.920317797s <=3562.279534654remaining,
+under unchanged3600phase cap. Actual early history records attempts3 and6.
+Hard cold[.427141340,.360719588,.358182461], steady
+[.361532259,.359971045,.356880925]s; all six applied, steady3applied.
+Fresh rates docs461.909999/s, reviews767.049704/s, queries5.508462/s;
+used rates are slower of those and parent, so usedqueries5.053803409/s.
+Hard forecast18768.765701805s <=27347.506246869remaining. Its five parts:
+ remaining7194hard attempts2600.863071s;14376mining2844.590269s;
+41034review-query encoding267.479407s;26658qualityqueries5274.839134s;
+150000document encodes324.738586s. Factor1.5+1800 reserve recomputed exactly.
+Profiles report twoTeslaT4, peakallocated8,584,877,568B and peakreserved
+9,380,560,896B/rank. Child cap28200/outer28800 remained unchanged.
+
+SOURCE / PROTOCOL AUDIT
+All six current local source raw hashes match approved actual binding:
+core d994/preparer52aed/base43f/data8c1b/trainer4b143e0d/sciencea140. The
+new plan's model/core/base/data/packing/hard_training/selection/exports/runtime
+fields are byte-value equivalent to V1. Only explicit resource timing/partial
+mining amendment changed; no extra optimizer steps or quality-based tuning.
+Data remains prepared58dd under parent8c1b, separately new sciencea140.
+Bootstrap source/science/data/time/world identity independently matches.
+
+Mining completed one frozen warm round:24 immutable profile pools plus14376
+remaining=14400 FIT-TRAIN queries, top64, own-gold-only exclusion; no internal
+validation/DEV/TEST mining. Pool hash48d4240bfbc39e7a90cfa3b7cd5b8eacb7ad6974e9fd5da70868cc256a1cf5dd.
+Profile pools unchanged and optimizer/scaler/RNG restored attested true.
+Fixed native q128/d180/fiveviews/all128MASK scoring/mean_nonempty policy,
+same seeds/temperature.02/AdamW2e-5/clip1/7200LR/AMP4096 hard settings are
+closed by pinned source and plan; no old scores, RRF, teacher or audit.
+Warm/hard history sequences exactly[3,6,100,...,scheduled]; phase stats and
+cold/steady counters agree. Selected hard2 alone opened DEV once; TEST
+openedFalse/encodedpasses0 and no local TEST output. No workerCSV/submission.
+
+INDEPENDENT VALIDATION SCOPE / LIMITS
+Re-ran only the collector's PURE complete validator against actual smallJSON
+and approved actual raw binding, with metadata listings attested by the
+existing collection receipt. Independently byte-hashed all9 downloadedJSON
+against that receipt and checked collectionidentity. Independently executed
+actual learner PURE warm/fullresource functions extracted by AST: exact
+forecasts/parts pass. No collector/SDK/watch/API/auth/network/GPU was started.
+No input/privateNPZ/IDs/text/tokens, model or rank-array content was opened.
+Source and numeric attestations support restoration/protocol, not an
+independent raw weight comparison or independent live-server reinspection.
+
+EXPORTS / PRESERVATION
+Exactly selected_encoder.pt and dev_top200.npy retained by new protocol,
+although acceptedFalse. Their declared records:
+ model438388909B SHAb7827fbd11d9431a9c5b9db45945dd11d3d1fe0fcb9f4afc40c809e3ceca3db7
+ DEV1600128B SHA1479d58a1d606961d2c7f99c9907ea6f714ad6ba5a3763034eaaa0658e7b9be8.
+Observer verifies actual DEVbytes/hash/strictint32[2000,200]/range/distinctness.
+This reviewer did NOT reopen that rank array, per result-owner restriction.
+Model is REMOTE LISTING + DECLARED RECORD ONLY, not downloaded/blob-verified.
+No catalogvector/mask or TEST export. Root should preserve the unique model
+record and acquire/hash-verify separately before any remote cleanup if future
+science needs it. Export retention does NOT turn standalone rejection into
+acceptance and does not authorize prediction mapping/publicsubmission.
+
+MONITORING NOTE
+Used existing local checkpoint/status/logs only, requested roughly59s checks,
+with no new watcher/API. A long host/tool wait gap occurred near completion;
+on return the existing checkpoint was fresh and terminal collection completed
+normally, stderr empty. No uninterrupted-minute-by-minute claim is made.
+
+NEXT SCIENTIFIC RECOMMENDATION — PROPOSAL ONLY
+Hard supervision helped: internalR10+.094375 versus warmup, and originalDEV
+.6215 versus prior ColBERT.514 (+.1075; reusedDEV caveat). But second hardepoch
+added only.011875 internalR10, and R200 barely changed. Blind extraepochs or
+changing MASK/length/backend now has weak evidence relative to its cost.
+First request a Root-only read-only aggregate joint-error/complementarity
+diagnostic with frozen incumbent and these retained DEVtop200 ranks. This
+owner has NOT read them; marginalR10/R200 cannot prove overlap or fusion gain.
+Keep current standalone result negative. Any fusion/reranking/training needs a
+NEW predeclaration; no posthoc DEVweight grid/public-score tuning or automatic
+TEST. For fitted calibration selection, incumbent originalFIT-trained scores
+on this internalFITvalidation1600 are contaminated: use product-crossfit
+constituent scores or a single fixed rule chosen before its next DEV pass,
+and label repeatedDEV evaluation selection-biased. If complementarity is small,
+prioritize a new FIT-only attribute/view discrimination experiment over another
+identical mined-negative replay. No forecast here promises public0.9.
+
+No retry, hyperparameter/code change, acquisition/cleanup, rank mapping, CSV,
+publicsubmission, Git/service mutation or final course report performed here.

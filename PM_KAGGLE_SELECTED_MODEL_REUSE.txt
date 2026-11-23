@@ -1,0 +1,114 @@
+SELECTED COLBERT MODEL REUSE — SOURCE/METADATA PROPOSAL ONLY
+2026-11-23 KST | Owner: reference_workflow
+
+Verdict: a notebook-output input is the appropriate candidate for avoiding a
+438 MB model download to this PC. Official metadata documents owner/slug.
+Installed Kaggle 2.2.5 also accepts owner/slug/2 locally and forwards it unchanged,
+but backend acceptance and version-pinned mounting have NOT been tested here.
+Neither examined primary documentation nor SDK source proves that an unversioned
+input always means latest COMPLETED rather than some other latest version.
+Do not claim either behavior until a separately authorized server check.
+
+PRIMARY EVIDENCE
+1. Official Kaggle CLI metadata documentation lists kernel_sources as notebook
+   refs in username/kernel-slug form, and provides explicit privacy/input fields:
+   https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels_metadata.md
+   It does not document /version for kernel_sources or its default resolution.
+2. Installed official source (read as text; no SDK/auth construction):
+   C:/Users/pure3/AppData/Local/Programs/Python/Python312/Lib/site-packages/
+   kaggle/api/kaggle_api_extended.py
+   raw SHA256 87fac121033a45f689803b62ae5bdfe879b094ae540a55902a46bb6cd5359b4d
+   kernels_push lines 7228-7230: reads kernel_sources and validates each string.
+   Line 7271: passes the same strings to request.kernel_data_sources unchanged.
+   validate_kernel_string, line 9819: explicitly permits two or three segments;
+   three-segment suffix is only required to be nonempty. A stdlib AST extraction
+   test accepted owner/slug, owner/slug/2 AND owner/slug/not-a-version. These three
+   checks demonstrate format acceptance, not backend support or mount semantics.
+   kernels_pull around 7457 exports server_metadata.kernel_data_sources, allowing
+   a later PM-owned canonical-metadata check. Generated ApiSaveKernelRequest docs
+   describe owner/slug and validate a list of strings; they do not resolve inputs.
+3. Official PyTorch documents explicit weights_only and CPU map_location:
+   https://docs.pytorch.org/docs/2.11/generated/torch.load.html
+   This supports the proposed CPU tensor-dictionary loader below. No checkpoint
+   was loaded, downloaded, deserialized, or inspected in this task.
+
+EXACT PARENT TO FREEZE (VALUES SUPPLIED BY ROOT; MODEL BYTES NOT VERIFIED HERE)
+Producer: pure30101/data304-colbert-hard2-20261123, actual version 2, COMPLETE.
+Selected output: colbert_hard_run/selected_encoder.pt, 438388909 bytes.
+Model SHA256:
+  b7827fbd11d9431a9c5b9db45945dd11d3d1fe0fcb9f4afc40c809e3ceca3db7
+Approved parent collection receipt raw SHA256:
+  2bd41e7b5b4c689c9be682a72ca9818e8e4520025067f3dd5c6e8bce3f0f4c05
+Producer wrapper SHA256:
+  5ae7aa0ff086f42f099d953f6002f9278e6a63177fefb9cbb86b359a1ca531d7
+DEV top200 raw SHA256 (1600128 bytes):
+  1479d58a1d606961d2c7f99c9907ea6f714ad6ba5a3763034eaaa0658e7b9be8
+Trainer 4b143e0d / science plan a14083ef / parent data plan 8c1b2249 /
+prepared 58ddb220 / core d994f1b2 / preparer 52aedcfa / base 43f47c48.
+The completed trial was negative. Its retained selected model is an artifact for
+separately declared experiments, not evidence of an improvement or authorization
+to evaluate TEST. Root's immediate next step remains fixed CPU fusion on DEV.
+
+MINIMUM FUTURE ATTACHMENT GATES (ROOT ONLY; NOT EXECUTED)
+1. Keep producer frozen at version 2; no subsequent save/push to its ref. Before
+   consumer creation, obtain official parent version/status/private/source and
+   output metadata; require exact version 2, COMPLETE, approved wrapper and exact
+   selected-model record. Preserve exact returned metadata evidence without
+   logging credentials, signed URLs or unrelated records.
+2. Start with documented kernel_sources containing only the producer owner/slug.
+   Explicitly make the consumer private. Any provided-data dataset input must
+   remain the separately approved private dataset; no extra kernel/model/
+   competition inputs. No Kaggle credentials or presigned URLs belong in source.
+   A separately authorized private NO-RUN draft must establish input access,
+   empty invalid_kernel_sources, and exact server canonical input metadata.
+   Alternatively test /2 in that draft; local SDK acceptance is insufficient.
+3. At runtime discover the unique intended mounted output under /kaggle/input
+   by approved parent completion/provenance plus selected-model record, rather
+   than selecting the first glob or assuming a stable legacy mount directory.
+   Require contained regular files, no symlink escape, one unambiguous model,
+   exact 438388909 bytes and streaming SHA256 b782... BEFORE deserialization.
+   Bind six-source/plan/data identity using the approved numeric parent receipt
+   and matching producer completion JSON. The local collection receipt itself
+   is not assumed to exist in the producer mount: embed its approved small
+   metadata proof, or explicitly pin the necessary producer JSON records.
+4. Wrong/ambiguous/missing mount or any provenance/hash mismatch must abort before
+   provided-token processing or evaluation. No fallback download, silent latest
+   selection or new producer run. Exact content pinning rejects a wrong artifact
+   even if ref resolution changes; it does not prove backend version semantics.
+
+LOADER DESIGN WITHOUT SECOND PUBLIC WEIGHTS DOWNLOAD (NEW REVIEWED SOURCE LATER)
+Frozen gpu_colbert_core.py d994... already separates verify_assets(weights=False)
+and tokenizer loading from load_encoder(), which requires pretrained safetensors.
+Reuse the former, not load_encoder(). Verify the six small public config/tokenizer
+assets against public manifest 62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8
+at colbert-ir/colbertv2.0 revision c1e84128e85ef755c096a95bdb06b47793b13acf.
+No vocabulary/tokenizer contents need enter an LLM or stdout.
+
+Build BertConfig from the verified config and core.Encoder(config): BERT 12 layers,
+768 hidden, 12 heads, 3072 intermediate, 30522 vocabulary, 512 positions,
+type_vocab_size 2, pooling layer retained, bias-free 768-to-128 projection.
+After the mounted model byte check, use torch.load(path, map_location='cpu',
+weights_only=True); require a plain string-to-Tensor state dictionary. Compare
+against core._state_specs() EXCLUDING bert.embeddings.position_ids: exact 200
+keys, exact shape/dtype, all finite, then load_state_dict(strict=True) with zero
+missing/unexpected keys. Selected states come from encoder.state_dict(), whereas
+the original public safetensors has 201 entries including the position_ids
+buffer. Do not use core._strict_state (it expects that public 201-key format),
+from_pretrained, strict=False, an unsafe unpickler fallback or a random head.
+
+All persistent parameters including pooler and projection are overwritten. Keep
+the frozen native attention, document/query masks, five-review aggregation and
+128-dimension normalization helpers. Set CUBLAS_WORKSPACE_CONFIG before CUDA;
+retain producer package/math-only SDPA policy, eval mode and disabled gradients.
+Record selected b782.../200 loaded keys truthfully; public pretrained SHA remains
+lineage, not the weights loaded in this consumer. Future implementation needs a
+synthetic 200-key roundtrip, missing/extra/dtype/shape/nonfinite rejection and
+source/native-policy parity tests before any actual load.
+
+This avoids PC model transfer and the redundant public 438 MB weight download;
+Kaggle still must read/hash/load its mounted 438 MB selected state. Catalog
+vectors were not exported: any separately approved true retrieval experiment
+must budget fresh catalog encoding and native MaxSim, not assume a saved index.
+No actual service call, draft, source edit, model load, private-array read,
+quality evaluation or GPU launch occurred. Source-only proposal is READY for
+Root planning; runtime mount acceptance and byte/load parity remain future gates.

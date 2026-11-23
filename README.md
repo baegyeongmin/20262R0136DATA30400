@@ -71,9 +71,13 @@ all six scheduled initial attempts and forecasts from the maximum duration of
 attempts4-6, charging startup only once. Training arithmetic, total attempts,
 data, quality criteria and the eight-hour cap stay fixed. The reviewed V2
 `pure30101/data304-colbert-hard2-20261123/2` was actually launched at13:34 KST and
-remains RUNNING at the13:40 check, with exact private server source/input closure
-verified. Its reviewed V3 result observer is active; no new quality result,
-candidate CSV or public submission is available yet. Protocols are recorded
+was confirmed COMPLETE by16:14 KST. Its2h10m55s child completed both hard epochs:
+internal Recall@10 reached0.6500 and originalDEV Recall@10 improved to0.6215,
+still below0.7465. It was rejected without TEST/CSV/submission. One selected
+model is retained privately on Kaggle and unlabeled DEV ranks were collected;
+large model bytes were not downloaded. A separately predeclared single fixed
+RRF combination is now in source preparation, without fitting fusion parameters
+or running another DEV grid; no new GPU job is active. Protocols are recorded
 in `GPU_COLBERT_HARD_V1_PLAN.json` and `GPU_COLBERT_HARD_V2_PLAN.json`.
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed

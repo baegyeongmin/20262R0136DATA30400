@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "experiment": "independent_colbert_own_hard_negative_v1",
+  "status": "source_only_until_PM_execution_declaration",
+  "reason": "FIT-internal V1 had607/1600 correct products at ranks11-200 while the <=8-easy-candidate training loss was0.04499. Test difficult own-model confusions; no new settings are selected using originalDEV or public scores.",
+  "model": {"id": "colbert-ir/colbertv2.0", "revision": "c1e84128e85ef755c096a95bdb06b47793b13acf"},
+  "core_sha256": "d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003",
+  "base_trainer_sha256": "43f47c48c693d2d8666607bfb954efa6a4c0c31df3740998fd0e222237427492",
+  "data": {
+    "reuse_without_relabeling": true,
+    "preparer_sha256": "52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f",
+    "parent_plan_sha256": "8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5",
+    "prepared_manifest_sha256": "58ddb220d881f4612ca77a632c33808661246a1edb08ae1f49eec9a8b9064014",
+    "order_sha256": "ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4",
+    "dataset": "pure30101/data304-colbert-train-inputs-20261123",
+    "dataset_id": 13592235, "dataset_version": 1,
+    "catalog": 50000, "fit": 16000, "internal_train": 14400, "internal_validation": 1600, "dev": 2000, "test": 19858,
+    "split": "EXACT unchanged original FIT product-group internal_validation array: seed42,10%unique gold groups. No audit, old trained scores, old candidates, or RRF.",
+    "loader": "Frozen prepare_colbert_train_v1.load_prepared validates expected_plan_sha=parent8c1b, not this new science plan. Explicit source/data lineage is retained; do not rewrite its manifest. Default catalog/FIT only; originalDEV decoded only for its selected-checkpoint evaluation; TEST only on strict originalDEV gain."
+  },
+  "packing": {"query_length": 128, "document_length": 180, "views": 5, "dimension": 128, "native_mask_attention": false, "all_128_query_slots_scored": true, "document_punctuation_mask": true, "view_aggregation": "mean_nonempty", "token_aggregation": "mean_fixed128_maxsim"},
+  "warmup": {
+    "replay": "One exact fixed V1 random/inbatch epoch: seed42 global permutation/drop-tail; global8/perrank4;1800attempts; random catalog seed43, own-gold replacement only; temperature0.02; AdamW LR2e-5/weightdecay0.01/betas0.9,0.999/eps1e-8/clip1;10%linear warmup then decay; fp16 AMP default initialscale65536. Use pinned base helpers, not base.run or any V1 quality evaluation.",
+    "maximum_phase_seconds": 3600,
+    "prequality_resource_gate": "After first3 scheduled attempts, globalMIN phase/total remaining must cover1.5*remaining_warmup_attempts*maxrank_initial_step_seconds +120. At least1applied initial step; full warmup skips<=25%. Retain applied steps if feasible. No quality is allowed before the later full hard-phase resource gate."
+  },
+  "mining": {
+    "rounds": 1, "encoder": "Frozen warmup encoder snapshot", "documents": "All true50000 catalog documents, new independent native index",
+    "queries": "Only14400 FIT-TRAIN queries; NEVER internal-validation/DEV/TEST queries or heldout-gold-dependent filters",
+    "pool_size": 64, "rule": "Exact fullcatalog scores, descending with ascending catalog-index ties. Retrieve65, exclude own correct product only, take64 distinct indices. No original model scores, teacher, injected gold or candidate filtering by heldout labels.",
+    "segmented_single_round": "First mine the12 training queries in the first3 global hard-epoch1 batches for actual hard-step profiling. Their pools stay frozen. After the gate, restore the exact warm encoder and mine only the remaining14388 queries. Merge once in original FIT-TRAIN position order; do not remine the first12 or refresh later.",
+    "profile_restore": "Keep warm state and applied hard3 state on CPU, optimizer+scaler intact. Temporarily load warm state for remaining mining in eval/no_grad, then restore hard3 weights and train mode; do not reset optimizer/scaler or Torch RNG. Warm fullcatalog vectors stay tied to warm state. Cache only under a guarded task-created/tmp directory."
+  },
+  "hard_training": {
+    "epochs": 2, "queries_per_rank": 2, "global_query_batch": 4, "attempts_per_epoch": 3600, "total_attempts": 7200,
+    "per_epoch_schedule": "default_rng(44) permutation of sorted FIT-TRAIN positions for hardepoch1; seed45 for hardepoch2; global batches4 split first2/rank0,next2/rank1; drop final<4 (actual14400 hasnone).",
+    "hard_draws": "Four distinct offsets from frozen own top64 per training query. Iterate sorted FIT-TRAIN positions using default_rng(46) for epoch1 and default_rng(47) for epoch2; choice(64,4,replace=False).",
+    "random_draws": "One uniformcatalog index per original FIT position using default_rng(48) for epoch1 and default_rng(49) for epoch2; if equal own gold, replace(index+1)%50000. No other gold filtering.",
+    "candidate_pool": "For each rank, union/deduplicate the two queries' gold+4hard+1random products; at most12documents. Any candidate equal to a query gold is positive, not a false negative. No crossrank negatives.",
+    "objective": "Same native differentiable MaxSim mean128/mean_nonempty and temperature0.02. Per-query logsumexp(all logits)-logsumexp(all gold-product logits); mean two local queries then DDP mean gradients.",
+    "optimizer": "Fresh AdamW at start of hard phase; parameters all encoder except unusedpooler. LR2e-5, weightdecay0.01, betas0.9,0.999, eps1e-8, clipnorm1. One10%linear warmup and linear decay over7200 attempted steps across BOTH hardepochs; do not reset optimizer between them.",
+    "precision": "Fixed math-only SDPA before any profile/training, CUDAfp16 autocast, GradScaler hard initialscale4096; synchronized finite-loss/gradient checks and backoff as in pinnedbase. No adaptive batch/length/backend fallback. Save attempted/applied/skipped perphase; full hard-phase skips<=25% and applied>0."
+  },
+  "full_resource_gate": {
+    "when": "After first3 actual scheduled hardattempts, BEFORE any quality and before remaining mining; at least1applied. Fresh rates measured on frozen warm truecatalog and fixed first32 sorted FIT-TRAIN queries (warmup+3timed searches), slower of fresh and parent rates.",
+    "parent_rates": {"documents": 517.7405477291339, "reviews": 1298.8821933495633, "queries": 5.053803409397712},
+    "formula": "1.5 * ((7200-3)*maxrank_initial_hard_step_seconds +14388/qps + (14388+3*1600+2000+19858)*5/review_qps + (3*1600+2000+19858)/qps +3*50000/doc_qps) +1800 <= globalMIN child_remaining_seconds",
+    "reserve": "1800s covers cached warm-index IO, state restoration, setup variance, numeric/model/prediction export and shutdown; report measured initial index IO separately. Forecast includes conditionalTEST even if eventual rejection skips it.",
+    "failure": "Abort before quality/export, no paid use, no same-protocol retry this quota period. Warm replay cost is intentionally a bounded prequality setup phase, not a claimed quality improvement."
+  },
+  "selection": {"checkpoints": ["warmup", "hard1", "hard2"], "criterion": "Only after all scheduled training and resource/finite gates, fulltrue50000 catalog internalFIT1600 Recall@10, earliest strict max. Restore matching encoder+index for each; never mix checkpoints. Stable ascendingcatalog tie break. RecordR1/R10/R200.", "original_dev": "Only internallyselected checkpoint getsONE originalDEV2000 pass, no fusion/grid. Strict standaloneR10>0.7465 authorizesTEST once. Repeated originalDEV use and incumbent selection are biased; do not call this an unbiasedfinalestimate."},
+  "exports": {
+    "always_after_completed_quality": "Exactlyone internallyselected_encoder.pt and small numeric receipts; dev_top200.npy int32[2000,200] catalog indices, no IDs/text/labels/scores. Keep the unique selected model available for independently predeclared future science even on negative DEV, without changing accepted=false.",
+    "only_if_strict_dev_gain": "test_top10.npy int32[19858,10] in sealed order. No workerCSV or publicsubmission.",
+    "forbidden": "No optimizer/resume/last/all-epoch checkpoint outputs, raw inputs, token arrays, perquery labels, catalogvectors2.3GB export, rawprocesslogs or finalcourse report. Temporaryindices/states cleaned only under guarded own/tmp prefix."
+  },
+  "runtime": {"accelerator": "NvidiaTeslaT4 exactlytwoGPUs", "outer_seconds": 28800, "child_seconds": 28200, "setup_seconds": 570, "shutdown_reserve_seconds": 30, "paid": false, "minimum_unreserved_free_hours": 8.25, "other_reserved_hours": 0, "query_tile": 4, "document_tile": 256, "cublas_workspace_config": ":4096:8", "torch_reinstall": false, "pins": {"transformers": "4.57.3", "huggingface-hub": "0.36.2", "tokenizers": "0.22.2", "safetensors": "0.8.0"}},
+  "execution_gate": "SOURCE/SYNTHETIC ONLY until independent source/native/helper/protocol reviews and separate PM execution declaration. Reuse accepted private bytes after hash+loader acceptance; do not reprepare/relabel. Fresh server privacy/source/oneinput/version/quota verification before one new CLI run. Officialpublicbest0.76795 stays; target0.9 not achieved."
+}

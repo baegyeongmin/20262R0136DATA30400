@@ -60,8 +60,12 @@ standalone trial was rejected. Test data was not opened and no selected model,
 catalog vectors, predictions, CSV or public submission was exported. This0.5140
 is a development metric, not a Kaggle score. The V2 observer completed normally
 and collected numeric proofs only; it is no longer an active watcher. The public
-best remains0.76795. Further scientific design is under review; no next GPU trial
-has been launched.
+best remains0.76795. A new own-model hard-negative trial is implemented and in
+independent source review: replay the warmup, mine only FIT-training neighbours
+from its independent full-catalog index, then run two fixed hard-negative epochs.
+It reuses the same sealed private inputs without relabeling or a new upload. No
+new GPU trial has been launched at this snapshot. The fixed protocol is in
+`GPU_COLBERT_HARD_V1_PLAN.json`.
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent

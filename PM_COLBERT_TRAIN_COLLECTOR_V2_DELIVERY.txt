@@ -1,0 +1,91 @@
+COLBERT TRAIN COLLECTOR V2 - WATCH1 / NPY SHAPE FIX DELIVERY
+Status: SOURCE READY, owner-frozen, awaiting independent delta review.
+
+SOURCE
+collect_colbert_train_v2.py: 51,478 bytes
+SHA256 15c4e3436a9d6c600fbb4a7d52999624ae1ee4163281d6f739baa6186f4a0ed6
+Parent collect_colbert_train_v1.py remains EXACTLY 46,485 bytes and SHA
+0523bda9289ed19b53f5971155ffaa2baf4f0802b0f92b8b880eb60fd650d6c3.
+No trainer/preparer/packager/plan/stage/controller or V1 source was edited.
+
+REASON FOR SIBLING V2
+Independent reviewer found WATCH1: V1's parent watchdog gave every resumed
+invocation another23400-second subprocess timeout, even when the durable
+checkpoint had only10 seconds left. A hanging SDK call could therefore exceed
+the durable total watch budget. This was a collector liveness issue, not a
+model/scientific protocol or data issue. V1 is preserved for audit.
+The reviewer also found that NPY shape tuple equality allowed float dimensions
+such as(19858.0,10). Actual trainer output uses integer dimensions, but V2 now
+rejects that malformed header explicitly.
+
+WATCH1 FIX
+The parent watch_cli now validates the raw-SHA-pinned run binding, guarded
+output path, source/binding/version collection identity, and durable checkpoint
+BEFORE spawning any helper or constructing any SDK/auth object.
+It creates the checkpoint itself on a fresh watch. Parent and worker share
+watch_checkpoint, checking collector/source/binding/kernel identity, exact
+23400-second start/deadline span, poll interval30 and nonnegative integer polls.
+The current wall time cannot precede either the recorded start or last observed
+wall time. Thus a resumed rollback is rejected before launch.
+Parent timeout is min(23400, remaining durable deadline). It recomputes the
+remaining time immediately before subprocess dispatch to include parent setup.
+An expired deadline returns timeout/error4 and does NOT spawn a helper or SDK.
+On hard helper timeout it preserves the original deadline, marks the durable
+checkpoint timed out and returns the actual invocation's remaining-time cap.
+The same-script helper is still hidden on Windows and read-only; a hanging
+SDK/socket cannot obtain a new full23400s allocation on resume.
+The worker also checks an expired durable checkpoint before SDK construction.
+Existing completed watch collection remains subject to that same watch budget;
+Root can use explicit collect separately if inspecting an already-finished run.
+
+NPY SHAPE FIX
+After bounded literal header parsing, shape must be an actual tuple of length2,
+and every dimension must have type int (not float/bool), before exact comparison
+to(19858,10). Existing little-endian int32/C-order/exact byte length/index range/
+ten-distinct-per-row and trainer-export raw SHA checks are unchanged.
+Tests reject float first dimension, float second dimension and list shape.
+
+EXECUTED VALIDATION
+System Python3.12 -B collect_colbert_train_v2.py self-test
+Result self_test_passed=true, checks81, actual_data_used/network_used/gpu_used=false.
+All original61 V1 behaviors plus meaningful new parent/shape cases are exercised.
+Parent runner is mocked; no real helper process, SDK import/auth, remote call,
+download, watch, sleep, supplied data/NPZ/outputs/model/GPU or Git action occurred.
+Fixtures are synthetic JSON, stdlib-created NPY bytes, fake SDK and virtual clock.
+
+NEW SPECIFIC TEST EVIDENCE
+- Fresh parent creates binding/source-pinned checkpoint before mocked helper.
+- Resume with10 seconds left passes timeout10 to a mocked hanging-SDK helper.
+- Timeout advances only the virtual clock; original durable deadline unchanged,
+  timed-out state retained. A subsequent expired resume launches no helper.
+- Wrong raw binding pin, wrong checkpoint binding/source/kernel identity,
+  altered total deadline span, clock before start and clock before last observed
+  time all reject before helper dispatch.
+- Shared checkpoint poll_seconds validation is exercised by prior resume tests.
+- Malformed NPY float/list dimensions reject; actual integer-shape fixture passes.
+Source hashes for V1 and V2 were recorded after tests; V1 remains unchanged.
+
+UNCHANGED CONTRACT
+See PM_COLBERT_TRAIN_COLLECTOR_DELIVERY.txt for full source/proof/output contract.
+Exact scientific pins remain trainer43f47c48c693d2d8666607bfb954efa6a4c0c31df3740998fd0e222237427492,
+core d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003,
+preparer52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f,
+plan8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5.
+No latest shortcut: approved binding's exact positive version, typed output
+listing page20. Numeric terminal JSON only; accepted-only bounded test indices.
+Large model/catalog bytes never downloaded; only declared export records and
+listing presence checked, not a claim of actual large-blob hash verification.
+COMPLETE still requires resource/selection/oneDEV/conditionalTEST consistency;
+ERROR remains diagnostic with accepted=null, never completed_negative.
+Atomic no-overwrite files and final-receipt byte-hash-bound reuse unchanged.
+No IDs/text/raw logs/URLs/credentials/CSV/public submission or course report.
+
+ROOT CLI (NOT EXECUTED)
+ python -B collect_colbert_train_v2.py collect
+  --binding output/kaggle_20261123/colbert_train_run_receipt.json
+  --expected-binding-sha ACTUAL_RAW_BINDING_SHA
+  --output-dir output/kaggle_20261123/colbert_train_collected_v2
+Use watch with the same arguments for30-second polling and the durable hard cap.
+Collection identity includes the V2 source hash. A directory already bound to
+V1 source is intentionally rejected; choose a fresh V2 output directory.
+Do not invoke until independent V2 review and actual run-binding approval.

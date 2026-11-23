@@ -52,11 +52,14 @@ passed source review (preparation117/training49/packaging81 synthetic checks).
 Actual private preparation and the trainer's native input loader passed:
 14400 training queries and 1600 product-disjoint internal validation queries.
 Kernel `pure30101/data304-colbert-train-20261123/2` was launched by the official
-CLI/API at 11:57 KST and was QUEUED at the subsequent check. It has a six-hour
+CLI/API at 11:57 KST and became RUNNING by the 12:04 KST check. It has a six-hour
 outer limit; the child verifies two T4 GPUs and fresh resource feasibility before
 quality evaluation. Only the internally selected checkpoint gets one original
 dev2000 comparison; test inference and selected exports require standalone dev
-Recall@10 strictly above0.7465. No new quality result or CSV is available yet.
+Recall@10 strictly above0.7465. The independently reviewed V2 read-only collector
+is actively watching this exact version, with a 6.5-hour observer limit and
+conditional prediction-index collection. Large model/catalog artifacts are not
+downloaded automatically. No new quality result or CSV is available yet.
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent

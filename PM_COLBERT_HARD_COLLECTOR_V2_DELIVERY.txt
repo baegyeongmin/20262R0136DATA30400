@@ -1,0 +1,84 @@
+COLBERT HARD COLLECTOR V2 - PER-ITERATION CLOCK GUARD DELIVERY
+Status: SOURCE READY, owner-frozen, awaiting independent exact-delta review.
+
+SOURCE
+collect_colbert_hard_v2.py, 58,190 bytes
+SHA25623f4797592e3ee6509c07f9d0b08e2a651cfce4ab3d2cfc4985c71781139b38d
+Parent collect_colbert_hard_v1.py remains EXACT54,947 bytes and
+SHA256c7438f0d3e341cf2d74f8925225616bd6a96defeb54f10cf2c9b8f6ac73681b6.
+No scientific source, hard/base/data plan, ABI, preparer, packager, stage,
+controller or any old collector file was edited.
+
+CONCRETE REVIEW FINDING
+V1 validated wall-clock order only on watch entry. During the watch loop a
+backward wall-clock jump could occur while its monotonic budget still advanced.
+The next status could then be collected and last_unix overwritten with a value
+before the recorded start. Monotonic/parent hard caps still bounded duration,
+but this violated the declared fail-closed clock-checkpoint invariant.
+Root explicitly authorized sibling V2, preserving V1 as the reviewed baseline.
+
+SMALL OPERATIONAL DELTA
+watch defines progress(), checking current finite wall time against ALL THREE:
+recorded watch start, previous durable last_unix and the most recently observed
+in-process wall time. Time cannot move backwards even between durable writes.
+Every loop checks before another status operation/state write. Blocking status
+responses and transient-error paths are checked again before last_unix changes.
+Terminal collection is checked before and after the call. Completed-receipt
+resume goes through the same checks.
+collect_bound gains an optional guard callback. Normal explicit collect leaves
+it unset and retains V1 semantics. Watch passes progress; checks occur around
+status/list/download transitions and before publishing each JSON/index/receipt.
+Therefore a rollback during a blocking SDK/download operation is detected before
+that operation's bytes are published. Final receipt publication is checked too.
+Budget-aware progress also enforces the already-declared durable/monotonic cap.
+Existing parent min(30600, durable time remaining) hard timeout is unchanged.
+No scientific receipt/resource/selection/NPY/binding/protocol validator changed.
+
+EXECUTED VALIDATION
+System Python3.12 -B collect_colbert_hard_v2.py self-test
+self_test_passed=true, checks111, actual_data_used/network_used/gpu_used=false.
+All prior105 source-only synthetic contract checks carry over;6 new checks
+exercise three rollback scenarios and their publication/call/state assertions.
+No real SDK import/auth, remote/API/network, provided data/NPZ/IDs/assets/model,
+actual binding/output, helper process/watch/sleep, GPU, Git, CSV or submission.
+All bytes, fake SDK results and clocks are fabricated in temporary test folders.
+
+NEW MEANINGFUL MOCK EVIDENCE
+1. Start1000, first statusRUNNING; sleep advances MONOTONIC by30 but moves wall
+   to999. The next iteration raises before a second status/list/download. The
+   durable last_unix stays1000 and no collection receipt is created.
+2. A blocking first status response moves wall to999 and returnsERROR. The
+   post-status check rejects before any last_unix overwrite or output listing/
+   download/collection. No terminal receipt is created.
+3. A blocking first numeric JSON download moves wall to999. The collection
+   guard rejects after the read and before any JSON/index/receipt publication.
+   Only pre-existing collection identity/watch metadata remain; no result bytes
+   or terminal outcome are published.
+These tests use a distinct advancing monotonic clock, so rejection is actually
+the wall-order guard and cannot be explained by the monotonic clock going back.
+V1/V2 hashes were recorded after testing; V1 remains unchanged.
+
+UNCHANGED INDEPENDENT PROTOCOL CONTRACT
+See PM_COLBERT_HARD_COLLECTOR_DELIVERY.txt for the full105-check contract.
+Exact six-source approved raw binding, static core/preparer/base/data-plan/hard-
+plan pins, original prepared58dd, private dataset13592235/v1, typed exact version/
+page20, warm1800/hard7200/one mining round12+14388, resource formulas, three
+internal checkpoint selection, one originalDEV2000 strict>.7465 and conditional
+TEST checks are identical. Completed negative still ALWAYS collects DEV top200;
+accepted adds TEST top10. Selected model records/listing only, never its bytes;
+no catalog vectors/masks, input arrays, IDs/text/raw logs or CSV/submission.
+Strict stdlib NPY validation and atomic receipt-hash-bound reuse remain intact.
+ERROR remains diagnostic accepted=null, never a false completed_negative.
+30600s durable watch cap,30s polls and expired/no-helper behavior unchanged.
+Use explicit collect to revalidate a completed result after watch deadline.
+
+ROOT CLI (NOT EXECUTED)
+ python -B collect_colbert_hard_v2.py collect
+  --binding APPROVED_HARD_RUN_BINDING.json
+  --expected-binding-sha ACTUAL_RAW_BINDING_SHA
+  --output-dir output/kaggle_20261123/colbert_hard_collected_v2
+Use watch with the same flags for guarded polling. Collection identity binds
+this V2 raw source hash; choose a NEW output folder if V1 bound an older folder.
+Root still needs independent V2 review, final trainer/protocol/source closure,
+signed run binding and actual execution gates before adopting this watcher.
+No final course report was written or changed.

@@ -63,9 +63,18 @@ and collected numeric proofs only; it is no longer an active watcher. The public
 best remains0.76795. A new own-model hard-negative trial is implemented and in
 independent source review: replay the warmup, mine only FIT-training neighbours
 from its independent full-catalog index, then run two fixed hard-negative epochs.
-It reuses the same sealed private inputs without relabeling or a new upload. No
-new GPU trial has been launched at this snapshot. The fixed protocol is in
-`GPU_COLBERT_HARD_V1_PLAN.json`.
+It reuses the same sealed private inputs without relabeling or a new upload.
+The first hard-negative job reached its prequality warmup gate but rejected a
+forecast dominated by a one-time startup step:2.343s versus subsequent0.456s and
+0.355s. No model quality was evaluated. A separate V2 resource protocol retains
+all six scheduled initial attempts and forecasts from the maximum duration of
+attempts4-6, charging startup only once. Training arithmetic, total attempts,
+data, quality criteria and the eight-hour cap stay fixed. The reviewed V2
+`pure30101/data304-colbert-hard2-20261123/2` was actually launched at13:34 KST and
+remains RUNNING at the13:40 check, with exact private server source/input closure
+verified. Its reviewed V3 result observer is active; no new quality result,
+candidate CSV or public submission is available yet. Protocols are recorded
+in `GPU_COLBERT_HARD_V1_PLAN.json` and `GPU_COLBERT_HARD_V2_PLAN.json`.
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent

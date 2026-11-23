@@ -1,0 +1,131 @@
+COLBERT HARD V1 PACKAGER -- SOURCE/SYNTHETIC READY
+Owned only prepare_colbert_hard_kaggle_v1.py and this delivery note.
+Source38,732 B; SHA256
+92065e50253f28ca9e8294a0a6c2b8397b474f93866f584e066fdf685725e087.
+No actual prepared/archive/NPZ/data/model assets, auth/network/API, stage/upload,
+GPU/quality/job, cleanup, Git or course report. Frozen parent277740 unchanged.
+
+EXECUTED TESTS
+ python -B prepare_colbert_hard_kaggle_v1.py self-test
+77 PASS, stdlib/fabricated fixtures/mocked runtime only. Test archive constructor
+exists only inside self_test; stage has NO ZIP creation/copy operation.
+Additional12 code-only checks PASS against actual hard plan/ABI and existing FOUR
+frozen source/parent-plan raw hashes. No private prepared manifest/archive read.
+
+ROOT-ONLY FUTURE STAGE (one logical invocation, NOT executed)
+ python -B prepare_colbert_hard_kaggle_v1.py stage
+  --core gpu_colbert_core.py
+  --expected-core-sha d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+  --preparer prepare_colbert_train_v1.py
+  --expected-preparer-sha 52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f
+  --base gpu_colbert_train_v1.py
+  --expected-base-sha 43f47c48c693d2d8666607bfb954efa6a4c0c31df3740998fd0e222237427492
+  --data-plan GPU_COLBERT_TRAIN_V1_PLAN.json
+  --expected-data-plan-sha 8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5
+  --trainer gpu_colbert_hard_v1.py --expected-trainer-sha PM_FINAL_APPROVED_SHA
+  --plan GPU_COLBERT_HARD_V1_PLAN.json
+  --expected-plan-sha fd49ccafefa731e73957f0061c638466d0c1c949b9d1507ae405aed754235b38
+  --public-metadata output/kaggle_20261123/colbert_public_metadata/colbert_public_manifest.json
+  --expected-public-metadata-sha 62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8
+  --prepared-dir EXISTING_PM_VALIDATED_58DD_DIRECTORY
+  --expected-prepared-sha 58ddb220d881f4612ca77a632c33808661246a1edb08ae1f49eec9a8b9064014
+  --archive output/kaggle_20261123/colbert_train_stage_v1/dataset/colbert_train_payload.zip
+  --expected-archive-sha 6220b4d3f11d69454023f2323c5fe8f11e2222f39533d0e9ef23c642d700ccfc
+  --output-dir NEW_HARD_STAGE_DIRECTORY
+New trainer SHA remains a mandatory caller pin, not a guessed source hash.
+First FOUR source pins, new hard plan, parent data plan, prepared58dd and public62f
+are additionally fixed in the utility; science/data roles cannot be interchanged.
+Existing archive SHA above is from the prior numeric bootstrap proof; Root must
+independently approve its actual local/server bytes before using that invocation.
+
+OUTPUT / SOURCE ORDER
+ NEW_HARD_STAGE/kernel/kaggle_colbert_hard.py
+ NEW_HARD_STAGE/kernel/kernel-metadata.json
+ NEW_HARD_STAGE/staging_receipt.json
+No dataset directory/metadata, archive copy, new ZIP or upload command is produced.
+New destination required, exclusive publication, conflicting paths fail closed.
+Ordered SIX embedded/restored exact-byte files follow COLBERT_HARD_V1_ABI.json:
+ gpu_colbert_core.py; prepare_colbert_train_v1.py; gpu_colbert_train_v1.py;
+ GPU_COLBERT_TRAIN_V1_PLAN.json; gpu_colbert_hard_v1.py;
+ GPU_COLBERT_HARD_V1_PLAN.json.
+Only those source/plan bytes and the small public HASH manifest are embedded.
+No prepared tokens/labels/arrays enter notebook source or process logs.
+
+All source bytes are raw-SHA checked and Python sources AST parsed before stage.
+wrapper_bytes canonicalizes SOURCE_NAMES order, PAYLOAD_NAMES order and nested
+SHA/size field order internally. Reversed source mappings and JSON-sorted payload
+records reproduce identical wrapper bytes. The actual V1 fit/dev repr-order bug
+cannot recur through a staging receipt roundtrip. Exact UTF8/LF payload roundtrip
+tested for all six distinct roles, including DIFFERENT parent/new plan digests.
+
+EXACT PRIVATE INPUT REUSE
+Private dataset ref pure30101/data304-colbert-train-inputs-20261123, declared
+id13592235/version1. It is the sole kernel input. Kernel ref is NEW private
+pure30101/data304-colbert-hard-20261123, Python script/GPU/internet true, TPU false;
+all competition/kernel/model source lists empty. PM requests exactly two T4s.
+
+Prepared directory remains exactly colbert_train_prepared.json,tokens_catalog.npz,
+tokens_fit.npz,tokens_dev.npz,tokens_test.npz. Manifest rawSHA must remain58dd;
+schema/fingerprint/flags/counts/packing/model/inputs/order/split/tokenizer/file
+records validated as opaque metadata. Its source is frozen preparer52aed, cored994,
+and PLAN RECORD IS PARENT8c1b, never newfd49. The adapter rejects a re-sealed
+manifest replacing its parent plan record with the hard science plan. No relabel,
+resplit, tokenizer change or NPZ decoding. Semantic arrays remain the frozen
+preparer loader's separate PM acceptance responsibility.
+
+Archive path must retain colbert_train_payload.zip basename and caller-approved
+raw SHA. Safe ZIP inspection checks exact five regular files, sizes/hashes,
+aggregate<=256MiB, no duplicates/nesting/traversal/symlink/encryption/extras.
+All archive/private bytes are opaque; no arrays or vocabulary interpreted.
+Source/payload/archive snapshots are rechecked before final stage publication.
+Stage receipt records existing_archive_reused=true; archive_created/archive_copied/
+dataset_directory_created=false. Runtime discovers the same original ZIP or a
+unique exact autoextracted five-file form; duplicates/symlinks/extras fail.
+
+RUNTIME (NOT EXECUTED)
+Exact six sources restored adjacent under /kaggle/working/colbert_hard_code.
+Opaque prepared files materialize only under/tmp/colbert_hard_prepared.
+Same ColBERT model revisionc1e84128e85ef755c096a95bdb06b47793b13acf; exactly seven
+allowed PUBLIC assets/config/tokenizer/artifact/vocab/safetensors; every size/SHA
+verified. Weights438349816B/SHA3f58890b...37e9017 fixed. No bin/onnx acquired.
+Hub cache and REGULAR model files stay under/tmp, outside working outputs.
+Same four package pins installed only if needed, same Python, no torch reinstall.
+CUBLAS=:4096:8 before setup-worker dispatch and torchrun. Child owns math policy.
+
+ SAME_PYTHON -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node=2
+  /kaggle/working/colbert_hard_code/gpu_colbert_hard_v1.py run
+  --input-dir /tmp/colbert_hard_prepared --prepared-sha 58dd...
+  --model-dir /tmp/colbert_cache --run-dir /kaggle/working/colbert_hard_run
+  --core-sha d994... --preparer-sha 52aed... --base-sha 43f...
+  --data-plan ADJACENT_GPU_COLBERT_TRAIN_V1_PLAN.json --data-plan-sha 8c1b...
+  --plan ADJACENT_GPU_COLBERT_HARD_V1_PLAN.json --plan-sha fd49...
+  --max-seconds 28200
+Above abbreviated flags are explanatory; actual wrapper passes each flag/value
+as separate exact argv entries. Bootstrap source is the executable specification.
+Setup570 + child28200 + shutdown30 <= outer28800. PM separately sets28800s cap.
+Worker/torchrun process groups receive TERM/KILL/wait on timeout/interruption.
+Raw child/pip/hub stdout/stderr suppressed; numeric status and metadata-only error
+type/code/stage/frame proofs, no exception strings/private values. Child receives
+HF offline variables after public setup; no source imports legacy runtime modules.
+
+COLLECTOR HANDSHAKE -- EXACT BOOTSTRAP FIELDS
+colbert_hard_bootstrap_receipt.json, version1:
+ source_sha256:{SIX exact filename:rawSHA}; public_metadata_sha256:62f;
+ prepared_sha256:58dd; archive_sha256:APPROVED_EXISTING_ARCHIVE_SHA;
+ data_plan_sha256:8c1b; science_plan_sha256:fd49;
+ assets:{seven name:{sha256,size}}; setup_seconds:finite;
+ child_max_seconds28200; outer_max_seconds28800; setup_max_seconds570;
+ shutdown_reserve_seconds30; world_size2; quality_evaluated_by_bootstrap:false;
+ dataset:{ref:existingtrainref,id:13592235,version:1,
+          privacy_and_remote_content_checked_by_bootstrap:false}.
+Error filename colbert_hard_bootstrap_error.json. Collector owner informed.
+These dataset values are declared expectations, not a claim of server verification.
+Actual dataset privacy/current version/content and exact server wrapper/one-input
+identity remain mandatory Root launch-binding gates. No dataset API in packager.
+
+REMAINING PM GATES
+Independent source review and final trainer hash; exact reused private bytes/
+loader proof; signed execution declaration; server private13592235/v1 and matching
+content; reviewed wrapper/kernel; fresh unpaid unreserved quota>=8.25h/reserved0;
+one authorized CLI run. No actual stage/upload/model/data/API/GPU here and no
+quality/target0.9 claim. Existing public0.76795 remains the verified result.

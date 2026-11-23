@@ -1,0 +1,147 @@
+COLBERT OWN HARD-NEGATIVE V1 — SOURCE DELIVERY, NOT EXECUTION
+
+OWNER-FROZEN gpu_colbert_hard_v1.py
+SHA256 eaac296f02b20e46c825c9cb73bf90b7e05999405cdd3767902b6a8a3873dada
+45967 bytes. No further edits planned except a concrete review finding.
+Plan fd49ccafefa731e73957f0061c638466d0c1c949b9d1507ae405aed754235b38
+Data parent8c1b / prepared58ddb220 / preparer52aedcfa retained without relabel.
+Frozen core d994 and base trainer43f remain byte-identical.
+
+SYNTHETIC VALIDATION
+.venv/Scripts/python.exe -B gpu_colbert_hard_v1.py self-test
+44 NEW synthetic checks PASS +49 pinnedbase checks PASS (93total).
+No actual provided NPZ/rows/text/token arrays, private results, model/tokenizer
+assets, network/API, GPU, acquisition/preparation or real training were used.
+Base tests cover both-side gradients/nativeFP32 andFP16 exact-score parity,
+native attention forwarding, mutable catalog collective buffers, fixed math
+SDPA and local/remote nonfinite GradScaler state transitions. New tests cover:
+- hardepoch permutations44/45, sorted FIT-position offset draws46/47 and
+  original-FIT random draws48/49 with own-gold replacement only;
+- top65 own-gold exclusion ->64 distinct negatives including gold-absent case;
+- segmented immutable first12 pools, remaining-only merge, heldout rows stay
+  unfilled, and attempted overwrite/remine rejection;
+- <=12 candidate deduplication and matching-product positive loss;
+- actual warm_replay wrapper using fabricated helper outputs, proving warm
+  resource override restored on BOTH success and failure;
+- exact warm gate and full hard formula, insufficient-budget rejection;
+- continuous7200-step10%warmup/decay schedule across epoch boundary;
+- real CPU optimizer/GradScaler state, weight/mode and Torch RNG restoration
+  through a mocked mining action that changes mode/weights and consumes RNG,
+  including exceptional callback restoration;
+- earliest3checkpoint ties, nonfinite quality rejection, unique/ranged int32
+  rankings, ALWAYS model+DEV versus accepted-only TEST export sets;
+- hardfd49 vs data8c1b adapter routing without mutating caller args;
+- requiredCLI, forbidden network imports, no base.run call, frozen raw pins.
+
+STABLE PUBLIC ADAPTER
+load_sections(preparer,args,sections,base=None)
+Root can use this for private actual-byte acceptance. It imports pinnedbase
+if none supplied; data_arguments(args) copies all args and maps plan/plan_sha
+to args.data_plan/args.data_plan_sha. Thus frozenpreparer validates parent8c1b,
+while hard plan_check independently validates fd49 and six source/data pins.
+sections defaults are explicit; runtime starts ONLY catalog/FIT. DEV and TEST
+are requested later by protocol gates. No raw source paths are dereferenced
+by prepared loader. CLI full Namespace is suitable for Root acceptance.
+
+RUNTIME FLOW
+1. Validate hard/data rawplans, exact prepared/source identity, twoT4/free
+   resources, CUBLAS4096, strict deterministic algorithms and fixed math-only
+   SDPA BEFORE profile/training. SetTorch/NumPy seeds42. Revalidate original
+   FIT product split, train14400/validation1600, warm1800/hard3600x2 schedules.
+2. Exact pinnedbase warm train_epoch only, NEVER base.run/quality. Temporary
+   base.resource_estimate=warm_resource in try/finally, always restored.
+   PhaseClock caps model load+warm training at3600s AND total remaining.
+   After3 scheduled attempts, base performs globallyMIN remaining gate:
+   1.5*1797*maxrankstep+120. Retain initialsteps. Default base AMPscale65536.
+   Final warm applied>0/skips<=25%; copy numeric history/resource into the
+   new warmup_history.json. Base intermediate files stay under own/tmp cache.
+3. Snapshot exact warm weights on CPU; build actual50000document native index
+   with ordinary mutable/no_grad NCCL buffers. Fresh rates use only first32
+   SORTED FIT-TRAIN rows (no validation/DEV/TEST), warmup+3 timed searches,
+   repeated-score hashes, slower of fixedparent/fresh rate. Cache warm index
+   ONLY own/tmp and record initial write/wait seconds. Pool mining retrieves
+   exact65 with stable ascendingcatalog tie break; exclude own correct product
+   only, retain64. Mine only first12 from first3 hard global batches now.
+4. Free GPU index before hard3. New DDP Pair perrank2, <=12docs; fresh AdamW
+   LR2e-5/weightdecay.01 and hard GradScaler4096. Pinnedbase native differentiable
+   score/multi-positive loss, synchronized finite checks/backoff. Record all
+   first3 max-rank times; globallyMIN totalremaining full28200s gate BEFORE
+   remaining mining/ANY quality. Exact plan formula includes7197hardattempts,
+   remaining14388 mining, all3validation+DEV+conditionalTEST,3catalog encodes,
+   factor1.5 and reserve1800. At least1applied hard profile step required.
+5. Keep hard3 optimizer/scaler objects alive, clear transient gradients, save
+   hard3 weights+CPU/CUDA TorchRNG. Temporarily load warmweights in eval,
+   read SAME warmindex from/tmp, mine remaining14388 ONLY. Restore hard3
+   weights/mode/RNG in finally; verify optimizer/scaler object/state signatures
+   unchanged. Never reset optimizer/scaler or remine first12; assert their
+   pool hash unchanged. Merge in original sorted FIT-TRAIN order, validation
+   rows remain unfilled. No heldout-gold filtering or ownmodel mining refresh.
+6. Resume hard step4;7200 total attempts, continuousLR schedule, epoch1seed44/
+   draws46/random48, epoch2seed45/draws47/random49. Capture CPU hard1/hard2
+   snapshots; no optimizer/resume/all-epoch checkpoint output. Complete BOTH
+   epochs and applied>0/skips<=25% before ANY quality.
+7. Evaluate matching warm/hard1/hard2 encoder+truecatalog index, internal1600
+   R1/R10/R200, earliest strictmax. Warm/tmp cache reused, hard1 cached/tmp,
+   hard2 retainedGPU; selected matching model/index restored. Only selected
+   model decodes originalDEV2000 ONCE. Strict standaloneR10>.7465 alone opens
+   TEST19858 once. No fusion/grid/publicscore tuning or audit.
+8. NEW output policy after completed quality ALWAYS writes exactly one selected
+   encoder and DEVtop200 catalog indices, including negative DEV decisions.
+   accepted remainsfalse on negative; TEST stays unopened. Accepted adds
+   TESTtop10 only. No2.3GBcatalogvector/mask export, CSV or public submission.
+
+CLI
+torchrun --standalone --nnodes=1 --nproc_per_node=2 gpu_colbert_hard_v1.py run
+ --input-dir P --prepared-sha 58dd... --model-dir M --run-dir R
+ --core-sha d994... --preparer-sha 52aed... --base-sha 43f...
+ --data-plan GPU_COLBERT_TRAIN_V1_PLAN.json --data-plan-sha 8c1b...
+ --plan GPU_COLBERT_HARD_V1_PLAN.json --plan-sha fd49... --max-seconds 28200
+Six adjacent sources follow COLBERT_HARD_V1_ABI.json order; no other project
+module/data source or network dependency. Torch is never installed by worker.
+
+RECEIPT CONTRACT (communicated with collector owner; actual draft reviewed)
+ALL8 receipts: version1,trainer/core/preparer/base/data_plan/plan/prepared/order
+rawSHAs; attention_backend fixed_math_only_SDPA_before_fresh_profile_and_training;
+audit_usedFalse,old_scores_usedFalse,selection_biased_devTrue.
+- attempt: originalsplit,quality_evaluatedFalse,dev_openedFalse,test_openedFalse.
+- warmup_history: phasewarmup,1800scheduled,attempted/applied/skipped,history,
+  completedTrue,base_resource_function_restoredTrue,resource warm formula with
+  first_three_step_seconds3,remaining_warmup_attempts1797,phasecap3600/reserve120.
+- resource: kindhard_full_resource_gate,first3times,remaining7197/mining14388,
+  quality26658/review41046counts,parts_seconds{remaining_hard_training,
+  remaining_mining,review_encoding,quality_search,catalog_encoding},rates,
+  measurement{ranks2,fresh/parent/usedrates,warmhash,profileFITTRAIN32,
+  internal_validation_profiledFalse,cachewrite},training_profile_ranks,
+  globallyMINremaining,factor1.5/reserve1800,EXTRAPOLATEDTrue,feasibleTrue,
+  quality_evaluatedFalse,initial_attempts_retainedTrue,warm_state_sha256.
+- mining: rounds1,encoderwarmup,warmhash,pool64,profile12/remaining14388/total14400,
+  own_gold_excludedTrue,internal_validation/dev/test_minedFalse,
+  profile_pools_unchangedTrue,optimizer_scaler_rng_restoredTrue,poolsha,completed.
+- train_history: phasehard,scheduled7200/counters,history,epochs2,initialscale4096,
+  epoch_stats listhard1/hard2 each attempted3600 with applied/skipped sums.
+- selection: history labels warmup/hard1/hard2 each queries1600/R1/R10/R200/
+  state_sha256,selected_checkpoint string,full_catalog_encodedTrue,train{
+  warmup:{scheduled1800/counters/first3times},hard:{scheduled7200/counters}}.
+- dev_decision: selected_checkpoint,DEVqueries2000/R1/R10/R200,baseline.7465,
+  strictaccepted,dev_passes1,test_openedFalse,selection-bias warning.
+- completion: accepted/selected_checkpoint/dev/train,test_opened=accepted,
+  test_encoded_passes=intaccepted,exports{name:{size,sha256}},quality_completeTrue,
+  csv_createdFalse,public_submissionFalse,elapsedseconds. Export set ALWAYS
+  selected_encoder.pt +dev_top200.npy int32[2000,200]; acceptedadds
+  test_top10.npy int32[19858,10]. NoIDs/text/labels/scores.
+selected_encoder.pt is plain200-entry CPU encoder.state_dict. Replay by
+core.load_encoder(publicsnapshot,device), then torch.load(weights_only=True)
+and model.load_state_dict(...,strict=True). Completion binds the selected hash.
+Failure emits refusal/interrupted with numeric code/type/stage/safe frame
+filenames and availableidentity, never raw exception content. A failed job
+is NOT completednegative. Temporary indices/numericintermediates deleted
+only under guarded task-created/tmp/colbert_hard_v1_* path.
+
+ROOT REMAINING GATES
+Independent exactsource/protocol/native/helper review, actual SAME private
+bytes+publicadapter acceptance, signed execution declaration, fresh8.25hfree/
+zerootherreserved/paidFalse, exactserver/source/oneprivateinput/version checks.
+No realdata/model/GPU validation or actual quality has occurred in this owner
+task. NativeT4 backward, warm replay equivalence, mining/restoration and final
+quality require the eventual bounded actualrun. No implementation elsewhere,
+service write/Git operation, reprepare/relabel, or final course report here.

@@ -1,0 +1,25 @@
+HARD V2 PACKAGER -- ROOT INDEPENDENT DELTA REVIEW
+VERDICT: READY. No unresolved package-source blocker.
+Reviewed prepare_colbert_hard_kaggle_v2.py
+SHA256 a5e2fd13ee99eae6e7730f243f930c5fc0f36bb70cc919970a167d144e56c85e
+38757 bytes. Root independently ran77 fabricated stdlib self-tests: PASS.
+
+Root raw-byte reverse proof: replacing the approved new trainer/plan filenames,
+plan SHA, hard2 kernel/title/entrypoint and V2 explanatory docstring yields EXACT
+parent92065e50253f28ca9e8294a0a6c2b8397b474f93866f584e066fdf685725e087.
+There are no other byte differences. The independently reviewed parent77+46
+source/opaque ZIP/privacy/CLI/helper/time/native-portability tests therefore carry.
+No implementation/validator/runtime budget/model/library/data-source logic changes.
+
+New target is hard2 with source gpu_colbert_hard_v2.py + plan a14083ef...
+Old data-plan8c1b, prepared58dd, private dataset13592235/v1, archive6220b4d3,
+core/preparer/base, seven public assets, outer28800/child28200/setup570/reserve30,
+CUBLAS, regular caches/tmp and no Torch reinstall remain identical.
+Six-source ordering and canonical payload/nested ordering are unchanged.
+Bootstrap names/run-dir remain unchanged in the separate kernel, as documented.
+Output is only kernel+staging_receipt: no reprepare/relabel/reZIP/upload/data copy.
+
+Review used only source, code-contract metadata and fabricated self-tests. No
+actual private prepared/archive/NPZ/arrays/assets, auth/API/network/GPU/stage/job
+was accessed or executed. No provided values were exposed to an LLM.
+Actual future adapter/source/decl/server-private/version/quota gates remain Root's.

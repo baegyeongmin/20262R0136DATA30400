@@ -1,0 +1,113 @@
+COLBERT HARD V1 PACKAGER - INDEPENDENT SOURCE REVIEW
+VERDICT: READY. No blocking packaging, provenance or ABI issue found.
+
+EXACT SOURCE
+prepare_colbert_hard_kaggle_v1.py, 38,732 bytes
+SHA25692065e50253f28ca9e8294a0a6c2b8397b474f93866f584e066fdf685725e087
+Read PM_COLBERT_HARD_PACKAGER_DELIVERY.txt and the complete source.
+Rehashed the reviewed source unchanged after all checks. No source edits.
+
+EXECUTED VALIDATION
+Published stdlib/fabricated self-test:77 PASS.
+Independent stdlib/source/in-memory checks:46 PASS.
+The independent suite used the actual SIX code/plan byte sequences, including
+new frozen trainer eaac296f02b20e46c825c9cb73bf90b7e05999405cdd3767902b6a8a3873dada,
+only as code bytes for compression/hash/AST checks, not imports or model execution.
+The source order matches COLBERT_HARD_V1_ABI.json; all six source pins rechecked.
+Public hashes/metadata adapter fixtures were constructed from source constants;
+no actual public asset/tokenizer/vocabulary/model file was opened.
+No actual private prepared manifest/archive/NPZ/array/IDs/text, existing dataset,
+real stage/API/auth/network/GPU/job/quality/cleanup/Git operation occurred.
+Published tests use fabricated temporary archives/stages and mocked process
+helpers only; the independent suite performed no stage, even a synthetic one.
+
+SCIENCE/DATA ROLE SEPARATION
+The first FOUR source pins are fixed: cored994/preparer52aed/base43f/parentplan8c1b.
+The new hard science plan is separately fixedfd49, original prepared58dd and
+public metadata62f fixed. Stage rejects swapped/incorrect hashes or roles.
+The new trainer hash is an explicit mandatory caller pin, not a guessed value.
+Hard plan lineage requires parent_plan8c1b, originalprepared58dd, unchanged
+preparer, datasetref/id13592235/version1 and reuse_without_relabeling=true.
+The opaque prepared metadata adapter matches frozen preparer52aed's actual
+manifest schema. Crucially, its plan record binds PARENT8c1b, not hardfd49.
+An independently re-sealed manifest substituting fd49 for that parent record
+was rejected. Additional re-sealed mutation cases reject wrong source/core,
+counts/packing/native-attention policy, usage flags, split, order and files.
+No resplit, relabel, new tokenization or private NPZ member decoding is done.
+Native attention/document masks remain opaque byte-identical payloads; their
+actual semantic acceptance belongs to the frozen loader and Root proof.
+
+EXACT SOURCE / RECORD CANONICALIZATION
+Independent generated-wrapper AST decoding reproduced ALL SIX actual source
+byte sequences and their raw hashes under correct role filenames. The parent
+and hard plan hashes remain distinct. Public hash-manifest bytes round-trip.
+Reversing source dictionary order, payload filename order, nested size/SHA field
+order and archive field order generated IDENTICAL wrapper bytes. A JSON-sorted
+payload/archive receipt round-trip also produced identical bytes. SOURCE_NAMES,
+PAYLOAD_NAMES and nested field order are normalized internally, addressing the
+prior repr-order regeneration failure. No special caller insertion order needed.
+CONFIG contains opaque file hashes/sizes and declared dataset context; source
+embedding contains only approved code/plan and public hash-manifest bytes.
+
+EXISTING ARCHIVE REUSE / NO DATASET OUTPUT
+Stage opens the caller-SHA-pinned existing colbert_train_payload.zip READ-ONLY,
+validating its exact five flat regular files, hashes/sizes, aggregate<=256MiB,
+no duplicate/traversal/nested/symlink/encrypted/extra members. It never creates
+or copies an archive, reZIPs inputs or creates dataset metadata/directory.
+The only ZIP constructor exists nested in self_test as a fabricated fixture.
+Independent stage AST inspection found no archive constructor/writer/copy or
+dataset/kernel service mutation. Actual stage writes exactly kernel script,
+kernel metadata and staging receipt; archive/payload/source bytes are rechecked
+before exclusive output publication. Conflicting output/protected paths fail.
+Receipt explicitly marks reused=true and archive_created/archive_copied/
+dataset_directory_created=false. No upload operation exists in this utility.
+
+PRIVACY / DATASET LIMITS
+Kernel is NEW pure30101/data304-colbert-hard-20261123 and explicitly private,
+Python script/GPU/internet true, TPU false. Its sole attachment is existing
+pure30101/data304-colbert-train-inputs-20261123. Competition/kernel/model source
+lists empty. The declared id13592235/version1 values are not a server check:
+privacy_and_remote_content_checked_by_bootstrap=false remains explicit.
+Root MUST verify current remote dataset privacy/version/content and exact
+saved private wrapper/input/accelerator before launch; this review made no
+remote observation. Existing source reference alone does not bind a future
+dataset version, hence the separate Root launch gate remains required.
+
+RUNTIME / OUTPUT / RESOURCE ENVELOPE
+Restores six exact files adjacent under /kaggle/working/colbert_hard_code.
+Opaque prepared data only under/tmp/colbert_hard_prepared; unique pinned ZIP or
+exact autoextracted five-file form. Duplicate/symlink/extra/ambiguous forms fail.
+Exactly seven public assets from pinned model revisionc1e84128 are allowed,
+including438349816-byte safetensors/SHA3f58890b...37e9017, no bin/ONNX.
+HF cache/materialized regular assets stay under/tmp, outside working outputs;
+resolved cache containment and raw size/SHA checked. Four pinned libraries
+install only on mismatch via current Python; no Torch installation/reinstall.
+CUBLAS_WORKSPACE_CONFIG=:4096:8 precedes worker dispatch/CUDA initialization.
+HF offline applies before same-Python two-rank torchrun.
+CLI includes canonical --base-sha43f, --data-plan parentfile/--data-plan-sha8c,
+new --plan/--plan-shafd49, core/preparer/prepared pins and max28200.
+Setup570 + child28200 + shutdown30 = outer28800; remaining setup and
+min(28200,28770-elapsed) guards present. Parent separately supplies external
+28800s Kaggle cap. TERM/KILL/wait process-group cleanup and SIGTERM handling,
+raw child/setup stdout/stderr suppression and sanitized metadata error proofs
+are present; published process tests are mocked, not actual launches.
+
+COLLECTOR HANDSHAKE
+Bootstrap filenames colbert_hard_bootstrap_receipt.json/error.json.
+Receipt source_sha256 has six hashes; originalprepared58dd/public62f/archive
+SHA plus data_plan8c and science_planfd49, exact assets7, setup seconds,
+28200/28800/570/30/world2, declared dataset context and
+quality_evaluated_by_bootstrap=false. This agrees with the new hard collector
+contract. Bootstrap does not falsely claim a successful trainer evaluated no
+quality. Child receipts own warmup/mining/training/selection/DEV/TEST outcomes.
+No model-quality/.9 claim, CSV/submission or final course report is generated.
+
+REMAINING ROOT GATES
+Independent hard trainer/native/protocol review and final approved raw SHA,
+unchanged real58dd loader acceptance, approved existing archive/local-server
+bytes, separate signed declaration, actual private stage/server source closure,
+dataset13592235/v1 privacy and matching content, free quota>=8.25h/reserved0/
+paidfalse, exact two-T4 configuration and one new CLI run with28800s external cap.
+This review establishes source packaging correctness; it does not establish
+actual private content availability, current quota, model runtime or score.
+Only this new internal review note was written by the reviewer.

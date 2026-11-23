@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "signed_by": "PM",
+  "execution_authorized": true,
+  "scope": "ONE private own-model hard-negative trial after actual reused-input adapter acceptance, exact server source/privacy/version checks and fresh free-quota gate. No new dataset/upload/relabeling.",
+  "plan_sha256": "fd49ccafefa731e73957f0061c638466d0c1c949b9d1507ae405aed754235b38",
+  "prepared_sha256": "58ddb220d881f4612ca77a632c33808661246a1edb08ae1f49eec9a8b9064014",
+  "public_metadata_sha256": "62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8",
+  "source_sha256": {
+    "gpu_colbert_core.py": "d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003",
+    "prepare_colbert_train_v1.py": "52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f",
+    "gpu_colbert_train_v1.py": "43f47c48c693d2d8666607bfb954efa6a4c0c31df3740998fd0e222237427492",
+    "GPU_COLBERT_TRAIN_V1_PLAN.json": "8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5",
+    "gpu_colbert_hard_v1.py": "eaac296f02b20e46c825c9cb73bf90b7e05999405cdd3767902b6a8a3873dada",
+    "GPU_COLBERT_HARD_V1_PLAN.json": "fd49ccafefa731e73957f0061c638466d0c1c949b9d1507ae405aed754235b38"
+  },
+  "packager_sha256": "92065e50253f28ca9e8294a0a6c2b8397b474f93866f584e066fdf685725e087",
+  "reviews": {
+    "PM_COLBERT_HARD_TRAIN_REVIEW.txt": "8a31b7248ea625f21c02d7eced4fe3f05e7eced74195fc88e7c06af08e969973",
+    "PM_COLBERT_HARD_PACKAGER_REVIEW.txt": "385a8704c654ec0f32711a15cfc3a109e6edce579ed35d75c8d5783291aff7ee",
+    "PM_COLBERT_TRAIN_PREPARE_REVIEW.txt": "ffa7a3282370404d2dce0bbeefcc6b9211afcd84ba5565588ecb7c3f8633f757"
+  },
+  "root_tests": {"new_trainer": 44, "pinned_base": 49, "packager": 77},
+  "independent_extra_checks": {"trainer": 21, "packager": 46},
+  "archive": {"sha256": "6220b4d3f11d69454023f2323c5fe8f11e2222f39533d0e9ef23c642d700ccfc", "size": 35668614},
+  "kernel": "pure30101/data304-colbert-hard-20261123",
+  "dataset": "pure30101/data304-colbert-train-inputs-20261123",
+  "dataset_id": 13592235,
+  "dataset_version": 1,
+  "private_required": true,
+  "paid": false,
+  "minimum_unreserved_free_hours": 8.25,
+  "other_reserved_hours_required": 0,
+  "outer_seconds": 28800,
+  "child_seconds": 28200,
+  "quality_protocol": "Fixed1800warmup, one ownwarm64-neighbour FITTRAIN14400 mining round segmented12/14388 around3applied-profile attempts/resourcegate, fixed7200hard attempts, three fixed internal checkpoints then onlyselected originalDEV once. No audit/old trained scores/candidates/teacher/DEV parameter grid/public-score tuning.",
+  "export_policy": "After completed quality retain exactlyone internallyselected model and unlabeled DEV top200 for future independently declared science even when accepted=false. TEST only if strict standalone originalDEV Recall@10>0.7465. No catalogvector export, optimizer/resume/all-checkpoint outputs, workerCSV or workerpublicsubmission.",
+  "collector_activation": "Separate read-only observer may be activated only after its exact-source review; scientific GPU launch does not depend on the observer implementation. No actualprovidedtext/tokens/IDs/labels may be shown to an LLM.",
+  "audit_used": false,
+  "public_submission_by_worker_authorized": false,
+  "final_course_report_authorized": false,
+  "interpretation": "Activates unchanged source-only planfd49 after source acceptance; runtime warm/full gates still determine resource feasibility before any quality. No quality or0.9 claim. Original best0.76795 CSV stays preserved. Capture actual SDK version/identity rather than assumingv2."
+}

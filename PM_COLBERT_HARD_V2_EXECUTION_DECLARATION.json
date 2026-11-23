@@ -1,0 +1,73 @@
+{
+  "archive": {
+    "sha256": "6220b4d3f11d69454023f2323c5fe8f11e2222f39533d0e9ef23c642d700ccfc",
+    "size": 35668614
+  },
+  "audit_used": false,
+  "child_seconds": 28200,
+  "collector_activation": "Separate read-only observer may be activated only after its exact-source review; scientific GPU launch does not depend on the observer implementation. No actualprovidedtext/tokens/IDs/labels may be shown to an LLM.",
+  "dataset": "pure30101/data304-colbert-train-inputs-20261123",
+  "dataset_id": 13592235,
+  "dataset_version": 1,
+  "execution_authorized": true,
+  "export_policy": "After completed quality retain exactlyone internallyselected model and unlabeled DEV top200 for future independently declared science even when accepted=false. TEST only if strict standalone originalDEV Recall@10>0.7465. No catalogvector export, optimizer/resume/all-checkpoint outputs, workerCSV or workerpublicsubmission.",
+  "final_course_report_authorized": false,
+  "independent_extra_checks": {
+    "packager_exact_reverse_identity": true,
+    "trainer_ast": 24,
+    "trainer_continuous_parity": 31,
+    "trainer_warm_control": 8
+  },
+  "interpretation": "Activates unchanged newsource plan a140 after source acceptance. Warm/hard profiling separates one-time startup from steady throughput without extra training updates or cap increases. Both actual runtime gates still apply before any quality. V1 ERROR remains unchanged. No improved-quality/0.9 claim; preserve original0.76795 CSV and capture actual SDK version.",
+  "kernel": "pure30101/data304-colbert-hard2-20261123",
+  "minimum_unreserved_free_hours": 8.25,
+  "other_reserved_hours_required": 0,
+  "outer_seconds": 28800,
+  "packager_sha256": "a5e2fd13ee99eae6e7730f243f930c5fc0f36bb70cc919970a167d144e56c85e",
+  "paid": false,
+  "plan_sha256": "a14083ef677bcd5e0e6a4cac8643313337ebebcefaabd6a08bee20ef0709d089",
+  "prepared_sha256": "58ddb220d881f4612ca77a632c33808661246a1edb08ae1f49eec9a8b9064014",
+  "private_required": true,
+  "public_metadata_sha256": "62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8",
+  "public_submission_by_worker_authorized": false,
+  "quality_protocol": "Fixed1800warmup, one ownwarm64-neighbour FITTRAIN14400 mining round segmented24/14376 around6 retained hard attempts and MAXsteady4-6 resourcegate, fixed7200hard attempts, three fixed internal checkpoints then onlyselected originalDEV once. No audit/old trained scores/candidates/teacher/DEV parameter grid/public-score tuning.",
+  "resource_amendment": {
+    "all6_scheduled_attempts_retained": true,
+    "caps_unchanged": true,
+    "cold_startup_attempts": [
+      1,
+      2,
+      3
+    ],
+    "no_quality_observed_in_failed_parent": true,
+    "parent_plan_sha256": "fd49ccafefa731e73957f0061c638466d0c1c949b9d1507ae405aed754235b38",
+    "prequality_failure_receipt_sha256": "a9f1a3f3840a5e9ba16f6e0a8c94387ee293159895786e224cd34f144c178eef",
+    "steady_timed_attempts": [
+      4,
+      5,
+      6
+    ],
+    "throughput": "MAX steady duration, globalMIN remaining, >=1 applied STEADY update"
+  },
+  "reviews": {
+    "PM_COLBERT_HARD_PACKAGER_V2_REVIEW.txt": "f0c41700341bdaa6d9b2b0176dca07e83a84c898da487c330afedccdfac16cc6",
+    "PM_COLBERT_HARD_TRAIN_V2_REVIEW.txt": "c10e6e4c74b9771b70cf3971382a37cf180cf68097444021ed257313d87ff28b",
+    "PM_COLBERT_TRAIN_PREPARE_REVIEW.txt": "ffa7a3282370404d2dce0bbeefcc6b9211afcd84ba5565588ecb7c3f8633f757"
+  },
+  "root_tests": {
+    "new_trainer": 69,
+    "packager": 77,
+    "pinned_base": 49
+  },
+  "scope": "ONE new timing-amended hard-negative protocol after V1 prequality resource rejection; same science/caps, actual input-reuse adapter and fresh server/quota gates required. No unchanged V1 retry.",
+  "signed_by": "PM",
+  "source_sha256": {
+    "GPU_COLBERT_HARD_V2_PLAN.json": "a14083ef677bcd5e0e6a4cac8643313337ebebcefaabd6a08bee20ef0709d089",
+    "GPU_COLBERT_TRAIN_V1_PLAN.json": "8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5",
+    "gpu_colbert_core.py": "d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003",
+    "gpu_colbert_hard_v2.py": "4b143e0dfbca32195f6d533db44e4f57b24a4816a7ad9883916e680748595524",
+    "gpu_colbert_train_v1.py": "43f47c48c693d2d8666607bfb954efa6a4c0c31df3740998fd0e222237427492",
+    "prepare_colbert_train_v1.py": "52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f"
+  },
+  "version": 1
+}

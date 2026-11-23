@@ -1,3 +1,13 @@
+CURRENT OWNERSHIP - 2026-11-23 17:36 KST
+- User retracted Claude-first preference; allocate by work, no model priority.
+- Root owns actual preparation/acceptance/privateCLIrun, source integration and the single exact-version observer. Actual fiveviewL12/2 QUEUED, not training progress yet.
+- colbert_preparer owns frozen input source8b226 and new SOURCEONLY incumbentTESTtop50 replay. NoactualTEST/data/API/GPU by worker.
+- reference_workflow owns independent model/preparation/package reviews and next TESTreplay source/synthetic review.
+- colbert_trainer delivered frozen modelad029 and observerreview4aa57f96/40syntheticchecks; future runtime review uses numeric local receipts only when reassigned, no second APIwatch.
+- Both new branches need measured strictDEVgain before TEST/CSV; currentofficialbest.76795, target.9unachieved. No finalcourse report.
+
+HISTORICAL OPERATING NOTES (older pane assignments below are not current)
+
 PM TEAM OPERATING RULES - 2026-11-23
 
 User goal: improve the verified Kaggle public baseline 0.71819 toward 0.9.

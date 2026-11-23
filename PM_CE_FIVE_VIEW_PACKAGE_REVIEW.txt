@@ -1,0 +1,42 @@
+INDEPENDENT PACKAGE REVIEW — READY
+2026-11-23 | reference_workflow | source and fabricated mocks only
+
+Owner-frozen prepare_ce_five_view_kaggle_v1.py raw SHA256:
+96f65066225ec375d07724942b3a5b2c65aa5582287f623fd452ff9e32198380
+Scientific plan74e928 and public model metadata15c4 remain separately pinned.
+No remaining concrete blocking finding after three operational corrections.
+
+Published self-test PASS: generated supervisor plus both embedded helpers parse.
+Independent10 stdlib-only mock/build checks PASS: three-source context, helper
+separation, torchrun exec replacement, ZIP/autoextract branches, separate process
+sessions with private raw logs, setup wait570, successful final group cleanup,
+and timeout TERM/3s then KILL/3s plus final group cleanup. Windows SIGKILL was
+represented by its Linux9 constant in mocks. No actual subprocess was spawned.
+Earlier six independent build checks confirmed exact fabricated source bytes,
+SHA context, payload and numeric metadata restoration before the supervision fix.
+
+Corrected source now runs ALL setup (source restoration, pip, mount discovery,
+copy/hash/extraction and public weights download) inside the570-second supervised
+process group. Training helper execvpe replaces itself with torchrun, preserving
+that supervised session;31800-second training cap fits32400 total with570 setup
+and30 reserve. All helper raw stdout/stderr stay in /tmp; failure outputs contain
+numeric timing/phase/type only. Group termination covers launcher descendants.
+
+One exact ZIP or one complete hash-verified autoextracted root is accepted;
+ambiguous roots fail. ZIP names/count/size/hash and symlinks are checked, only
+declared files copied, destination containment checked, restored files rehashed.
+Three exact raw source blobs are restored adjacent under /tmp, with plan hash.
+The private ten-member payload contains three opaque NPZs, prepared manifest,
+five approved public small assets and model metadata; arrays are not decoded.
+Only pinned public133469020-byte MS MARCO weights are fetched and verified.
+No Torch reinstall; package pins fixed; child offline flags precede Torch import;
+CUBLAS workspace env set before CUDA. Exactly two T4 devices required.
+
+Stage checks PM declaration/source/review/plan/prepared/public metadata and each
+payload file before writing a new exclusive destination. Kernel metadata is
+private with exactly one intended private dataset reference and no extra source
+lists. This module contains no service API calls or GPU launch during staging.
+Actual dataset privacy/version, server source/T4/quota, real prepared-loader
+acceptance and execution declaration remain Root's gates, not proven by mocks.
+No private source data, NPZ arrays, model assets, API/auth/network, actual stage,
+quality evaluation or GPU was used in this review. No claimed score or speed.

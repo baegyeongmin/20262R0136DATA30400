@@ -1,0 +1,130 @@
+TRUE FIVE-VIEW CE TRAINER V1 — SOURCE DELIVERY, NO EXECUTION
+
+OWNER-FROZEN gpu_ce_five_view_v1.py,34182 bytes
+SHA256 ad029ea0fca29ceefb0213ce4479323d23f2a0c7efd4cf4f20c1283ee18aa35d
+Plan74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f
+ABI4064de4bb8af0d5ebab51326dc389141d7a4abe5c6045c8a981add7dd0b1fce7.
+No more source changes planned except concrete review findings.
+
+VALIDATION
+.venv/Scripts/python.exe -B gpu_ce_five_view_v1.py self-test
+37 synthetic CPU checks PASS. No actual arrays/NPZ/binding/results/labels/text/
+model/tokenizer assets/API/auth/network/GPU or real prepare/train was opened.
+Checks include native pair packing boundaries/types/PAD, full255content+PAD256,
+empty review handling, float32 validviewmean before groupCE, zero gradients on
+excluded views, loss backprop, learning-rate horizon, full-cost formula and
+strict integer1493reject/1494accept. Real CPU AdamW/GradScaler finite update/
+nonfinite skip leave weights unchanged on skip. After genuine synthetic
+stochastic model training, exact pristine weights and Torch RNG restore;
+new actual optimizer state is empty and fresh GradScaler65536.
+Fabricated six-file metadata + mocked real HF loading seam verifies strict
+local_files_only/ignore_mismatched_sizesFalse/output_loading_infoTrue,
+nonreentrant gradient checkpointing and no missing/unexpected/mismatched
+pretrained classifier keys; no actual asset was loaded.
+
+Independent reference_workflow tests add12 passing assertions: ACTUAL
+train_attempt16micro*40sequences=640 local sequences on a tiny CPU encoder
+matches a full16query grouped-mean gradient (maxdifference2.84e-8), plus exact
+DEV1492/1493reject1494accept and remote-only nonfinite globalMIN skip/scale
+backoff/no model or Adamstate change/subsequent finite recovery. These are
+separate reviewer checks, not inflated into owner's37 test count.
+
+RUNTIME / PACKING
+CLI: train --input-dir PREPARED --prepared-sha SHA --model-dir SNAPSHOT
+ --run-dir NEW; self-test. Exact twoT4 torchrun/world2.
+Only portable prepare_ce_five_view_v1.py + adjacent plan are project imports.
+The CLI-approved prepared rawSHA closes manifest.source_sha256; loader file
+raw bytes match before/after import and portable loader verifies itself and
+all3NPZ hashes while decoding only requested sections. This accommodates the
+reviewed preparer order-proof amendment without hardcoding its obsolete hash.
+No original private source path is dereferenced on Kaggle.
+
+Documents content IDs[50000,124], reviews[16000,5,128] are freshly prepared by
+L12 tokenizer. pack_pairs creates fixed256 nativeBERT inputs: [CLS]review[SEP]
+document[SEP]PAD, maxactual255; token_type0 for query/CLS/firstSEP/PAD,1 for
+doc/finalSEP. It preserves head64tail64 reviews and head124 documents already
+packed; no re-budgeting. All five view pairs are scored; nonempty flags exclude
+empty logits from float32 mean. Every query must have>=1valid view. Training
+shape1query*8candidates*5views=40sequencepairs perGPUmicrobatch; raw classifier
+logits mean BEFORE positive-column0 groupedCE, temperature1.
+
+STRICT PRETRAINED LOAD
+Model cross-encoder/ms-marco-MiniLM-L12-v2@7b0235231ca2674cb8ca8f022859a6eba2b1c968.
+Weights133469020B/1ed84b90cdf3518f76ec9bb93a16f97887eea7c4e7ee5dfb03cc297e394fbbc3.
+Approved prepared manifest embeds exact Root official model_metadata body;
+all six regular snapshot assets are size/SHA-verified. Optional seventh file
+model_metadata.json is permitted only at Root's raw15c4... SHA and identical
+JSONbody; no arbitrary extras. AutoModelForSequenceClassification loads only
+local safe public bytes with no missing/unexpected/mismatched keys, numlabels1,
+BERT hidden384/layers12/heads12/intermediate1536/vocab30522 and classifier1x384.
+Gradient checkpointing use_reentrantFalse; no cache; all pretrained parameters
+including relevance head train. No random/missing head or model download here.
+
+BACKEND POLICY APPROVED BY ROOT BEFORE FREEZE
+native_PyTorch_SDPA_all_backends_enabled_no_deterministic_requirement.
+Enable native flash/memory-efficient/cuDNN/math availability and let standard
+PyTorch dispatch choose a supported backend. Keep seeds42, TF32False and cuDNN
+benchmarkFalse; no forced bitwise deterministic CUDA algorithm requirement.
+This removes an unmandated ColBERT math-only constraint before any real profile
+or quality. Same policy during cost measurement/training/evaluation. No custom
+K/length/batch/model/backend sweep or runtime policy fallback. Three profile
+score hashes are recorded; all logits finite, bitwise hash equality not required.
+Strict public weights and exact pristine parameter/RNG/optimizer reset remain.
+
+TRAINING / DISCARDED PROFILE
+Separate default_rng42 stream yields two successive permutations of14400
+train_indices POSITIONS, explicitly approved by Root. Frozen negatives use
+train_negatives[epoch,position,7]; no runtime resampling or heldout gold filter.
+PerGPU1query/micro, accum16, DDP average =>effective32queries. Each attempt
+contains all16 local microbatches. no_sync wraps forward+backward for first15,
+last one synchronizes. Loss/16 is mathematically the local16query mean.
+Fresh AdamW2e-5/wd.01/betas.9,.999/eps1e-8, fp16 GradScaler, clipnorm1.
+Manual applied-update schedule: first90 applied warmup, linear900 horizon,
+advance ONLY when an update applies. Attempt/skips recorded; no makeup.
+GlobalMIN finite-loss check fails nonfinite loss; globally synchronized
+unscaled norm check skips overflow and backs off both scalers. Fail8consecutive
+skips. Exactly450attempts/epoch,900total, independent of profile updates.
+
+Six ISOLATED full optimizer attempts are measured and discarded. CPU pristine
+state and all Python/NumPy/CPU/allCUDA RNG are captured. After profile, discard
+optimizer/scaler, clear gradients, restore original pretrained weights and
+RNG. Three FIT-TRAIN-only inference cycles use first32 sorted train queries,
+cleanTop50, fixed64pairseq/GPUbatches. Timing includes packing/transfers/
+forward/CPUcopy/NumPyserialization, rate=minimum aggregate2GPU cycle rate.
+Reset original weights/RNG again after inference; create NEW optimizer/scaler
+before epoch0. Parameter hashes prove reset, no profile fit leaks into model.
+No DEV/TEST query enters performance profiling.
+
+RESOURCE GATE BEFORE QUALITY
+elapsed +1.5*(900*MAX(profiletrainsteps4to6)+6664500/minTwoGPUPairsPerSecond)
+ +900reserve <=31800child, outer32400 managed by Root wrapper. Six cold/steady
+times, profileapplied/skipped, exactresetproof,3cycle times/hash/serialization
+and backend policy recorded. At least1profile update must apply. Full6664500
+includes all3internal checkpoints +oneDEV +conditional19858TEST, even though
+this release has NO TEST consumer. OOM/overbudget fails without a sweep.
+
+QUALITY / OUTPUTS
+Only after profile/resource gate: internal1600 on clean genericE5+lexicalTop50
+epoch0/1/2, earliest strict maximum; no internal holdout refit. Fixed twoepochs
+always run; selected best CPU snapshot retained privately, no intermediate
+checkpoint exports. Then selected epoch decodes originalDEV once, reranks
+frozen incumbentTop50 directly by mean-valid logits and stable parentposition
+ties. Parent first10 baseline MUST equal.7465. Hit counts use Pythoninteger
+division, not Torchint->float32 division: strictaccept is hits>1493/2000.
+This avoids accidental.746500015 float32 equality acceptance.
+
+Outputs progress.json/completion.json with numeric/hash/protocol identity,
+training counters, resource profile, internalhistory, selectedepoch, original
+DEVhits/R1/R10/candidatecoverage, parentbaseline, biased-selection flag.
+Accepted ONLY exports plain selected_encoder.pt state_dict and anonymous
+dev_top10.npy int32[2000,10], size/SHA records. Rejected exportsEMPTY.
+No raw inputs/IDs/text/tokens/labels/scores/optimizer/resume/all-epoch model,
+TEST/CSV/publicsubmission or final course report. Failure completeFalse with
+numeric code/type/stage, never a falsely completed negative trial.
+
+REMAINING ROOT GATES / LIMITATIONS
+Final source review (reference), actual prepared-byte/portable loader
+acceptance, private server/source/quota checks and separate execution
+declaration. Actual T4 compatibility/rate/budget/quality remain unmeasured by
+this owner. No actual data/model/API/GPU run, Git/service mutation or report
+was performed. Current public.76795 and target.9 remain unchanged.

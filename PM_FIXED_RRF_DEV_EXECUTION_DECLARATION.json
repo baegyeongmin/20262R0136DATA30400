@@ -1,0 +1,17 @@
+{
+  "audit_used": false,
+  "configuration_count": 1,
+  "created_utc": "2026-11-23T07:53:34.788010+00:00",
+  "execute_one_dev_only": true,
+  "gpu_authorized": false,
+  "plan_sha256": "64189c2c7a55bbc3e8efe1de79d3ed26cf1d5ef4a880c84c843df0ba25df8a8f",
+  "public_submission": false,
+  "retain_failure_no_silent_retry": true,
+  "reviews": {
+    "PM_FIXED_RRF_DEV_FAST_REVIEW.txt": "9f153bf55475e5985970a80469873da962565770e2e2fbd575b8ed573628f28e"
+  },
+  "selection_biased_dev": true,
+  "signed_by": "PM",
+  "source_sha256": "b0a591efd5fcd5c68c70c1e0c141e06d982e8d3c486d723b42ee5c34cbe6ea16",
+  "test_authorized": false
+}

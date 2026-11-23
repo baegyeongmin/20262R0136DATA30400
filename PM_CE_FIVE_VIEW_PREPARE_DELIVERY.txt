@@ -1,0 +1,120 @@
+SOURCE-ONLY DELIVERY: FIVE-VIEW L12 PREPARER V1
+
+Frozen source: prepare_ce_five_view_v1.py
+SHA256: 5f01520ec3feedc1d4375519bf710abf5b3e7a49ca84e82374b5f8a41b322999
+Bytes: 45808
+Scientific plan: GPU_CE_FIVE_VIEW_V1_PLAN.json
+Raw SHA256: 74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f
+ABI: CE_FIVE_VIEW_V1_ABI.json
+Raw SHA256: 4064de4bb8af0d5ebab51326dc389141d7a4abe5c6045c8a981add7dd0b1fce7
+
+Status: runnable source, no actual preparation/data arrays/model inference/API/GPU.
+No actual new NPZ, CSV, model, dataset or remote job created by this owner.
+All former frozen preparers/collectors/plans left unchanged.
+
+Validation
+  .venv/Scripts/python.exe -B prepare_ce_five_view_v1.py self-test
+  54 synthetic checks PASS (independently rerun by reference_workflow).
+  Reviewer reports 11 additional fabricated checks PASS, no critical blocker.
+  Seven actual small-JSON source-contract checks PASS: official model metadata,
+  frozen plan, E5 seal alignment, sparse proof alignment, parent proof lineage.
+  Those checks read metadata JSON only; no provided arrays/IDs/text decoded.
+
+Meaningful synthetic coverage: long-review head64+tail64; head124 documents;
+empty views/all-empty rejection; generic float32 unit-vector retrieval and exact
+catalog-index tie order; fixed RRF30+equal weights; repeated product split/group
+disjointness; deterministic two epochs of 7 negatives; exact encoded-document
+duplicate exclusion; explicit held-out positive remains eligible as a negative;
+stable incumbent-position DEV ties; synthetic complete prepare with unused old
+word/category/first100/top32 sentinels; audit objects never JSON-decoded; no
+overwrite; all3 NPZ hashes even when requesting one section; decode only requested
+sections; malformed masks/shapes/types/labels/flags/negative choices/provenance;
+own-source and approved metadata pins; relocation with fake original inputs deleted.
+
+CLI
+  prepare --root PROJECT --data-dir PROVIDED --tokenizer-dir SMALL_PUBLIC_ASSETS
+    --model-metadata PUBLIC_RECEIPT --model-metadata-sha SHA --output NEW
+  self-test
+All required flags match the ABI. Output must be a new directory under PROJECT/output.
+CLI outputs aggregates/hash/status only. No private rows, IDs, tokens or text printed.
+
+Approved official metadata
+  model_metadata.json raw SHA256:
+    15c4b6f0af8bbe00e95c8ef5c63526c0897c4924d91aa3c870af0c93bf093846
+  Canonical body fingerprint:
+    11eb8c529b3fdca59154a79b8c26005da1dbc4d3fa5d929c0487a18651708fac
+  Body EXACT {version:1,model:{id,revision},files:{6 names:{size,sha256}}}.
+  Both prepare and runtime loader pin raw receipt and canonical body identity.
+  Five small local assets required: config.json, tokenizer.json,
+  tokenizer_config.json, special_tokens_map.json, vocab.txt. Local model weights
+  are neither required nor opened. Official weights remain an evidence record:
+  133469020 bytes / 1ed84b90cdf3518f76ec9bb93a16f97887eea7c4e7ee5dfb03cc297e394fbbc3.
+
+Actual-activation behavior
+  Hashes raw catalog/train bytes and every declared source input before use and
+  rechecks all raw records before publication. Sealed order EA184 is decoded only
+  for catalog/FIT/DEV. No TEST or audit arrays are decoded. Train JSON is scanned
+  for object boundaries and query identity; only selected FIT/DEV objects are
+  decoded. Audit labels/reviews are never inspected by a JSON decoder.
+  Catalog metadata fields match common.product_text: title/store/features/description.
+  Uses fresh official L12 tokenizer, no old packed arrays or project imports.
+  Generic sealed public E5 vectors are mmap-loaded and checked float32/unit; chunk32
+  full-catalog BLAS and stable sorting produce top64 with catalog-index ties.
+  Uses only pinned sparse pool[:, :400], checking sparse ranks exactly0..399.
+  No word/category additions or first100/top32 aliases are consumed.
+  Clean top50 uses equal fixed RRF, denominator31+zero-based rank, float64 sums,
+  descending score then ascending catalog index. No labels/gold injection.
+  Internal product split copies only the existing seed42 algorithm; strict counts
+  14400 train/1600 validation. Seven negatives sampled twice from clean top32,
+  excluding ONLY own gold's exact encoded-content+mask document group. There is
+  no internal-validation/DEV/audit-gold-dependent filtering.
+  DEV incumbent top50 comes from fixed cached float32 score stable full600 sort;
+  ties preserve original parent pool positions. No DEV quality metric computed.
+
+Exactly four output files
+  documents.npz: input_ids int32[50000,124], attention_mask uint8 same.
+  fit.npz: input_ids int32[16000,5,128], attention_mask uint8 same,
+    view_valid uint8[16000,5], gold_catalog_index int32[16000],
+    clean_top50 int32[16000,50], internal_validation uint8[16000],
+    train_indices int32[14400] ascending original FIT positions,
+    train_negatives int32[2,14400,7], indexed by train_indices POSITION.
+  dev.npz: input_ids int32[2000,5,128], attention_mask uint8 same,
+    view_valid uint8[2000,5], gold_catalog_index int32[2000],
+    incumbent_top50 int32[2000,50].
+  ce_five_view_prepared.json: metadata only; no input ID arrays, text or token values.
+Saved tokens are content only, zero padded contiguous prefix, no pair CLS/SEP.
+
+Manifest contract
+  version1/kind ce_five_view_prepared_v1/counts exact ABI.
+  source_sha256/plan_sha256/order_sha256; packing exact raw plan packing object.
+  files exact3 NPZ names -> {size,sha256}.
+  model_metadata exact official sixfile body; model_metadata_raw_sha256 pin.
+  tokenizer_proof = {fresh_L12:true,special_ids:{pad:0,cls:101,sep:102,unk:100,mask:103},
+    vocab_size:30522,assets:{five small filenames:{size,sha256}},
+    model_metadata_sha256:canonical approved body fingerprint}.
+  inputs named records {name,size,sha256}: eight pinned replay inputs, two raw
+    provided JSONs, plan, model_metadata, five small assets (17 total).
+  source_paths same keys -> original evidence paths only, NEVER accessed on load.
+  alignment exact canonical string-list fingerprints catalog/FIT/DEV.
+  internal_split contains only counts and flag/gold/product hashes, no values.
+  negative_policy EXACT 'own gold+encodedidenticalDoc only; NO heldoutgoldsets'.
+  audit_used/test_used/quality_evaluated/audit_fields_decoded/
+    heldout_gold_negative_filtering/gold_injected_in_clean_pool all false.
+  retrieval metadata records fixed top64/sparse400/offset30/tie policies.
+
+Portable runtime API
+  load_prepared(input_dir, expected_manifest_sha, expected_plan_sha,
+                sections=('documents','fit'))
+  Returns nested {manifest,documents/fit/dev requested only}. Uses NumPy+stdlib;
+  no Torch/transformers/threadpoolctl imports in runtime loader. Frozen plan must
+  be adjacent to frozen preparer. All three NPZ raw hashes are checked; ONLY
+  requested sections reach np.load. Original input paths need not exist.
+  Default documents+FIT validates exact encoded group exclusion and reproduces
+  every fixed seed42 negative choice. DEV-only validates its native masks/gold/
+  top50 schema without decoding FIT.
+
+Remaining Root gates
+  Independent source final-pin acceptance, exact source/plan/metadata declaration,
+  actual private CPU preparation, raw prepared manifest hash, independent actual
+  acceptance and portable staging verification. No claim of actual preparedness,
+  GPU resource feasibility, quality improvement, TEST acceptance or public score.

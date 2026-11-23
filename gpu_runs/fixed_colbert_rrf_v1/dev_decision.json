@@ -1,0 +1,30 @@
+{
+  "accepted": false,
+  "audit_used": false,
+  "both_top10_hits": 1149,
+  "colbert_recall_at_10": 0.6215,
+  "configuration_count": 1,
+  "csv_created": false,
+  "fused_recall_at_1": 0.397,
+  "fused_recall_at_10": 0.7335,
+  "incumbent_recall_at_10": 0.7465,
+  "input_sha256": {
+    "COLBERT_FIXED_RRF_PLAN.json": "64189c2c7a55bbc3e8efe1de79d3ed26cf1d5ef4a880c84c843df0ba25df8a8f",
+    "gpu_runs\\continue_e5_kaggle_v1\\recipe.json": "724eadcb46fa99fa2767a29fff5fa5199ac8c4cddd01001bccada7ad974b6009",
+    "output\\kaggle_20261123\\colbert_hard2_run_receipt.json": "95697e549aaf244696b1d54ab3f1df7bd70db37c56f2fc1c93760f2adf7d0d4b",
+    "output\\kaggle_20261123\\colbert_hard2_watch_v3\\colbert_hard_run\\dev_top200.npy": "1479d58a1d606961d2c7f99c9907ea6f714ad6ba5a3763034eaaa0658e7b9be8",
+    "output\\kaggle_20261123\\colbert_hard2_watch_v3\\collection_receipt.json": "2bd41e7b5b4c689c9be682a72ca9818e8e4520025067f3dd5c6e8bce3f0f4c05",
+    "output\\kaggle_20261123\\meta_constituents\\cont_fused_dev.npz": "4936b0766bc57327fffa1ee1ddd44798702f8d08a275dd7a4c4df30943afeb5c",
+    "output\\kaggle_20261123\\meta_constituents\\cont_fused_dev_receipt.json": "6891f27bf3008e882cf904ad14d78209917df28fc17774f2063bdcd95abd55a3",
+    "output\\kaggle_20261123\\split_proof\\order.npz": "ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4",
+    "prepare_colbert_train_v1.py": "52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f"
+  },
+  "model_blob_verified": false,
+  "plan_sha256": "64189c2c7a55bbc3e8efe1de79d3ed26cf1d5ef4a880c84c843df0ba25df8a8f",
+  "public_submission": false,
+  "queries": 2000,
+  "selection_biased_dev": true,
+  "source_sha256": "b0a591efd5fcd5c68c70c1e0c141e06d982e8d3c486d723b42ee5c34cbe6ea16",
+  "test_used": false,
+  "union_top10_hits": 1587
+}

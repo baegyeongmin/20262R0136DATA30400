@@ -1,0 +1,57 @@
+INDEPENDENT SOURCE / SYNTHETIC REVIEW: READY
+
+Reviewed run_ce_five_view_kaggle_v1.py raw SHA256:
+  4385db0f054af612e3a52dc69065b9329d99df9cceb028ddd6e5d1aa33f3bcbc
+Packager pin reviewed through exact source reconstruction:
+  96f65066225ec375d07724942b3a5b2c65aa5582287f623fd452ff9e32198380
+Plan raw74e928 / official metadata raw15c4 remain fixed.
+No concrete blocker found in the requested controller scope.
+
+43 bounded synthetic checks passed:
+  13 full validate fixture checks used a fabricated temporary stage, opaque
+  non-array payload bytes, copied SOURCE/public metadata only, and a wrapper
+  freshly built by the actual pinned packager. Covered successful signed raw
+  declaration/source/review/acceptance closure, sorted-JSON context roundtrip,
+  wrong declaration hash, unsigned/unauthorized/paid declaration, wrong controller
+  or packager hash, public or foreign-source kernel metadata, extra stage file,
+  changed wrapper bytes, and failed prepared acceptance.
+  30 complete main-phase checks used fabricated SDK/request/response objects;
+  OfficialSDK authentication was replaced before invocation. Dataset creation
+  is private, no CSV conversion, no kernel push; draft push is no_run=true;
+  real-run push requests32400/NvidiaTeslaT4/no_run=false, records one job, and
+  reads the exact returned version. An existing attempt prevents a second push.
+  Public/wrong-version/pending dataset, stale latest draft2, wrong accelerator,
+  extra dataset source, wrong remote wrapper bytes, paid quota, reserved quota,
+  and available9.14h all reject before a run push.
+
+Installed official SDK checked locally without authentication/API/network:
+  kaggle2.2.5; dataset_create_new(folder,public,quiet,convert_to_csv,dir_mode),
+  kernels_push(folder,timeout,acc,no_run), quota_view(), dataset_status(dataset).
+  ApiGetDatasetRequest.owner_slug/dataset_slug;
+  ApiGetKernelRequest.user_name/kernel_slug/version_label;
+  ApiKernelMetadata privacy/GPU/machine_shape/current_version_number and all
+  four data-source list field names exist in the installed SDK.
+
+Static protocol review
+  Validates raw PM declaration, controller, frozen scientific plan, reviews,
+  packager and three child source closure before any API construction.
+  Requires exact stage file sets, payload archive hash/size, approved metadata,
+  prepared acceptance raw pin/loader_passed/prepared pin/plan pin.
+  Rebuilds wrapper with explicit DATA then ASSETS ordering and normalized
+  {size,sha256} records, avoiding sorted-JSON key-order divergence.
+  Remote kernel must be private, T4 GPU, sole named private dataset, no attached
+  competitions/kernels/models, exact wrapper source bytes. Dataset version1.
+  Run requires latest draft/version1 and fresh unreserved>=9.15h, reserved0,
+  pay-to-scale false. Attempt/receipt writes are exclusive.
+  Numeric exception status/stack frame metadata contains no exception messages,
+  raw SDK objects, URLs, credentials, logs, private rows or source excerpts.
+
+Truth limits / remaining Root gates
+  SOURCE and fabricated tests only: no actual private stage/payload/arrays,
+  actual SDK construction/authentication/API/network, GPU job or upload accessed.
+  This review does not certify actual prepared content or server state; Root must
+  complete actual portable loader acceptance, final trainer review, pinned PM
+  declaration/staging, private server checks and fresh run-time quota checks.
+  Two T4 devices are additionally enforced by the pinned wrapper at runtime.
+  Source uses assertions; execute with the normal non-optimized Python invocation.
+  No source edits made by reviewer. Historical preparer delivery remains separate.

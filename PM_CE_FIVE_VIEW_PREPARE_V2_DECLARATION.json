@@ -1,0 +1,16 @@
+{
+  "audit_used": false,
+  "cpu_prepare_authorized": true,
+  "created_utc": "2026-11-23T08:20:18.926317+00:00",
+  "model_weights_download": false,
+  "no_quality_evaluation": true,
+  "output": "output/kaggle_20261123/ce_five_view_prepared_v1",
+  "plan_sha256": "74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f",
+  "reason": "correct only canonical-versus-legacy order fingerprint schemas, same sealed order and scientific settings",
+  "remote_execution_authorized": false,
+  "review_sha256": "906bb57ac04af8cb7a18f5ff1f9fc9eb3b3a7e0fb9b5bd526d487da1dd88a464",
+  "signed_by": "PM",
+  "source_sha256": "8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9",
+  "supersedes_failed_prepare_declaration_sha256": "fe202f3ececf93311f0a1eb8c96a3cfd61b4d8b5dbcd42ca66072be218092bf9",
+  "test_used": false
+}

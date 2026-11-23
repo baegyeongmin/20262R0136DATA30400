@@ -1,0 +1,15 @@
+{
+  "audit_used": false,
+  "cpu_prepare_authorized": true,
+  "created_utc": "2026-11-23T08:14:02.312765+00:00",
+  "model_metadata_sha256": "15c4b6f0af8bbe00e95c8ef5c63526c0897c4924d91aa3c870af0c93bf093846",
+  "model_weights_download": false,
+  "no_quality_evaluation": true,
+  "output": "output/kaggle_20261123/ce_five_view_prepared_v1",
+  "plan_sha256": "74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f",
+  "remote_execution_authorized": false,
+  "review_sha256": "ccf53f57ae7b47a44ebeff966d6836c458f705ca535d0824661262d58a53f85b",
+  "signed_by": "PM",
+  "source_sha256": "5f01520ec3feedc1d4375519bf710abf5b3e7a49ca84e82374b5f8a41b322999",
+  "test_used": false
+}

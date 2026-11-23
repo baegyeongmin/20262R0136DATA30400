@@ -1,0 +1,81 @@
+FIXED COLBERT RRF — PURE CORE CRITICAL-PATH DELIVERY
+
+OWNER-FROZEN fixed_colbert_rrf.py
+SHA256109bbbfa8a0f3c1a4ecbfdfd89c5ad19c358fe2b99422dec0c6c63bbbfc2b11c
+7140 bytes. Plan64189c2c7a55bbc3e8efe1de79d3ed26cf1d5ef4a880c84c843df0ba25df8a8f.
+No further edits planned except a concrete review finding.
+
+IMPORTANT LATEST ROOT SCOPE
+Root explicitly prioritized PURE fuse_ranks + core tests immediately and
+PAUSED full consumer/evaluate/TEST/replay wiring until one fixed DEV result.
+This deliverable is therefore the COMPLETE PURE CORE, not a full evaluateCLI.
+Root's separately reviewed ignored operational DEV runner owns actual parent
+4936/6891 lineage, hard2collection2bd41/binding95697/new1479 ranks, order and
+frozen52aed DEV-gold-only loading, baseline.7465/new.6215 sanity, one fixed
+comparison, strict>.7465 gate and selection-bias receipts. This pure module
+does NOT assert those source/data/evaluation gates have been performed.
+It does not read any file, provided array, label, model or source artifact.
+Future fullconsumer wiring would need a separate reviewed delivery if useful;
+do not silently mutate this pinned core after an actual fixed comparison.
+
+PUBLIC FUNCTION
+fuse_ranks(parent_indices, valid_count, new_indices, topk=10)
+ -> numpy.int32[N,10]
+parent_indices:int32[N,600], each valid prefix0..49999 unique, suffix ALL-1.
+valid_count:uint16[N], each10..600. new_indices:int32[N,200], valid0..49999
+unique every row. N>0, matching row counts; no shape/type coercion. Invalid
+padding/counts/duplicate/range/dtype fail before fusion. Inputs are not mutated.
+Only topk=10 of exactPythonint accepted. No weight/offset/query knobs.
+
+EXACT RULE
+Union sorted catalog indices. Float64 scores:
+ parent present:1/(60+its originalvalid-prefixrank starting1)
+ new present:0.5/(60+its newrank starting1)
+ missing source:0. Add two fixed float64 terms. Sort descending float64 total,
+ascending sealedcatalog index for exact ties. Return top10 distinct indices.
+Parent supplied rank order is retained as the denominator order, including
+its frozen stable-parent-position tie policy. Final fusion ties instead use
+catalogascending as independently declared in the new64189 rule.
+
+MATHEMATICAL SCOPE (NO DATA OR METRIC INSPECTION)
+With parent1/new0.5/k60, a best NEW-ONLY item has.5/61 <1/70, the10th-parent
+score floor. Thus outside-parent600 items cannot reach fusedtop10. This rule
+tests complementary ranking evidence WITHIN the parent600 pool. It is not a
+candidate-recall rescue rule. Overlaps can promote a previously lower-ranked
+parent candidate. This property was sent to Root before any jointDEV metric;
+the declared rule was NOT changed or retuned in response.
+
+EXECUTED TESTS
+.venv/Scripts/python.exe -B fixed_colbert_rrf.py self-test
+37 synthetic checks PASS. All arrays fabricated in memory. No actual data/
+rankpack/gold/result/binding/model, API/auth/network/GPU, file output, CSV or
+public submission was read or executed by this owner task.
+-12 seeded randomrows compare EXACT output against independent Python-dict
+  scalar formula/sort, with varied parentvalidcounts10..600.
+- Exact int32 shape, no input mutation, disjoint-source floor behavior and
+  overlapping lowerparentrank promotion.
+- REAL exactfloat64 tie: parentrank62+newrank1 equals parentrank1 alone,
+  because1/122+.5/61=1/61. Catalog3 precedes catalog9 even though9 was parent
+  rank1 and3 parentrank62. This specifically proves catalogtie behavior.
+- Wrong parent/new dtypes, wrong validcountdtype, wrong depths/rowcounts,
+  counts<10/>600, duplicate parent/new indices, prefixnegative/outofrange,
+  non--1padding, invalid newindices, topk20/bool and a weight keyword reject.
+
+SOURCE / COORDINATION
+Only argparse/json/sys/numpy imports; no model, loader, API, network, legacy
+project module, fitting, query-specific rule or grid. CLI has self-test only,
+per narrowed critical scope. Peerreference_workflow has final source pin for
+immediate pure-core review; Root has the same pin and test outcome.
+Exporter contract coordinated directly with colbert_preparer: rankpack.npz
+ranked_catalog_indices/valid_count; recipe724ead/FPdaf3/orderEA; parentquery/
+catalog order fingerprints use frozen52aed liststr fingerprint, matching
+58dd.manifest.alignment.dev_order_sha256/catalog_order_sha256. No actual replay
+receipt or array was opened. Parent completed-negative hard2 remains negative;
+a future fixedfusion comparison is a separate experiment, not relabeling it.
+
+REMAINING ROOT GATES
+Pure-core source review, operational DEV runner closed-lineage/order/gold
+review, separate actual activation of exactly this64189 comparison. No new
+GPU/TEST/model load/CSV/public submission unless subsequent strict DEV gain
+and separate plan/gates. No actual score/complementarity result or0.9 claim
+is supplied by this source-only owner. Final course report untouched.

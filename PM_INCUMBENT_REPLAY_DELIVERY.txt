@@ -1,0 +1,59 @@
+INCUMBENT DEV FULL-RANK EXPORT - SOURCE DELIVERY
+OWNER-FROZEN: replay_incumbent_fullrank.py,13,846 bytes
+SHA256089e6d61e10dfd3e6fea8e96bec4887a4494602ad8ca9ed7a6fe4a08c411582f
+
+PRIORITY/SCOPE
+Per Root's latest priority, DEV cached export is complete. TEST cache replay is
+explicitly DEFERRED: --split test raises error4 BEFORE any input processing or
+output publication. Do not describe this release as a TEST replayer.
+No actual data/arrays/headers/IDs/model/API/network/GPU/replay/metric/CSV run.
+No old source, plan, receipt or best submission was changed.
+
+EXECUTED TEST
+.venv/Scripts/python.exe -B replay_incumbent_fullrank.py self-test
+16 PASS, fabricated temporary arrays/metadata only; actual_data/network/GPU false.
+Tests cover reverse-catalog parent-position ties, valid588/600 counts, -1 tail,
+int32/uint16 output, wrong dtype/range/duplicate/nonfinite rejection, synthetic
+end-to-end raw input pin/order/recipe/receipt verification, no overwrite, deferred
+TEST and bad hash refusal before output. No actual file input is used.
+
+ROOT CLI AFTER INDEPENDENT REVIEW/ACTIVATION
+python -B replay_incumbent_fullrank.py export --split dev --root PROJECT
+ --output-dir PROJECT/output/NEW_DEV_RANK_DIRECTORY
+Output exactly rankpack.npz + replay_receipt.json in exclusive NEW directory.
+rankpack keys EXACT ranked_catalog_indices int32[2000,600], valid_count uint16[2000].
+Valid prefix has10..600 unique indices0..49999; -1 padding only in the suffix.
+Sort uses float32 cached scores, descending stable argsort, ORIGINAL parent
+column-position ties. No source score/weight/offset recalculation or new features.
+Does not call legacy.inputs/dev/test/grid, model code, newRRF60 or archive tools.
+
+INPUTS
+Raw pinned recipe724ead/FPdaf3, cached DEV4936/6,984,391B, receipt6891,
+sealed orderEA184/2,261,042B, fixed plan64189 and math-source62393.
+Only products_ids and dev_ids are decoded from order (no labels/FIT/audit/TEST).
+DEV pack keys exactly pool/scores/query_ids; score float32, integer pool shape,
+row order/unique/range/padding/nonfinite gates; recipe fingerprint and .7465
+recorded metadata checked. No baseline recall is computed; evaluator owns it.
+Inputs raw SHA/size rechecked before atomic no-overwrite publication.
+
+RECEIPT CONTRACT (COORDINATED WITH COLBERT_TRAINER CONSUMER)
+version1,kindfrozen_incumbent_fullrank_v1,splitdev,rows2000,depth600;
+recipe_sha256724ead/recipe_fingerprintdaf3/order_sha256EA184;
+query_order_sha256/catalog_order_sha256 use exact frozen52aed canonical
+fingerprint(strIDlist), parent_tie_policy='stable_parent_position';
+rankpack{size,sha256}; inputs keyed by exact project-relative POSIX whitelist
+path -> {name:basename,size,sha256}; source_sha256 own raw hash;
+audit_used/new_features/new_training/weight_grid false; complete true.
+Extras plan_sha25664189/math_source_sha25662393/cached_component_replay true,
+model_forward/ancestor_model_bytes_verified/baseline_recall_checked false,
+parent_top10_matches_preserved_csv=false (DEV), test_replay_implemented=false.
+No false TEST/CSV parity or ancestor model-byte verification is claimed.
+
+LIMITS / REMAINING ROOT GATES
+Independent DEV-only review/raw source pin and Root actual activation required.
+Root evaluator must compare order digests with prepared58dd alignment and verify
+baselineR10=.7465 before one declared fixed RRF comparison. No labels/metrics here.
+If strict fusion gain later authorizes TEST, implement a separately reviewed
+TEST replay sibling/extension with nine-score/canonical-SWC exact math and
+mandatory preserved-best CSV top10 parity; this DEV source cannot supply it.
+No public submission/current-best/course-report action exists.

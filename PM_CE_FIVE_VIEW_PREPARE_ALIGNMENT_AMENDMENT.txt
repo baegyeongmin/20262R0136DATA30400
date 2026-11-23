@@ -1,0 +1,40 @@
+SOURCE-ONLY ALIGNMENT CORRECTION
+
+Amended prepare_ce_five_view_v1.py raw SHA256:
+  8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9
+Bytes: 48216
+Supersedes historical source5f01520ec3feedc1d4375519bf710abf5b3e7a49ca84e82374b5f8a41b322999.
+Historical PM_CE_FIVE_VIEW_PREPARE_DELIVERY.txt remains unchanged as evidence.
+Scientific plan74e928 and ABI4064de remain unchanged.
+
+Concrete error: the initial source placed legacy json.dumps(sort_keys=True)
+default-space order hashes in constants that it compared to its own compact
+canonical52 fingerprint. Actual PM preparation stopped code7 before any output
+or quality evaluation. Root preserved ce_five_view_prepare_failure_v1.json.
+The earlier small-JSON checks compared legacy metadata against legacy constants
+and missed the cross-format mismatch; this amendment corrects that test gap.
+
+Exact correction
+  ALIGNMENT contains compact canonical52 hashes:
+    catalog459ccd01263a4c495b765bd0968e172255e3b6e4e811a242f79f838544c32758
+    fit991195a8ba3f2cf4a2e91c0a9d6303963b38d3ae4f53c8294b716d1acc16b67f
+    dev8218bc08e7467b9c218d78193b017ee02d2d38290c92d542d43fe5edc2db6b0a
+  LEGACY_ALIGNMENT preserves old spaced-JSON hashes702a818/ad5898/354780.
+  legacy_signature explicitly hashes json.dumps(value,sort_keys=True).encode().
+  prepare computes BOTH from exactly the same sealed catalog/FIT/DEV string lists,
+  validates each against its own scheme, and compares old E5 seal, sparse proof
+  and incumbent receipt only against computed legacy hashes.
+  New prepared manifest and portable loader continue to use compact canonical52.
+
+Validation
+  .venv/Scripts/python.exe -B prepare_ce_five_view_v1.py self-test
+  64 synthetic checks PASS, 54 prior +10 new cross-scheme regressions.
+  New tests prove same list differs under the two exact encodings; exact expected
+  synthetic JSON bytes; each of three old metadata types rejects wrong compact
+  hashes even with consistently repinned synthetic raw proof hashes; rejected
+  attempts create no output; successful fake end-to-end manifest uses compact.
+
+No actual private arrays/data/IDs/model/API/GPU read or processing by this owner.
+No model, training, negative sampling, candidate selection, plan or ABI change.
+No other source or historical delivery file edited. Root owns actual retry after
+independent delta review and amended source declaration/acceptance pins.

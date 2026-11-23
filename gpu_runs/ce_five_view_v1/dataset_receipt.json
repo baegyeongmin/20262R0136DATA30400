@@ -1,0 +1,28 @@
+{
+  "audit_used": false,
+  "controller_sha256": "4385db0f054af612e3a52dc69065b9329d99df9cceb028ddd6e5d1aa33f3bcbc",
+  "created_unix": 1795422567.248985,
+  "dataset": {
+    "id": 13599738,
+    "private": true,
+    "status": "ready",
+    "version": 1
+  },
+  "declaration_sha256": "5c5130c5531894550abed8df226b5b61920c70e606a1a45471c3403ccbdfae6e",
+  "new_create_calls_in_recovery": 0,
+  "paid": false,
+  "phase": "dataset",
+  "prepared_sha256": "6e0f157460be947daba49a702fa39957f6e44a05505ac0fb0c1fcb17fb7c755a",
+  "private_verified": true,
+  "public_submission": false,
+  "recovered_after_postcreate_transient403": true,
+  "recovery_verified_unix": 1795422663.4129343,
+  "signed_by": "PM",
+  "source_sha256": {
+    "GPU_CE_FIVE_VIEW_V1_PLAN.json": "74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f",
+    "gpu_ce_five_view_v1.py": "ad029ea0fca29ceefb0213ce4479323d23f2a0c7efd4cf4f20c1283ee18aa35d",
+    "prepare_ce_five_view_v1.py": "8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9"
+  },
+  "stage_sha256": "733b97803220e39ae82ed162a03a458b2f334b44f8823ea591f196161c756880",
+  "wrapper_sha256": "579c6a37bece0863288ded6f80902f7dc68898f99336ace2c6549d5c82c1be36"
+}

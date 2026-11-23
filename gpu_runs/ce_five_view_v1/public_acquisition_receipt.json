@@ -1,0 +1,8 @@
+{
+  "all_small_files_git_blob_verified": true,
+  "api_sha256": "e0fa3072379ae0959a59a17f5f9ef38ae7ae09d5dcbd6a3b80b8987ff4812716",
+  "metadata_sha256": "15c4b6f0af8bbe00e95c8ef5c63526c0897c4924d91aa3c870af0c93bf093846",
+  "model_weights_downloaded": false,
+  "model_weights_lfs_sha_confirmed": true,
+  "revision": "7b0235231ca2674cb8ca8f022859a6eba2b1c968"
+}

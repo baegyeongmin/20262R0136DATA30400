@@ -1,0 +1,70 @@
+INDEPENDENT SOURCE/SYNTHETIC REVIEW: READY for the pinned five-view observer
+
+Source: watch_ce_five_view_kaggle_v1.py
+Raw SHA256: efe7262fcc7e0e82498e4753a965f34980daa04355fc34f238c89d896890063f
+Plan: 74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f
+Remote target is fixed to pure30101/data304-five-view-l12-20261123/2.
+Reviewer owns this note and the fabricated test artifact, not the observer source.
+
+Executed 40 independent fabricated checks PASS:
+  python -B PM_CE_FIVE_VIEW_OBSERVER_SYNTHETIC.py
+Used Python 3.12, temporary fabricated bindings/JSON only, mocked SDK request
+objects and mocked requests streaming. No actual bindings, private arrays,
+result outputs, model weights, SDK authentication, API, network or GPU used.
+
+Completion validation checks 900 total scheduled attempts, applied+skipped=900,
+positive applied count and fewer than eight consecutive skips; three internal
+1600-row metrics at epochs 0/1/2; Python integer hit-count recall consistency;
+earliest strict maximum; exactly one original 2000-row DEV pass; baseline .7465;
+1493 DEV hits reject and 1494 accept; no TEST consumer, CSV or submission.
+Accepted completion alone permits model/development-rank export declarations.
+
+Resource validation checks six discarded profiling attempts, reset proof,
+three cold plus three steady finite positive timings, MAX steady timing,
+three FIT-only packing/transfer/serialization inference cycles on two ranks,
+4000 pair-views per rank/cycle, independently recomputed aggregate cycle rates
+and their minimum. It recomputes:
+  elapsed + 1.5*(900*max(steady) + 6664500/minimum_rate) + 900 <= 31800.
+Malformed partitions, infinite rates, changed pair counts, duplicate ranks,
+changed forecast and changed reserved inference count were rejected.
+The trainer source separately establishes full 16-microbatch optimizer attempts;
+the observer validates the resulting aggregate receipts, not GPU execution.
+
+The new local ExactSDK overrides the old collector's incompatible kernel
+whitelist, pins owner/slug/v2 and typed page_size=20, checks duplicate names and
+page tokens, and does not request raw logs. Fake two-page listing passed.
+Downloads stream with a 1,000,000-byte limit and (10,45)-second request timeout.
+Malformed JSON/integrity failures stop with a validation receipt; only requests
+transport/408/429/5xx failures retry with a bounded 45-second poll delay.
+Fake malformed completion and invalid GPU bootstrap both stopped permanently.
+Bootstrap requires exactly two GPUs, unpaid operation, setup<=570 seconds and
+matching plan, prepared-manifest and source hashes.
+
+Negative completion downloads only small JSON. Accepted path source inspection
+confirms only anonymous int32[2000,10] DEV indices are additionally downloaded,
+SHA/size checked, range checked and checked for row duplicates. The model is
+never downloaded: its declaration and remote listing presence are retained,
+with model_blob_verified=False. No model-byte verification is claimed.
+
+Durable observer_start binds source/binding hashes and saves one absolute
+started/deadline pair 33600 seconds apart. Explicit resume reuses that deadline;
+resume before original start or prior checkpoint wall time is rejected.
+Expired resume stops. Parent Popen wait uses only remaining saved budget and
+terminates/kills the worker after timeout (up to six seconds termination grace).
+The parent monotonic wait covers blocked SDK calls. It launches only this local
+read-only observer worker and cannot create a Kaggle job or submission.
+
+Practical limits: this is source and fabricated-data validation, not a live SDK
+compatibility or actual-result review. Progress/completion hashes are declarations
+from the pinned runtime; no independent model execution is claimed. The worker
+does not check an in-process wall-clock rollback before every SDK return and
+checkpoint publication; the running parent's monotonic timeout still bounds that
+invocation. A restart after such a rollback is a residual durability edge, not
+covered by the three resume-boundary tests. Unsupported SDK exception classes
+fail closed rather than being retried. Accepted NPY download was source-audited,
+not exercised with actual or fabricated NumPy payloads in this stdlib test set.
+
+All concrete initial blockers were returned to Root and fixed in the reviewed
+source: old whitelist, unlimited stream, missing durable supervisor, retrying
+malformed validation, cold/steady mispartition and nonfinite/redundant rate proof.
+No observer-source edit, real watch activation or GPU action by this reviewer.

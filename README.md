@@ -75,10 +75,31 @@ was confirmed COMPLETE by16:14 KST. Its2h10m55s child completed both hard epochs
 internal Recall@10 reached0.6500 and originalDEV Recall@10 improved to0.6215,
 still below0.7465. It was rejected without TEST/CSV/submission. One selected
 model is retained privately on Kaggle and unlabeled DEV ranks were collected;
-large model bytes were not downloaded. A separately predeclared single fixed
-RRF combination is now in source preparation, without fitting fusion parameters
-or running another DEV grid; no new GPU job is active. Protocols are recorded
-in `GPU_COLBERT_HARD_V1_PLAN.json` and `GPU_COLBERT_HARD_V2_PLAN.json`.
+large model bytes were not downloaded. The separately predeclared single fixed RRF comparison has now completed:
+incumbent weight1 plus ColBERT weight0.5, offset60, full600/200 source ranks.
+Original DEV recalls reproduced0.7465 and0.6215; fixed fusion reached **0.7335**
+and was rejected. No TEST inference, CSV or public submission followed. The
+one-configuration decision and exact operational source are preserved under
+`gpu_runs/fixed_colbert_rrf_v1`. This reused DEV remains selection-biased;
+sealed audit data stays untouched. No new GPU model job is active. Protocols
+are recorded in `GPU_COLBERT_HARD_V1_PLAN.json`, `GPU_COLBERT_HARD_V2_PLAN.json`
+and `COLBERT_FIXED_RRF_PLAN.json`.
+A new private Kaggle experiment, `pure30101/data304-five-view-l12-20261123/2`,
+was requested through the CLI/API and is **QUEUED**, with no model-quality result
+observed yet. It scores each of five reviews against a product separately using
+MiniLM-L12 cross-attention, with128 review and124 metadata tokens per pair,
+then averages valid-view logits. Two fixed epochs use14,400 FIT-training queries;
+1,600 product-disjoint internal queries select epoch0/1/2 before one originalDEV
+comparison. Training/internal candidates use generic frozen E5 and label-free
+lexical ranks; the full-FIT incumbent enters only originalDEV/conditionalTEST.
+A fit-only speed gate reserves training plus all conditionalTEST inference before
+quality evaluation. The bounded private run requests two T4 GPUs and at most9hours,
+without paid quota. Input preparation and native loading passed; only93.25MB of
+numeric input plus one24.68MB upload archive were added locally, with no new local
+model weights. A reviewed read-only observer tracks the exact version. Its plan,
+source and execution receipts are recorded in `GPU_CE_FIVE_VIEW_V1_PLAN.json`
+and `gpu_runs/ce_five_view_v1`. No new score, CSV or public submission is claimed.
+
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent

@@ -1,0 +1,15 @@
+{
+  "active_or_queued": [],
+  "cancelled_v2_status": "CANCEL_ACKNOWLEDGED",
+  "checked_recent_kernels": 28,
+  "checked_unix": 1795431071.9299033,
+  "free_unreserved_hours": 8.052547604444444,
+  "new_gpu_jobs": 0,
+  "paid": false,
+  "read_only_shutdown_audit": true,
+  "reserved_hours": 0.0,
+  "signed_by": "PM",
+  "status_check_errors": [],
+  "target_v3_status": "COMPLETE",
+  "user_requested_stop": true
+}

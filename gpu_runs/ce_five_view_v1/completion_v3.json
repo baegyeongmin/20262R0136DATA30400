@@ -1,0 +1,163 @@
+{
+  "accepted": false,
+  "attention_backend_policy": "native_PyTorch_SDPA_all_backends_enabled_no_deterministic_requirement",
+  "audit_used": false,
+  "complete": true,
+  "conditional_test_consumer_implemented": false,
+  "csv_created": false,
+  "elapsed_seconds": 4894.028532126,
+  "exports": {},
+  "five_view_joint_crossattention": true,
+  "internal_history": [
+    {
+      "candidate_hits_at_50": 1316,
+      "candidate_recall_at_50": 0.8225,
+      "epoch": 0,
+      "hits_at_1": 235,
+      "hits_at_10": 728,
+      "queries": 1600,
+      "recall_at_1": 0.146875,
+      "recall_at_10": 0.455
+    },
+    {
+      "candidate_hits_at_50": 1316,
+      "candidate_recall_at_50": 0.8225,
+      "epoch": 1,
+      "hits_at_1": 473,
+      "hits_at_10": 1042,
+      "queries": 1600,
+      "recall_at_1": 0.295625,
+      "recall_at_10": 0.65125
+    },
+    {
+      "candidate_hits_at_50": 1316,
+      "candidate_recall_at_50": 0.8225,
+      "epoch": 2,
+      "hits_at_1": 499,
+      "hits_at_10": 1041,
+      "queries": 1600,
+      "recall_at_1": 0.311875,
+      "recall_at_10": 0.650625
+    }
+  ],
+  "kind": "ce_five_view_run_v1",
+  "original_dev": {
+    "candidate_hits_at_50": 1851,
+    "candidate_recall_at_50": 0.9255,
+    "hits_at_1": 542,
+    "hits_at_10": 1216,
+    "queries": 2000,
+    "recall_at_1": 0.271,
+    "recall_at_10": 0.608
+  },
+  "original_dev_passes": 1,
+  "parent_dev_recall_at_10": 0.7465,
+  "plan_sha256": "74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f",
+  "prepared_sha256": "6e0f157460be947daba49a702fa39957f6e44a05505ac0fb0c1fcb17fb7c755a",
+  "preparer_sha256": "8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9",
+  "pretrained_weights_sha256": "1ed84b90cdf3518f76ec9bb93a16f97887eea7c4e7ee5dfb03cc297e394fbbc3",
+  "public_submission": false,
+  "resource_profile": {
+    "attention_backend_policy": "native_PyTorch_SDPA_all_backends_enabled_no_deterministic_requirement",
+    "child_seconds": 31800,
+    "cold_step_seconds": [
+      7.376431222999997,
+      4.085949432000007,
+      3.7648011669999732
+    ],
+    "elapsed_seconds": 91.404727944,
+    "factor": 1.5,
+    "feasible": true,
+    "inference": {
+      "aggregate_pairs_per_second": [
+        1471.8358104041065,
+        1458.4490429962998,
+        1426.9239661169127
+      ],
+      "attention_backend_policy": "native_PyTorch_SDPA_all_backends_enabled_no_deterministic_requirement",
+      "fit_train_only": true,
+      "minimum_pairs_per_second": 1426.9239661169127,
+      "packing_transfers_serialization_included": true,
+      "quality_evaluated": false,
+      "ranks": [
+        {
+          "cycles": [
+            {
+              "pairs": 4000,
+              "scores_sha256": "600cf7fe7713a8cd7da68e24ced0d6ff58b89b47fc752021766238681057d47b",
+              "seconds": 5.435388882000041,
+              "serialized_bytes": 3328
+            },
+            {
+              "pairs": 4000,
+              "scores_sha256": "600cf7fe7713a8cd7da68e24ced0d6ff58b89b47fc752021766238681057d47b",
+              "seconds": 5.485279063000007,
+              "serialized_bytes": 3328
+            },
+            {
+              "pairs": 4000,
+              "scores_sha256": "600cf7fe7713a8cd7da68e24ced0d6ff58b89b47fc752021766238681057d47b",
+              "seconds": 5.6064655090000315,
+              "serialized_bytes": 3328
+            }
+          ],
+          "rank": 0
+        },
+        {
+          "cycles": [
+            {
+              "pairs": 4000,
+              "scores_sha256": "89e6a8fd8a27bf10771113d60d26e5c5cf8a47f59a249290d315c90b031592e2",
+              "seconds": 5.037147267000023,
+              "serialized_bytes": 3328
+            },
+            {
+              "pairs": 4000,
+              "scores_sha256": "89e6a8fd8a27bf10771113d60d26e5c5cf8a47f59a249290d315c90b031592e2",
+              "seconds": 5.110802793000005,
+              "serialized_bytes": 3328
+            },
+            {
+              "pairs": 4000,
+              "scores_sha256": "89e6a8fd8a27bf10771113d60d26e5c5cf8a47f59a249290d315c90b031592e2",
+              "seconds": 5.252855581000006,
+              "serialized_bytes": 3328
+            }
+          ],
+          "rank": 1
+        }
+      ],
+      "score_hash_equality_required": false
+    },
+    "inference_pairs_budgeted": 6664500,
+    "isolated_applied": 6,
+    "isolated_discarded_attempts": 6,
+    "isolated_skipped": 0,
+    "maximum_steady_train_seconds": 3.8793034959999773,
+    "minimum_two_gpu_pairs_per_second": 1426.9239661169127,
+    "pristine_state_sha256": "9a29a898857097a7bfb81e73c7da29cf4dca5de1b1ee409f74ee64ddcec0397f",
+    "projected_total_seconds": 13234.268707180976,
+    "quality_evaluated": false,
+    "reserve_seconds": 900,
+    "steady_step_seconds": [
+      3.7945859199999745,
+      3.836298376000002,
+      3.8793034959999773
+    ],
+    "training_attempts_budgeted": 900,
+    "weights_rng_optimizer_scaler_reset": true
+  },
+  "selected_epoch": 1,
+  "selected_state_sha256": "12038e3462ea9e2a8e19a9ddb245d9611dfd391d2ea3d970f0ba25104012cf01",
+  "selection_biased_dev": true,
+  "teacher_used": false,
+  "test_used": false,
+  "trainer_sha256": "ad029ea0fca29ceefb0213ce4479323d23f2a0c7efd4cf4f20c1283ee18aa35d",
+  "training": {
+    "applied": 899,
+    "attempted": 900,
+    "consecutive_skips": 0,
+    "skipped": 1
+  },
+  "version": 1
+}

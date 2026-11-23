@@ -1,0 +1,31 @@
+{
+  "active_GPU_or_queued_jobs": 0,
+  "best_submission_path": "output/submission_20261123_continue/2025320605_final.csv",
+  "best_submission_sha256": "6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d",
+  "candidate_local_prototype": "203d24/51owner+7independent synthetic checks only",
+  "course_report_written": false,
+  "created_local_kst": "2026-11-23 19:53",
+  "free_unreserved_gpu_hours_at_stop": 8.052547604444444,
+  "incumbent_dev_recall_at_10": 0.7465,
+  "latest_dev_recall_at_10": 0.608,
+  "latest_experiment": "five_view_L12_v3",
+  "latest_result": "completed_negative",
+  "new_batch_adapter_file_exists": false,
+  "new_csv_or_public_submission": false,
+  "next_batch_adapter_or_fit_started": false,
+  "official_best_public_score": 0.76795,
+  "owned_observers_running": 0,
+  "paid": false,
+  "reserved_hours": 0,
+  "resume_requires_explicit_user_instruction": true,
+  "status": "USER_PAUSED",
+  "subagents": [
+    "colbert_preparer:interrupted",
+    "colbert_trainer:interrupted",
+    "reference_workflow:interrupted"
+  ],
+  "temporary_cleanup": "Removed3 zero-length observer temporary logs only;0bytes reclaimed; model/data/archive preserved",
+  "test_inference_performed": false,
+  "unique_archive_present": true,
+  "user_instruction": "?? ???? ???? ?? ????"
+}

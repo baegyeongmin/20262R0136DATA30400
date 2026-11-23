@@ -1,0 +1,23 @@
+{
+  "accepted": false,
+  "actual_gpu_count": 2,
+  "checked_unix": 1795430599.0052779,
+  "child_seconds": 4894.028532126,
+  "collection_receipt_sha256": "d6c20e9e6be8c6cc6383eaf144dffcb198f32c2587f2a07222af37ce6c2fe2a9",
+  "completion_sha256": "f917d3d5da138d973a2d427cdb575eedc2c52a411a39453dac93c8ceeca7c7ed",
+  "dev_recall_at_10": 0.608,
+  "exports": {},
+  "free_unreserved_hours": 8.052547604444444,
+  "incumbent_dev_recall_at_10": 0.7465,
+  "paid": false,
+  "quality_complete": true,
+  "reserved_hours": 0.0,
+  "selected_internal_epoch": 1,
+  "selected_internal_recall_at_10": 0.65125,
+  "source_validator_passed": true,
+  "status": "COMPLETE",
+  "test_used": false,
+  "training_applied": 899,
+  "training_attempted": 900,
+  "training_skipped": 1
+}

@@ -1,3 +1,10 @@
+USER PAUSE ? 2026-11-23 19:53 KST
+- User explicitly stopped all work. Allthreeworkers interrupted. No source/review/ideation/data/CPU/GPU/submission actions until explicituserresume. Rootonlyshutdown/bookkeeping now.
+- GPU/queue0, reservation0;fiveview3completednegative.608 vs.7465. Officialbest.76795 unchanged. See PM_PAUSE_20261123.txt/gpu_runs/pause_20261123/paused_state.json.
+- Old historical task assignments below are INACTIVE. Do not resume them from a status question alone.
+
+HISTORICAL SNAPSHOT BELOW
+
 CURRENT IDEATION OWNERSHIP - 2026-11-23 19:32 KST
 - ExistingGPU3 andoneRootread-onlyobservercontinueunchanged; no trustworthyepoch/stepmetricyet. RootownsAPI/provideddata/launch/collection.
 - preparer completedpure16-columncandidate_local_evidence.py/51syntheticchecks; referenceindependentreview7analyticchecks complete. No actualfeaturegeneration/fit/heldoutquality.

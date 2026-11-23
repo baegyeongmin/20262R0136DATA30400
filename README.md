@@ -1,6 +1,11 @@
 # DATA304 Final Project: Review-to-Product Retrieval
 
-## Verified submission and active experiments
+## Verified submission and paused experiments
+
+Work is **paused at the user's explicit request**. No GPU job, queued job or
+sub-agent remains active. The latest experiment completed below the incumbent;
+no TEST inference or new submission followed. Resume only after a new user
+instruction. See `PM_PAUSE_20261123.txt` for the preserved checkpoint.
 
 The verified Kaggle public Recall@10 is **0.76795** for submission **58741490**,
 up from **0.76180**, **0.75183**, and the earlier **0.71819**. The delivered file is
@@ -88,19 +93,23 @@ A private Kaggle experiment, `pure30101/data304-five-view-l12-20261123/2`,
 remained queued and was explicitly cancelled at the user's request. The official
 output-download API's302 redirect exposed the exact session ID; the official
 cancel API confirmed cancellation, with no notebook deletion or browser login.
-The identical experiment was requeued once as **version3, RUNNING**. Its code,
-private input dataset, model, data split and all training/evaluation settings stay
-unchanged. No model-quality result has been observed yet. It scores each of five reviews against a product separately using
+The identical experiment was requeued once as **version3** and has now completed
+as a valid negative result. Two T4 GPUs finished899 updates out of900 attempts
+(one skipped overflow) in4894.03 child seconds. Internal Recall@10 was0.4550,
+0.65125 and0.650625 at epochs0/1/2, selecting epoch1. Its one originalDEV pass
+reached **0.6080**, below the incumbent0.7465; candidate recall@50 was0.9255.
+It was rejected, exported no model/ranks, and performed no TEST/CSV/submission.
+The private input dataset and scientific settings were unchanged on the retry. It scores each of five reviews against a product separately using
 MiniLM-L12 cross-attention, with128 review and124 metadata tokens per pair,
 then averages valid-view logits. Two fixed epochs use14,400 FIT-training queries;
 1,600 product-disjoint internal queries select epoch0/1/2 before one originalDEV
 comparison. Training/internal candidates use generic frozen E5 and label-free
 lexical ranks; the full-FIT incumbent enters only originalDEV/conditionalTEST.
 A fit-only speed gate reserves training plus all conditionalTEST inference before
-quality evaluation. The bounded private run requests two T4 GPUs and at most9hours,
+quality evaluation. The completed private run requested two T4 GPUs and at most9hours,
 without paid quota. Input preparation and native loading passed; only93.25MB of
 numeric input plus one24.68MB upload archive were added locally, with no new local
-model weights. A reviewed read-only observer tracks the exact version. Its plan,
+model weights. The reviewed read-only observer collected completion and has exited. Its plan,
 source and execution receipts are recorded in `GPU_CE_FIVE_VIEW_V1_PLAN.json`
 and `gpu_runs/ce_five_view_v1`. No new score, CSV or public submission is claimed.
 

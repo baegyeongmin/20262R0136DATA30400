@@ -1,0 +1,66 @@
+PURE SOURCE/SYNTHETIC FEASIBILITY PROTOTYPE
+
+candidate_local_evidence.py,14671 bytes
+SHA256203d24f6d5c6991464d8de83ad53d1f3457f1a2a2671912495def2d4396917c8
+No provided data/arrays/text/IDs/vocabulary/labels, model/API/GPU or training used.
+Current five-view run and all frozen sources unchanged.
+
+API
+  candidate_local_features(review_counts,catalog_incidence,candidate_indices,
+                           global_idf=None) -> float32[K,16]
+  review_counts: CSR[5,V], finite nonnegative counts -> per-view binary presence.
+  catalog_incidence: CSR[N,V], stored0/1; duplicate unit coordinates unioned.
+  candidate_indices: nonempty unique integer1D in catalog bounds; variableK.
+  optional global_idf: finite nonnegative real vector[V], defaultones.
+No label/gold/heldout argument; no adapter, fit, DEV, grid or data CLI.
+Only CLI is self-test.
+
+Exact formulas (also pinned in module docstring)
+  df_C(t) counts ALL selected candidate documents BEFORE query matching.
+  w(t)=log((K+1)/(df_C(t)+1))*global_idf(t) for0<df_C(t)<K; otherwise0.
+  For a nonempty review term setQ and candidate term setD:
+    known={t inQ:df_C(t)>0}; unsupported=Q-known.
+    mass=sum(w(t) for t inQ intersectionD).
+    local_weighted_coverage=mass/sum(w(t) for t inknown).
+    local_rare_matched_mass_per_known_term=mass/len(known).
+    known_unmatched_fraction=len(known-D)/len(known).
+  Zero denominator ->0. Empty views excluded from statistics; no valid views ->0.
+  All-common df==K has no local discrimination. df==0 contributes to NONE of
+  these three candidate feature families: it is unsupported query evidence,
+  not a document-specific contradiction or negative filter.
+
+Fixed16 names/order
+  Families in order:
+    local_weighted_coverage
+    local_rare_matched_mass_per_known_term
+    known_unmatched_fraction
+  Each contributes suffixes in order: _mean,_max,_min,_std,_top2_mean.
+  _std is population std(ddof0); top2_mean averages largestmin(2,validviews).
+  Column15: unsupported_query_fraction_mean_diagnostic, equal to the mean
+    len(unsupported)/len(Q) over nonempty views, CONSTANT across all candidates.
+  FEATURE_NAMES is the exact immutable16-string tuple in source.
+  Constant diagnostic alone cannot alter a linear within-query ranking.
+  Optional global IDF multiplies only local discriminative weights; global
+  common/unsupported weights cannot invent candidate-specific evidence.
+
+Validation
+  .venv/Scripts/python.exe -B candidate_local_evidence.py self-test
+  51 published synthetic checks PASS; reviewer independently reran51 and added
+  7 analytic checks PASS, no blocker. Independent Python-set/scalar reference,
+  variableK400, candidate permutation equivariance, review order invariance,
+  count repetition invariance, sparse buffer/canonical flags/IDF/index immutability,
+  binary duplicate coordinate union, unsupported-only/common-only/all-empty,
+  one valid review/K1/V0, shape/type/negative/nonfinite/duplicate/out-of-range
+  rejection. Actual labels/data/training/API/network/GPU all false.
+
+Truth limits / next gate
+  This returns evidence only; it neither ranks nor learns nor removes candidates.
+  No quality, timing or score improvement measured. Root's FIT-only clean50
+  coverage.8175 and lexical400.955764 motivate variableK; no new metric computed.
+  Each invocation currently copies/canonicalizes the ENTIRE catalog CSR before
+  selecting K. This favors purity/immutability in the prototype; future authorized
+  batch adapter MUST validate/binarize the catalog ONCE and reuse immutable CSR
+  slices; it must not invoke the current full-copy path for each14.4k query.
+  No such adapter or optimization is implemented/authorized here.
+  Actual private processing, feature adapter, scaler/training, clean14.4k/1.6k
+  evaluation and any originalDEV/TEST use require a separate PM decision.

@@ -1,0 +1,126 @@
+PM IDEATION PRIORITY ? 2026-11-23
+Internal engineering decision memo. No final course report; no new model result.
+Current official best0.76795; target0.9 unachieved. Existing fiveview/3 runs
+unchanged under74e928/ad029/8b/6e0 and the single6c352 observer.
+
+COMPLETED WORK
+Three independent source/public-primary-research streams audited existing code,
+then Root privately measured only catalog metadata and FIT-TRAIN aggregates.
+No provided text/vocab/IDs/tokens/examples were sent to an LLM. No new GPU job,
+internal-validation metric, originalDEV metric, AUDIT or TEST processing occurred.
+This is ideation plus a source/synthetic CPU prototype, not an accepted model.
+
+ACTUAL DIAGNOSTICS AND PRECISE LIMITS
+- 14400FIT-TRAIN: genericE5top64+lexical400 fixedRRF cleanTop50 retrieval coverage
+  .8175, top10 .5866667. This pool alone cannot return missing positives on that
+  training subset. It is NOT the current deployment incumbentTop50 selector.
+- Pure lexical first400 (no learned word/category additions): training coverage
+  K50 .7790278/K100 .8594444/K200 .9163194/K400 .9557639.
+  Lexical400 union existingclean50 .9607639. These are different selectors,
+  training diagnostics, not held-out estimates or a promise of future quality.
+- Full50000 catalog metadata at the SAME public L12 tokenizer:84.01% exceed
+  124contenttokens;10.448% exceed512. Median269/p90=519/p99=829. Title+store
+  mean30.9247tokens, only4/50000 exceed124. Thus current head124 representation
+  actually truncates most metadata, usually beyond the short identity prefix.
+  This does NOT establish that dropped content is useful or explains errors.
+- All50000 packed124 document inputs are exactly distinct. Exact representation
+  duplicates are not this representation's bottleneck; near-semantic ambiguity
+  and incomplete metadata remain possible. No Bayes ceiling inferred.
+- Existing two-top10 oracle (parent and ColBERT ONLY) is1587/2000=.7935 from
+  recorded1149both+344parentonly+94ColBERTonly. Reaching1800 needs213hits outside
+  that union. This is descriptive reusedDEV arithmetic, not new evaluation, and
+  does NOT bound routing over every constituent model or the full candidate pool.
+
+PRIORITY1: CATALOG INFORMATION + CHEAP400?50 SCREENING
+The strongest new information hypothesis is product-side span selection. Existing
+systems have query aggregation variations but CE124/160 and ColBERT180 mostly
+see the document head. Public E5's512 cap is less restrictive; do not claim all
+encoders share the124limit.
+Future fixed design: preserve a title/store view; create a small fixed number of
+field-aware, title-anchored feature/description chunks. The same generic public
+E5 query vector scores chunks without labels. Choose ONE metadata chunk for
+an individual query-candidate CE pair; the CE still scores five query reviews.
+At unchanged finalK50 this keeps CE pair count unchanged, not overall compute:
+new catalog chunk encoding/indexing and CPU chunk scoring are extra work.
+Five768D FP16 vectors*50000 products =384MB raw vectors, plus token storage;
+no default multi-gigabyte cross-attention cache. Any fewer chunks/projection is
+a separate declared design, not a silent fallback after quality is observed.
+Five anchored chunks do not cover every829-token99thpercentile document; record
+coverage honestly. Max-over-chunks can favor longer documents/boilerplate; test
+that failure mode with FIT-only diagnostics. Generic E5 may choose the wrong
+span, and input-distribution shift requires a new training protocol, not mutation
+of the live ad029 model or its TEST pass.
+CRITICAL: preserving50 CE candidates does NOT solve .8175clean coverage by
+itself. The cheap selector over a clean400 pool must retain positives before CE.
+Scoring200/400 with CE would increase pair count4x/8x, so do not present it as
+free. Measure cheap-screen coverage on cleaninternal1600 only after a fixed
+FIT-training design; do not infer the current deploymentTop50 coverage here.
+Primary conceptual support (not project-specific performance evidence):
+https://arxiv.org/abs/2008.09093
+
+PRIORITY2: CPU CANDIDATE-LOCAL IDENTIFICATION EVIDENCE
+Compute token DF within the actual candidate set BEFORE lexical match scoring,
+so words that separate close products get a different weight from words shared
+by every candidate. Existing globalIDF/phrase/char/tokenMaxSim and score-level
+z-score/percentile normalization do not implement that local token background.
+Add a separate typed-quantity hypothesis: property/dimension/value/range/role
+agreement, contradiction or UNKNOWN. Normalize units conservatively; capacity
+and compatibility-device size are different roles, not raw digit mismatches.
+Missing metadata and ambiguous units must not cause hard filtering.
+First step AUTHORIZED SOURCE/SYNTHETIC ONLY: candidate_local_evidence.py, a
+16-column pure CSR feature prototype with no data loader/labels/fit command,
+independent scalar-reference/permutation/empty-case tests. Tokens absent from
+ALL candidates are unsupported query evidence, not per-product contradictions.
+A later bounded CPU experiment would fit only14400 and select on1600 product
+holdout; no allFIT-supervised word/category/incumbent evidence internally.
+No new quality evaluation is authorized by this memo. Typing needs a separate
+high-precision coverage assessment before its more complex role parser is built.
+
+PRIORITY3: LEARN RELIABILITY AND CROSS-REVIEW INTERACTION
+Replace fixed mean5 with a candidate-conditioned gate or a small review-set
+attention module. Compare the simple gate with attention under one predeclared
+FIT-internal protocol; unordered-review invariance is testable synthetically.
+A new public-frozen L12 joint-CLS cache is NOT already available. All16000*50*5
+pairs require4million new forwards; rawFP16 CLS384 would be3.072GB. Fixed seed42
+projection384?64 yields512MB plus16MB logits, with unmeasured information loss.
+An alternative genericE5 per-review representation needs80k new FIT review
+encodes and122.88MBFP16 instead; existing bundle embeddings are not per-review
+vectors, and the two representation designs must not be silently substituted.
+The live model exports neither raw view logits nor CLS, and rejected selected
+weights are not retained; never assume a reusable own-model/teacher cache.
+Primary architecture support, not a promised retrieval gain:
+https://proceedings.mlr.press/v97/lee19d.html
+
+LOW-COST BACKUP HYPOTHESIS: GENERIC VECTOR HUBNESS CORRECTION
+Source audit found no CSLS/embedding-density correction. The already sealed
+public-generic E5 vectors can support a CPU-only pilot: rQ(d) is mean cosine to
+its fixed10 nearest FIT-TRAIN queries, and rank by2cos(q,d)-rQ(d). The query-side
+CSLS term is constant across candidates of one query and does not affect order.
+No labels define the reference bank; no DEV/TEST/audit queries enter it. Its
+transfer from bilingual/cross-modal retrieval to this product task is an
+INFERENCE, not an established improvement. It can wrongly penalize legitimate
+popular products or introduce seen-product/reference-distribution bias. Measure
+hub concentration and gains/losses on FIT-only diagnostics before promoting it.
+No new fitting/quality run now. Extra storage for a50000F32 penalty is200KB;
+reference scans still cost CPU time, so benchmark rather than promise latency.
+Primary mechanism sources:
+https://arxiv.org/pdf/1710.04087
+https://aclanthology.org/2023.emnlp-main.652/
+
+DEPRIORITIZED
+- More RRF weights over the same two outputs: no new identifying information.
+- Re-proposing globalIDF/rarephrases/char/per-review min-max/312scalar features:
+  already implemented. A learned gate alone is not proof that attention helps.
+- Full cross-encoder over400 or another BGE-large unchanged attempt: unmeasured
+  large cost; previous large resource gates failed.
+- Distillation before establishing a clean teacher: no verified FIT teacher
+  cache exists. AllFIT-trained teachers invalidate a clean1600 evaluation.
+- MMR/diversity heuristics: exact-one-product Recall@10 is not a novelty task;
+  automatic deduplication/penalties can suppress the true nearby variant.
+
+NEXT OWNERS
+Preparer: source/synthetic local-token prototype. Reference: independent math
+and invariance review. Trainer: red-team catalog-span selection at fixed pair
+count. Root: aggregate diagnostics, prioritization and the existing GPU observer.
+Current experiment stays frozen; future actual experiments need their own fixed
+protocol/lineage/resource gates. No report/submission/audit/TEST side effects.

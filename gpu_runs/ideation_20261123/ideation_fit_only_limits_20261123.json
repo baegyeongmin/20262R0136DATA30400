@@ -1,0 +1,29 @@
+{
+  "audit_decoded": false,
+  "catalog_document_at_124_cap_fraction": 0.84236,
+  "catalog_encoded_duplicate_groups_124": 0,
+  "catalog_encoded_unique_documents_124": 50000,
+  "clean_pool_policy": "fixed genericE5top64+lexical400 RRF30 top50; NOT incumbent DEV/TEST pool",
+  "created_utc": "2026-11-23T10:12:15.000073+00:00",
+  "fit_train_clean_retrieval_coverage_at_50": 0.8175,
+  "fit_train_clean_retrieval_recall_at_10": 0.5866666666666667,
+  "fit_train_gold_in_ambiguous_encoded_group_fraction": 0.0,
+  "fit_train_gold_in_encoded_group_gt10_fraction": 0.0,
+  "fit_train_queries": 14400,
+  "fit_train_valid_review_at_128_cap_fraction": 0.21284722222222222,
+  "fit_train_valid_reviews_mean": 5.0,
+  "internal_validation_metric_used": false,
+  "interpretation_limits": [
+    "At-cap does not prove truncation: full original lengths not decoded here.",
+    "Exact encoded-document ambiguity alone is not an accuracy ceiling; candidate rank priors can still distinguish.",
+    "FIT training retrieval numbers are descriptive and are not held-out quality.",
+    "Clean FIT pool differs from deployed incumbent top50; these do not establish its coverage or a .9 ceiling."
+  ],
+  "largest_encoded_document_group_124": 1,
+  "new_model_fit": false,
+  "original_dev_decoded": false,
+  "prepared_sha256": "6e0f157460be947daba49a702fa39957f6e44a05505ac0fb0c1fcb17fb7c755a",
+  "scope": "FIT-TRAIN diagnostics only, not validation/model scoring",
+  "source_sha256": "8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9",
+  "test_decoded": false
+}

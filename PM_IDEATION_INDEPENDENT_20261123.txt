@@ -1,0 +1,146 @@
+INDEPENDENT BOTTLENECK / TWO-CANDIDATE IDEATION
+2026-11-23 | reference_workflow | source/public papers/existing aggregates ONLY
+No implementation, provided examples/arrays/labels, model/API/watch/GPU/quality run.
+
+DECISION: STOP EXPECTING SCALAR FUSION ALONE TO SUPPLY .9
+Verified public best.76795; selected originalDEV.7465 (selection-biased). Existing
+fixed-RRF receipt aggregates: parent1493/2000 hits, ColBERT1243, both1149,
+parent-only344, ColBERT-only94, neither413; union1587=.7935. Choosing WHICH of
+the two existing top10 lists to use per query has an oracle ceiling.7935, not.9.
+Even an ideal router needs at least213 further hits from outside those two top10
+lists to reach1800. This is a router ceiling, NOT a full-pool reranking ceiling.
+The measured fixed combination.7335 is1467 hits, a net loss26 against parent.
+
+Structural limitation of that particular failed rule: a new-only item receives
+at most.5/(60+1)=.0081967; ten parent items already receive at least1/(60+10)=
+.0142857 each, with nonnegative bonuses. Therefore NO item outside parent600
+could enter its top10, even though code constructed a union. That failed rule
+tested reordering the old pool; it could not test new retrieval coverage.
+Do not conclude that independent retrieval or a different ranking objective is
+disproved by this result. Do not retrospectively change its declared weight.
+Source: COLBERT_FIXED_RRF_PLAN.json and existing fixed_rrf_dev_v1/dev_decision.json;
+only its stored scalar fields were read, no new evaluation or per-query errors.
+
+1. CATALOG-SIDE MULTI-CHUNK RETRIEVAL — FIRST NEW CANDIDATE
+Hypothesis: relevant metadata is missing from current document representations,
+even after retaining allfive query reviews. Current CE uses124/160 document
+tokens; ColBERT180. All are single truncated catalog views. The existing E5
+review probe changes QUERY aggregation while explicitly keeping product vectors
+unchanged; it does not test this document-side information bottleneck.
+
+Concrete fixed pilot: use the already eligible GENERIC frozen E5-base-v2, no
+additional backbone training. Represent each product with at most four chunks:
+title/store/features head128; description first256/middle256/final256 content
+tokens, deterministic positions with empty/duplicate chunks collapsed. Encode
+five reviews independently at fixed512 head/tail with native E5 query prefix;
+use passage prefix for metadata chunks. Product score is mean over nonempty
+reviews of max cosine over nonempty product chunks. Exact tiled full50000 search,
+then fixed top400 product pool; stable catalog-index ties. No old parent600 limit
+and no weak-RRF insertion. These are proposed choices to freeze before data use,
+not choices inferred from observed errors. Max may over-reward spurious matches;
+it is an unmeasured baseline, not a guaranteed best aggregator.
+
+Validate: same product-disjoint FIT14400/1600 split. Only14400 defines any IDF/
+normalization/training decisions; no model fitting needed in this first pilot.
+Evaluate predeclared internal1600 C50/C200/C400 and R1/R10 against label-clean
+single-product-vector E5+lexical baseline, no gold injection. OriginalDEV gets
+one frozen comparison only after the internal decision; do not compare repeatedly
+or tune chunk locations/weights there. No all-FIT-trained incumbent in internal
+feature construction. Its existing originalDEV score is a later operational gate.
+
+Cost: <=200000 catalog sequences once plus80000 FIT-review sequences (<=280000
+encoder sequences before originalDEV/conditionalTEST); compact FP16 vectors at
+768D are <=307.2MB catalog and122.88MB FIT reviews, plus separate small tokens.
+Do not duplicate millions of review/product pairs. Full1600 evaluation entails
+up to1.6billion review/chunk cosines; tile it, never materialize the full tensor.
+Actual encoder and tiled-search throughput need a FIT-only benchmark. This is
+lower training risk than another large encoder, but runtime is NOT established.
+No launch while the current job consumes/reserves the budget.
+
+Primary motivation: PARADE studies aggregation of passage representations when
+transformer length limits prevent reading whole documents, and shows aggregation
+choice depends on task. We borrow the document-coverage hypothesis, not its
+weights/data/claimed results: https://arxiv.org/abs/2008.09093
+
+2. CANDIDATE-CONDITIONED SET RANKER — SECOND NEW CANDIDATE
+Hypothesis: a fixed mean discards review-to-review interactions. A generic review
+and one precise identifying review should not always receive identical influence;
+conflicting versus repeated evidence may matter. This is distinct from simply
+trying max/median after DEV and from scalar source-weight tuning.
+
+Concrete small model: frozen generic E5 review vectors; for each candidate,
+shared MLP64 over each of five [q_r*d, abs(q_r-d), cosine] interaction vectors;
+one two-head64D self-attention set block without positional embeddings, learned
+pooling then scalar output. Empty views masked. Train only this small head with
+grouped listwise softmax, gold+31 clean generic-E5/lexical negatives, seed42,
+fixed five epochs/AdamW1e-3/weight_decay.01, earliest best internalR10. Candidate
+pool fixed clean E5+lexical union600, label-free; gold injected only in supervised
+training groups. No query/product IDs or gold-dependent features/heldout filters.
+Separate declaration/source review required before any feature/model processing.
+
+Validate on the same untouched-by-this-training1600 product groups; no all-FIT-
+trained word/category/CONT/ColBERT/incumbent scores in that validation. Use generic
+frozen inputs so changing the split does not leave a trained-parent leak. Keep
+the selected14400-trained head, no refit on internal validation. One originalDEV
+full-pool comparison afterward; strictgain only permits TEST. Internal1600 was
+already used in earlier development, so call it development, not a fresh unbiased
+estimate. Review-order permutation invariance and masked-view gradients must be
+synthetically verified; no attention pattern or text is exposed to an LLM.
+
+Why prior failures do not settle it: GPU_E5_PAIR_PLAN uses ONE bundled q vector;
+the E5 review probe only tests fixed aggregation without a learned set head.
+Historical expanded/context rankers already have per-review mean/max/min/std,
+character and rare-phrase features—adding those again is not novel. This model
+instead learns interactions among independent contextual review vectors. The
+unrun OOF fallback has11 scalar source features and repurposes originalDEV labels;
+it neither tests this head nor proves .9. Existing LTR failures are cautionary
+evidence; this is a bounded hypothesis, not an assertion that attention will win.
+
+Cost: share generic review vectors with candidate1; a single-product-vector
+version can reuse existing generic catalog vectors, avoiding chunk encoding.
+No full-transformer backprop; small-head learning can run CPU or one later bounded
+GPU slot after measured capacity. Stream candidate interaction batches; do not
+cache16000*600*5*768 features. Do not reserve a second live GPU job now.
+Primary set-interaction architecture reference (new head randomly initialized,
+no external training data): https://proceedings.mlr.press/v97/lee19d.html
+
+AGGREGATES THAT DISTINGUISH THE BOTTLENECK — FUTURE ROOT-ONLY DIAGNOSTIC
+Use FIT internal1600 only; keep all missing-gold queries in denominator. Report
+counts and numerical distributions, never IDs/token values/text/per-query rows.
+- Coverage C_K=P(gold in candidateK), K50/200/400/600. Any reranker constrained
+  to that pool has R10<=C_K. Historic sparse400.9505 and ColBERT R200.933 are
+  encouraging coverage measurements, not proof current incumbent C50>=.9.
+- Conditional rank quality R10/C_K when C_K>0: exact factorization
+  R10=C_K*P(top10 hit|gold covered). High coverage/low conditional score argues
+  for ranking; low coverage argues for catalog/query representation or retrieval.
+- Candidate-set and top10 hit intersections: new-only recovered, old-only lost,
+  shared hits, neither, and oracle coverage union. Pair counts, not raw score
+  scales, distinguish complementarity from a calibration failure. Never mistake
+  twenty returned IDs for a legal ten-item submission.
+- Catalog length/truncation percentiles and fraction of train/validation pairs
+  whose rare-token overlap exists ONLY beyond124/160/180/512. Compute privately
+  with supplied-data tokenizer/IDF; emit proportions only. This tests candidate1's
+  information-loss premise before expensive training; no originalDEV error mining.
+- Exact full-review-set collision buckets and full/packed catalog collision-size
+  histograms. Identical observable queries with >10 distinct target labels can
+  induce an empirical top10 ambiguity ceiling (sum ten largest label counts per
+  bucket /N); derive/label this carefully, without IDs as features. Packed-document
+  collisions bound that representation, not the task. No collisions does NOT prove
+  identifiability or a reachable.9. Prior native-catalog duplicate count0 does not
+  establish a Bayes ceiling or rule out lost discriminative tail information.
+
+PRIORITY / COURSE BOUNDARY
+First keep the current five-view experiment and its strict one-DEV gate intact.
+Next authorize only the bounded internal aggregate diagnostic, then choose ONE
+new candidate: coverage/tail-loss evidence favors1; high coverage but weak ranking
+favors2. Existing OOF calibration is an unrun low-GPU-cost fallback, not new proof
+or permission to train on DEV. No further public-score tuning or AUDIT access.
+
+Official final_project.pdf page2 (previously verified instructions) permits
+provided files only and pretrained models NOT fine-tuned on Amazon product data;
+review text/summaries/rewrites cannot go to external LLM services. Use approved
+generic E5 lineage, supplied labels and catalog-derived chunks only; papers give
+methods, not permission to add their datasets/checkpoints. No generated external
+review data, web augmentation or hidden labels. OriginalDEV role/bias disclosed;
+AUDIT/TEST untouched. Current public.76795 remains the only stated best; .9 is
+the unachieved objective. This note schedules/launches/implements nothing.

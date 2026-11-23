@@ -1,0 +1,39 @@
+FIT-TRAIN-ONLY AGGREGATE INTERPRETATION
+2026-11-23 | reference_workflow | numbers supplied by Root; no new evaluation
+Postscript to PM_IDEATION_INDEPENDENT_20261123.txt raw34b843f7 (unchanged).
+
+Root privately measured14400 original FIT-TRAIN queries only, not internal1600,
+originalDEV, TEST or audit. Clean generic-E5/lexical top50 coverage.8175;
+its top10 hit rate.586667. Pure lexical400 coverage.9557639, union of lexical400
+and clean50 coverage.9607639. These are different candidate pools and must NOT
+be treated as the deployed incumbent's top50 coverage or heldout performance.
+
+Interpretation: for THIS FIT-TRAIN subset, a ranker strictly constrained to that
+clean50 cannot exceed.8175 R10, even with ideal ordering. Coverage-first changes
+are necessary for a.9 target on this subset. Expanding to lexical400 preserves
+substantially more possible positives; it does not itself deliver.9 ranking or
+prove validation/test coverage. Do not change the active predeclared five-view
+protocol or tune K using its DEV results. Any larger-pool/new-feature experiment
+needs a separate frozen clean internal protocol and cost gate.
+
+Root's tokenizer-only catalog measurements:84.01% of full metadata exceeds124
+tokens,10.448% exceeds512; median269/p90=519/p99=829. Title+store mean30.9247,
+only4/50000 exceed124. Earlier84.236% at the padded124-token cap was merely a
+saturation statistic; the new full-length measurement establishes truncation.
+This supports testing catalog-side evidence retention/selection; it does not
+establish that discriminative query-matching information was actually discarded
+or that longer input will improve quality. Source/programs process text privately;
+no original text/token values were read by this reviewer.
+
+All50000 packed124-token catalog rows are exact-unique. This rules out exact
+collisions under that particular encoded representation; it does not establish
+task identifiability, absence of semantically indistinguishable products, a Bayes
+ceiling, or a reachable.9. Never claim the ambiguity issue is solved by uniqueness.
+
+The earlier.7935 oracle ceiling applies ONLY to choosing between incumbent and
+ColBERT hard2 TOP10 lists. It is not an all12-source oracle, a full600 reranker
+ceiling, or an impossibility bound on the task. New local-evidence or chunk
+experiments may exploit ranks below10 or newly retrieved products; whether they
+do so must be measured under the separately declared FIT-internal protocol.
+No model/code implementation, arrays, labels, API, GPU, quality test, watcher or
+submission was performed for this postscript; it schedules no new job.

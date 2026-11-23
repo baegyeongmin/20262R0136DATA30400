@@ -1,0 +1,24 @@
+{
+  "audit_used": false,
+  "catalog_documents": 50000,
+  "created_utc": "2026-11-23T10:21:45.619566+00:00",
+  "full_metadata_gt124_fraction": 0.8401,
+  "full_metadata_gt512_fraction": 0.10448,
+  "full_metadata_mean_tokens": 294.02316,
+  "full_metadata_tokens_p50_p90_p99": [
+    269.0,
+    519.0,
+    829.0
+  ],
+  "interpretation": "Confirms truncation of current title/store/features/description head124 representation, not whether dropped tokens contain useful identity evidence.",
+  "new_GPU_job": false,
+  "new_model_fit": false,
+  "query_reviews_or_labels_read": false,
+  "raw_text_vocab_ids_or_tokens_printed": false,
+  "source_data_sha256": "8862de3da0ad211eae04beff4dfeecabbc4ba68a346e014b63670bb9362f440d",
+  "test_queries_used": false,
+  "title_store_gt124_fraction": 8e-05,
+  "title_store_mean_tokens": 30.9247,
+  "token_lengths_no_specials": true,
+  "tokenizer": "pinned public L12 tokenizer15c4"
+}

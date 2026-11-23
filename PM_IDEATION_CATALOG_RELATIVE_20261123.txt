@@ -1,0 +1,155 @@
+INTERNAL SOURCE-ONLY IDEATION: CATALOG-RELATIVE EVIDENCE
+2026-11-23. No implementation or actual experiment authorized by this note.
+No provided rows/reviews/summaries/vocabulary/tokens/IDs/labels/examples/arrays
+opened or supplied to an LLM. No GPU/API/watch/quality operation performed.
+
+Recommendation: consider one small CPU experiment with candidate-conditioned
+token evidence first; typed property/quantity evidence is a second independent
+option if its private aggregate coverage is sufficient. Neither has a measured
+score or a credible promise to reach0.9. Current five-view/3 runs unchanged.
+
+Root's newly supplied FIT-TRAIN-only aggregates (no heldout metric) sharpen this:
+current cleanTop50 training coverage=.8175;50000 packed124 documents are all
+unique;84.236% documents exactly hit124cap and21.285% valid reviews hit128cap.
+Cap equality does NOT establish truncation: original full lengths were not read.
+Training coverage does NOT establish heldout/TEST coverage, but it makes a new
+top50-only route unsuitable as the main0.9 strategy. Prefer a separate CPU
+clean400 proposal after Root checks pure lexical-first400 FIT-train coverage.
+Never substitute the learned-word/category additions or allFIT incumbent pools.
+
+What is ALREADY implemented; do not repeat
+  rerank.py:65+: BM25/title/TFIDF/review-TFIDF, per-review mean/max/min/std,
+  relative-to-max scores, title character3-5grams, dense/category evidence.
+  improve.py:49-115: singleton/globalIDF, title coverage, numeric-token coverage
+  and numeric_unmatched_idf, second-best/per-review consensus and sparse matches.
+  phrase_features.py:15/43+: singleton title2-3grams and per-review character/BM25.
+  next_word_features.py:19/27+: learned top32 query-token to top20 title-token
+  MaxSim/coverage, projected token weights and full/per-review/title statistics.
+  next_category_features.py: hierarchy/ridge categories,44 features.
+  context_features.py:10 and gpu_ltr_rebuild.py:308 normalize COMPLETED feature
+  scores across candidates with z-scores/percentiles;312-feature LTR is not a
+  bare lexical baseline. gpu_extra_features.py adds the above53/100 raw columns.
+  Hence new globalIDF/BM25/phrase/char/MaxSim/score-normalization/five-review
+  voting alone are overlap, not distinct proposals. Reusing old allFIT-trained
+  word/category features would also invalidate the new clean internal split.
+
+1. Candidate-conditioned token discrimination (preferred small CPU probe)
+Hypothesis, not diagnosed data: candidates may share topic/marketing vocabulary
+while differing in identity-bearing words. Global rarity and aggregate score
+normalization do not reveal which exact observed query tokens discriminate
+WITHIN the current candidate list.
+
+Executable supplied-data-only specification
+  For a separate future experiment, freeze clean400 from genericE5top64 plus
+  ONLY lexicalfirst400, equalRRF30 then catalog-index ties, keep400. The existing
+  sparse first400 alone is the prerequisite coverage control Root is checking.
+  Apply the chosen fixed generator to FIT/internal validation identically; do
+  not change running five-view clean50. Parse title/store separately from metadata;
+  deterministic normalization only. For each query C, count document frequency
+  of token/short title span over candidate documents, collapsing exact duplicate
+  metadata groups for frequency counts. Let w_C(t)=log((|C|+1)/(df_C(t)+1)).
+  All-common terms receive zero; uncommon terms outside the query add nothing.
+  For each of five review views compute separately field-specific matched
+  w_C mass, unmatched query mass, and discriminative coverage. Aggregate valid
+  views with count/mean/min/max and multi-view corroboration. Keep an explicit
+  no-local-anchor flag; a missing anchor is UNKNOWN, not incompatibility.
+  Freeze <=16 such new columns. The candidate set changes token weights BEFORE
+  scoring. This is not z-scoring/percentile-ranking a previous global score.
+  Fit one fixed regularized listwise linear softmax scorer on14.4k training
+  queries only; fixed optimizer/regularization/iteration cap must be predeclared
+  by PM. Include a frozen generic retrieval-rank feature as the control prior.
+  No teacher, language-model input, external corpus or trained word vectors.
+
+Validation / failure criteria
+  Exactly existing seed42 product-group internal1600 remains untouched for fit.
+  No gold injection; candidates are generated without labels. Train loss may
+  use only queries whose gold is already present; internal misses count zero.
+  Compare to the SAME frozen clean400 rank baseline. Report Recall@10, candidateR400,
+  number changed queries and paired gain/loss counts, plus aggregate no-anchor
+  and duplicate-group frequencies. Report full internal set, not anchor-only.
+  Stop if gains come only from candidate recall or this is effectively a
+  monotone transform of old overlap. Plain pairwise overlap subtraction is
+  rejected: without set-dependent weights it reduces to old score differences.
+  OriginalDEV is repeatedly used and selection-biased. Only a predeclared
+  selected candidate may get one later originalDEV comparison; no TEST tuning.
+
+Resource / practical limits
+  16000*400*32 anchors is204.8M token lookups;16 float32 columns are409.6MB FIT,
+  51.2MB originalDEV,508.36MB TEST, excluding sparse catalog dictionaries.
+  These are storage/arithmetic estimates, NOT a benchmark. Stream query blocks;
+  never recreate the312-feature archive. No GPU needed for feature/scorer work.
+  Candidate-list dependence makes performance sensitive to selector changes;
+  freeze one selector for train/internal validation, and declare any later
+  incumbent-selected DEV distribution mismatch explicitly.
+
+2. Typed property/quantity/model-role agreement (distinct second option)
+Hypothesis, not diagnosed data: same-family variants can have similar text but
+different sizes/counts/specifications or compatible model roles. Existing
+numeric_idf_coverage marks digit-containing tokens; it does not bind a number to
+its property/unit, compare normalized quantities, or distinguish own identity
+from a model mentioned only as a compatibility target. Parsing complete supplied
+metadata can also expose attributes outside the current124-document-token budget.
+
+Executable supplied-data-only specification
+  Deterministic catalog-local parser creates tuples (property anchor, unit
+  dimension, normalized rational value/range, role, extraction confidence).
+  Generic unit arithmetic is code, not an external task dataset. Only unambiguous
+  aliases/conversions; preserve model-code digits and leading zeros. Require
+  matching property/context anchors before comparing equal-unit quantities;
+  mass alone must not conflate product weight with supported-load capacity.
+  Extract alphanumeric identity codes separately from text explicitly scoped
+  by compatibility/fit/for cues. Build only catalog-derived dictionaries.
+  Review comparison/wishlist/negation scopes are uncertain: no hard inference
+  that a mentioned alternate model belongs to the purchased product. Prefer
+  corroborated independent-view evidence; emit UNKNOWN/contradiction flags,
+  never hard-remove a candidate based on one uncertain mention.
+  New <=16 columns: typed exact/converted-value agreement, anchored mismatch,
+  explicit compatible-role agreement/mismatch, extraction coverage/uncertainty,
+  cross-view corroboration. A fixed small scorer can learn conservative use on
+  clean14.4k, with the identical heldout1600 protocol above.
+
+Optional retrieval rescue must be a SEPARATE predeclared experiment
+  A fixed-candidate reranker cannot recover an absent gold. If a private ceiling
+  check rules it out, typed inverted postings/rational-value indexes over the
+  full50k catalog can retrieve an additional fixed50 candidates, then union with
+  generic clean400. This is a new candidate generator, not an unreported reranker
+  improvement. Freeze ranking/cap/ties before evaluation, apply identically to
+  training/internal validation, count misses zero and never inject gold.
+  Do not run a K/grid or add this rescue after inspecting originalDEV errors.
+
+Resource / rejection criteria
+  One catalog parse and query parse; sparse postings, no full-catalog transformer
+  forward. K400 candidate comparisons and compact16-column output remain far
+  below the old feature archive. Runtime/coverage unknown until PM authorizes
+  an aggregate-only feasibility measurement. If reliable anchored spans are
+  scarce, or contradictions mostly reflect comparisons/compatibility confusion,
+  reject rather than broaden rules from heldout examples. Do not download
+  attribute-trained Amazon models, knowledge graphs or external product data.
+
+Ceiling checks precede any model recommendation
+  Pure top50 reranking has R10<=candidateR50; if R50<0.9 it cannot reach0.9.
+  Only Root's .8175 training-only clean50 coverage is known. Heldout R400/parse
+  coverage/no-anchor rates have NOT been computed in this work. For the proposed
+  clean400 experiment, candidateR400<0.9 likewise rules out0.9 pure reranking.
+  Do not reuse originalDEV or internal-validation gold to construct/filter
+  negatives, attribute dictionaries, rules or candidate sets. Own-gold exclusion
+  inside training groups is permitted; heldout-gold exclusion is not.
+  Empty/exact duplicate catalog evidence is an identifiability limitation;
+  log only aggregate multiplicities, no provided examples or raw vocabulary.
+
+Public PRIMARY research consulted (motivation, not evidence of project gains)
+  CODER, EMNLP2022: ranking context and joint candidate information matter;
+  its neural method is NOT being imported or claimed equivalent to the proposed
+  CPU lexical weighting. https://aclanthology.org/2022.emnlp-main.727/
+  Numbers Matter,2024: lexical/dense systems can miss magnitude/unit semantics;
+  motivates typed quantities, not a claim our review data has useful quantities.
+  https://arxiv.org/abs/2407.10283
+  DeepQuant,ACL2025: unit-compatible comparison and uncertain extraction are
+  relevant modeling concerns; no pretrained weights/data from this work used.
+  https://aclanthology.org/2025.findings-acl.1220.pdf
+  Product Entity Completion,IJCNLP2011: attribute-specific evidence and review
+  comparisons complicate entity matching. No external dictionaries imported.
+  https://aclanthology.org/I11-1110.pdf
+
+PM decision required before any source implementation or private processing.
+This note proposes mechanisms and stop conditions only, not a new score/report.

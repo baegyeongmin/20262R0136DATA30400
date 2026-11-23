@@ -1,0 +1,117 @@
+PM MODEL/OBJECTIVE IDEATION — source/public-primary research only, 2026-11-23
+
+RECOMMENDATION: after the active five-view/3 result, consider ONE bounded
+public-frozen-L12 review-set experiment. Do not allocate another GPU now.
+Alternative2 is a cheaper-deployment distillation design, not a ready cached job.
+Neither proposal establishes that public .9 is attainable.
+
+SOURCE DIAGNOSIS
+ad029 five-view uses five independent native cross-encoder logits, a fixed valid
+mean, and CE over one positive+seven clean negatives. Its score cannot model
+agreement/redundancy/conflict BETWEEN reviews. Old gpu_ce_pretrained/l12_rank
+uses eight-way CE on concatenated reviews; view_continue only changes training
+subsets before concatenation. E5 query/dual losses are contrastive multi-positive
+q2d(+.25 reverse), not clean candidate-list teacher distillation. ColBERT4b143
+has five-view mean MaxSim and hard-negative CE; completed internal R10 .65 and
+DEV .6215 were below incumbent .7465. Frozen RRF641 failed DEV .7335. These
+facts motivate a new interaction/objective, not extra unchanged epochs or weights.
+No verified FIT teacher-logit/CLS cache exists. ad029 does NOT export per-view
+logits/CLS, and does not retain a DEV-negative state. Never assume those assets.
+
+1 — REVIEW-SET INTERACTION ON A SMALL, FROZEN FEATURE CACHE (preferred)
+Encoder is the pinned PUBLIC MS-MARCO L12 classifier, not an all-FIT task-trained
+checkpoint. For query q, candidate d, valid review i, compute native pair CLS
+h_i(q,d) in R384 and its existing raw relevance logit l_i, with unchanged128/124
+packing. In the same forward, apply ONE declared seed42 Gaussian projection
+R:384->64, x_i=h_i R/sqrt(64), save x_i FP16 and l_i FP32. Projection is a new
+fixed protocol choice whose accuracy is UNMEASURED; do not silently compress a
+different experiment. Keeping l_i allows the exact public mean baseline without
+requiring preservation of the projected representation's classifier direction.
+
+Train two predeclared small heads on identical frozen features and full50 lists:
+ A: independent learned gate a_i=softmax_valid(v^T GELU(W x_i)); S=Sum a_i l_i.
+ B: one64-dimensional self-attention block over valid x_i (4heads, FFN128), no
+    review position embedding; learned-seed PMA pooling z; S=mean_valid(l)+w^T z.
+    Initialize final residual w=0 so epoch0 is the same frozen mean baseline.
+For either, L=logsumexp_{j in C50} S_j - logsumexp_{j in own-positive-group} S_j.
+Only FIT-TRAIN may inject its own gold if absent, replacing the last candidate;
+exact packed-document equivalents are positive or excluded consistently, never
+filtered by heldout labels. Internal1600 lists remain untouched, no injection.
+This gives actual 50-way hard competition instead of eight sampled negatives.
+
+Why B rather than simply a new scalar gate: independent gating cannot condition
+one review's importance on contradictory or redundant OTHER reviews. SetAttention
+does; PMA and masking retain review-order invariance. This is representation
+aggregation plus a full-list loss, not renamed dropout or a replacement head on
+the old concatenated CLS. PARADE motivates representation aggregation, but also
+reports simpler aggregation can win for localized evidence; hence A is an honest
+small baseline, not an assumption that attention must help [1]. Set Transformer
+provides the set-interaction architecture, not evidence for this dataset [2].
+
+Cost/storage:16000*50*5=4,000,000 frozen forward pair-views, no encoder backward.
+Projected cache=16000*50*5*64*2=512,000,000B; logits=16,000,000B, total528MB
+decimal plus tiny masks/metadata. Full384 FP16 CLS would be3.072GB: do NOT default
+to it. Use e.g128query chunks (~4.096MB projected), one bounded scratch cache,
+no duplicate upload/export; delete owned scratch after selection/export receipts
+when no replay need remains. Preserve source/data/model originals. CPU head
+training is plausible but unmeasured; it may need a future free GPU. Actual
+resource gate must use FIT-only end-to-end encode+projection+write/read and head
+profile, include validation/one DEV/conditional TEST/export and reserve; no speed
+or wall-clock promise. Public model forward count is similar to a few million
+pair inference, not free just because the head is small.
+
+2 — NEGATIVE-AWARE CANDIDATE SET RANKER + CLEAN PARTIAL-LIST DISTILLATION
+Distinct axis: compare the50 PRODUCTS jointly instead of comparing reviews.
+Use only generic frozen E5 query/document vectors and their q*d/|q-d| features,
+project to128, one permutation-equivariant candidate self-attention block, one
+score per product. No parent-trained score, product ID embedding or all-FIT
+checkpoint feature. Existing generic vector provenance must be verified by Root;
+five-review FIT embeddings are NOT assumed (old review probe is DEV/TEST only).
+
+Public frozen L12 mean5 supplies train-only teacher scores t_j. Let pi be its
+stable top10 ordering in the50-list. Proposed loss (our adaptation, not a claim
+to reproduce RankDistil exactly):
+ L = CE_own_gold(S_C50) + .1/10 * Sum_{r=1..10}
+       [-S_pi[r] + logsumexp_{j not in pi[1:r-1]} S_j].
+The gold loss anchors correct supervision; the soft order term compares teacher
+top items against ALL remaining negatives, rather than treating every negative
+as interchangeable or discarding the tail. Coefficient.1 is a proposed fixed
+declaration, not a DEV-tuned result. SetRank supports contextual comparison across
+candidate documents [3]; RankDistil supports preserving top-order and suppressing
+low teacher items [4]. Neither guarantees our public teacher is a good product
+teacher. Weak/misaligned teacher can hurt; gate on internal1600 only.
+
+No free logits: train teacher pass costs14400*50*5=3,600,000 pair-views, resulting
+14400*50 FP32 mean logits only2.88MB. This differs from expensive end-to-end CE
+student training and avoids5xCE at deployment, but requires a new teacher pass
+and measured student head cost. If no future compute remains, do not start it.
+Do not reuse original incumbent/all-FIT E5/CE as a supposedly heldout teacher;
+product-crossfit teacher construction would need separate budget and declaration.
+
+COMMON CLEAN SELECTION / ATTAINABLE BOUNDS
+Only14400 FIT-TRAIN gradients; product-disjoint1600 internal selection. Freeze
+two heads/checkpoint schedule (e.g epochs0/1/2, earliest strict internal R10 max)
+before quality, all optimizer/profile/time choices declared in a future plan.
+Repeated internal development is selection-biased, not a new unbiased benchmark.
+An own14.4k-only checkpoint could be an alternative future initializer, but its
+1600-selected provenance must be stated and its bytes must actually be retained;
+it is not interchangeable with a frozen public or all-FIT teacher. Do not select
+among the present proposals by another originalDEV result. After the chosen
+experiment is fully frozen, originalDEV once, strict>.7465, then conditional TEST.
+
+For every fixed-top50 method, R10 <= gold coverage@50. The internal clean generic
+E5+lexical selector is required; the task-trained incumbent cannot be used as a
+clean internal selector. DEV deployment's frozen incumbenttop50 is different,
+so internal-to-DEV transfer is uncertain. Coverage@50 for that deployment is NOT
+established here. DEV .9 would require1800/2000 hits,307 net gains over1493; if
+coverage@50<.9 then .9 is impossible for this whole reranker family. Public best
+.76795 is a separate split/result. No claim converts a DEV gain to public .9.
+
+No provided text/IDs/vocab/tokens/arrays/model bytes or live job/results read.
+No API/auth/network service mutation, GPU/model acquisition, implementation,
+training, quality evaluation, watcher change, cleanup or course report performed.
+Only local sources/previous PM aggregate notes and these public primary pages read:
+[1] Li et al., PARADE: https://arxiv.org/abs/2008.09093
+[2] Lee et al., Set Transformer: https://proceedings.mlr.press/v97/lee19d.html
+[3] Pang et al., SetRank: https://arxiv.org/abs/1912.05891
+[4] Reddi et al., RankDistil: https://proceedings.mlr.press/v130/reddi21a.html

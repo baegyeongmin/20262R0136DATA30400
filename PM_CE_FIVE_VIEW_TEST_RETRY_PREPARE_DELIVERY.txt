@@ -1,0 +1,52 @@
+OPERATIONAL LINEAGE SIBLING - SOURCE ONLY
+
+prepare_ce_five_view_test_retry_v1.py
+  SHA256689957fa3a7e25251f285bba8f9cef1e5dc4fd1d298bb55c15257e7afba8520b
+  41334 bytes
+Preserved parent prepare_ce_five_view_test_v1.py raw693d0d37c6e7261adc369103fbd41fe93e45eead2db19ca379600c3b8f103000.
+Retry ABI0c0f11407e377af702fda4d5ba1bf84b50c48481de38f1bff52149547a7b0306.
+
+48 synthetic checks PASS:
+  .venv/Scripts/python.exe -B prepare_ce_five_view_test_retry_v1.py self-test
+44 inherited tests plus4 explicit old-v2 rejection/no-output assertions.
+New test rejects the old cancelled v2 collection/observer identity. Another
+re-pins a fabricated raw v2 binding consistently and still rejects its version,
+so rejection is tested beyond the raw SHA gate. No actual inputs or services used.
+
+Exact operational changes ONLY
+  New binding5b9100c35a1c11820157f8689efa8a4809ec4bbf9a21569ba42e2ac428fa4647.
+  Kernel pure30101/data304-five-view-l12-20261123/3, version3 required.
+  Observer watch_ce_five_view_retry_v1.py raw6c352046012483733a560b05f5a20911bb3c7d413bd37bd28815b384b3c17304.
+  Binding source path ce_five_view_retry_run_receipt.json.
+  producer manifest EXACT8 fields, coordinated with GPU owner:
+    binding_sha256,kernel,trainer_sha256,preparer_sha256,prepared_sha256,
+    observer_sha256,cancelled_parent_binding_sha256,cancel_receipt_sha256.
+  Cancelled parent bindingc583 and cancel receiptb9476bf72d09db191622b95f9b34588232e1c01498f9c1b795ab4c5b24180fc2.
+  Raw new binding must also declare replaces_cancelled_binding_sha256=c583,
+  cancel_receipt_sha256=b947,user_requested_retry=true,
+  old_actual_session_cancel_acknowledged=true,new_dataset_uploads=0.
+
+Reverse-byte evidence
+11 declared reversible literal transformations, reversed in reverse order,
+produce byte-for-byte original693d SHA. Categories: one docline; binding constant
+plus old-binding/cancel constants; observer constant; producer kernel ref;
+producer3fields; binding filename; observer basename(two occurrences); version
+guard; retry binding guards; fabricated binding lineage; new old-v2 tests.
+AST comparison independently shows ONLY accepted_gate and self_test functions
+changed. Every other function, including prepare/load_prepared/parent_gate/
+tokenization delegation/profile/documents handling, has identical AST.
+Old/new observer identity and verify_complete ASTs are identical: numeric900/
+1493/resource/selection gate semantics unchanged. Parent693d bytes rehashed intact.
+
+Science and output contract unchanged
+  Plan74e928, model/officialmetadata15c4, frozen8b/ad029/6e0, same packing/data,
+  same profile32 first FIT-train rows, same frozen parent7629/CSV parity gate.
+  Same CLI and load_prepared API; new CPU runtime basename only.
+  Same files documents.npz/original_prepared.json/profile.npz/test.npz/newmanifest;
+  same content shapes/masks, no gold/IDs/flags and no original paths dereferenced.
+  Same record-only selected model truth limit; safe bytes verified later by GPU.
+
+Root-only remaining gates: actual v3 strict accepted COMPLETE, approved parent
+TEST replay, explicit TEST preparation/acceptance/staging/inference activation.
+No actual binding/collection/TEST/array/model/API/auth/network/GPU processing,
+model download, CSV or submission by owner. No historical frozen file edited.

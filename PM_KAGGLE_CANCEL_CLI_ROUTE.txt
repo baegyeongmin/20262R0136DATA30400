@@ -1,0 +1,47 @@
+CONFIRMED CLI/SDK CANCELLATION ROUTE — CORRECTION
+2026-11-23 | reference_workflow | metadata/source review, no API by reviewer
+
+Root confirmed a public HTTP redirect discloses the actual session ID even though
+typed GetKernel/GetStatus responses do not expose it. Earlier 'not exposed'
+statements apply to those typed fields, NOT every public HTTP response.
+Do not substitute notebook version2 or kernel_id for a session ID.
+
+Read-only Root procedure: official DownloadKernelOutput request for exact owner,
+slug and version_number=2; stream=True, allow_redirects=False; inspect only302
+Location path, do not follow/download/read response body or log signed URLs.
+Observed explicit /kernels/output/download_zip/372961371. Installed generated
+ApiDownloadKernelOutputZipRequest names that path parameter kernel_session_id.
+Thus372961371 was obtained from an exact-version server mapping, not guessed.
+The public download API is being used for its redirect metadata only.
+
+Root then called official CancelKernelSession with that verified numeric ID once,
+checked response error absence and exact-version status CANCEL_ACKNOWLEDGED.
+No notebook deletion, no model/output download, no replacement GPU request in
+the cancellation step. User separately authorized one same-config reapplication.
+A redirect may be absent/error for other kernels: abort without ID inference.
+
+Verified local numeric proof (reviewer made no service calls):
+output/kaggle_20261123/ce_five_view_cancel_id_redirect_probe_v2.json
+rawSHA e251f9eb70e431ccb962e1774de61c07847cdf001679df5b6ec7d72b2758aa27
+HTTP302, explicit ID372961371, read_onlytrue, body/outputdownloadedfalse,
+cancel_calls0. Root cancellation receipt:
+output/kaggle_20261123/ce_five_view_cancel_receipt.json
+rawSHA b9476bf72d09db191622b95f9b34588232e1c01498f9c1b795ab4c5b24180fc2
+cancel_api_succeededtrue, finalstatusCANCEL_ACKNOWLEDGED, notebook_deletedfalse,
+new_gpu_jobs_launched0. Numeric proof linkage and values reviewed privately.
+
+Primary historical context: #1172 claimed push versionNumber could be cancelled;
+maintainer #1170 explicitly distinguished notebook version from session ID. New
+Nov21 draft #1255 still lacks an owner/slug mapping in typed status/kernel APIs.
+Those documents do not establish this redirect discovery; actual Root evidence
+above establishes this instance. Installed0.1.38 DownloadKernelOutput returns
+HttpRedirect; DownloadKernelOutputZip and CancelKernelSession use session ID.
+https://github.com/Kaggle/kaggle-cli/issues/1172
+https://github.com/Kaggle/kaggle-cli/pull/1170
+https://github.com/Kaggle/kaggle-cli/pull/1255
+
+Operational rule: verify exact owner/ref/version/source binding before the
+read-only redirect lookup; accept only the explicit expected download_zip path
+and a positive ID, suppress URL/headers/body; official cancel once and verify
+ACK before any user-authorized single reapply. No guessed IDs, deletion fallback,
+blind retries, new config or duplicate active watcher. This memo performs none.

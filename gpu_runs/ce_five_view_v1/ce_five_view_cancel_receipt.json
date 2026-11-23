@@ -1,0 +1,20 @@
+{
+  "before_status": "QUEUED",
+  "cancel_api_succeeded": true,
+  "created_unix": 1795424998.4000769,
+  "final_status": "CANCEL_ACKNOWLEDGED",
+  "kernel_session_id": 372961371,
+  "new_gpu_jobs_launched": 0,
+  "no_notebook_deletion": true,
+  "notebook_deleted": false,
+  "observed_states": [
+    "CANCEL_ACKNOWLEDGED"
+  ],
+  "old_binding_sha256": "c5832c79c1271fd45cf7190f4fac2a29fa2fc4db9c1e7068392d10540fbb40ee",
+  "response_error_present": false,
+  "session_id_proof_sha256": "e251f9eb70e431ccb962e1774de61c07847cdf001679df5b6ec7d72b2758aa27",
+  "signed_by": "PM",
+  "target": "pure30101/data304-five-view-l12-20261123/2",
+  "user_authorized_cancel_and_reapply": true,
+  "verified_unix": 1795425000.0300667
+}

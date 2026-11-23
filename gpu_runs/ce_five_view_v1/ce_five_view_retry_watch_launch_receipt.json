@@ -1,0 +1,16 @@
+{
+  "binding_sha256": "5b9100c35a1c11820157f8689efa8a4809ec4bbf9a21569ba42e2ac428fa4647",
+  "created_unix": 1795425324.5242157,
+  "deadline_seconds": 33600,
+  "gpu_jobs_launched": 0,
+  "hidden": true,
+  "kernel": "pure30101/data304-five-view-l12-20261123/3",
+  "model_downloads": 0,
+  "network_read_only": true,
+  "old_observer_stopped_after_cancel_ack": true,
+  "output": "output\\kaggle_20261123\\ce_five_view_retry_watch_v1",
+  "review_sha256": "2d22d015345c1631ab9e49164a34a509c8abf503d75ac08cb14f0a9feb1a8a06",
+  "signed_by": "PM",
+  "source_sha256": "6c352046012483733a560b05f5a20911bb3c7d413bd37bd28815b384b3c17304",
+  "supervisor_pid": 20876
+}

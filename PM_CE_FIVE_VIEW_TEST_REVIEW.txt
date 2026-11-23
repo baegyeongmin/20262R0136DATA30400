@@ -1,0 +1,72 @@
+INDEPENDENT CONDITIONAL TEST REVIEW — SOURCE READY ONLY
+2026-11-23 | reference_workflow | no actual TEST/API/model/GPU
+
+Frozen prepare_ce_five_view_test_v1.py SHA256:
+693d0d37c6e7261adc369103fbd41fe93e45eead2db19ca379600c3b8f103000
+Frozen gpu_ce_five_view_test_v1.py SHA256:
+07f04280762cbbfa33a14dab9821ecaa8daabf74be98d56a1df8bdfaa25ebb8e
+ABI06baf334 and original scientific plan74e928. No concrete remaining blocker.
+
+Independently reran CPU44 and GPU51 published synthetic checks: PASS.
+Three further independent full load_selected seam checks PASS with a tiny random
+BERT, fake small assets and a synthetic selected state: exact restored content
+digest; SDPA/eval/no-cache policy; wrong content digest rejection. Only production
+architecture guard was mocked to permit tiny dimensions; real frozenad029 BERT
+384x12/scalar-head guard separately source-audited. No actual model/data was used.
+
+CPU preparation audit:
+- Pinned observerEFE726 identity/verify_complete functions extracted by AST only,
+  with __debug__ required; no observer imports/SDK/network. Accepted COMPLETE
+  collection+bindingc583+completion raw chain checked BEFORE TEST/token/candidate
+  decoding. Full900 attempt/resource/internal-earliest/strict integer>1493 gate
+  reused. Negative/error/incomplete/mutated completion fails without new output.
+- Parent TEST replay7629 receipt must bind recipe724/daf3, orderEA184, exact
+  19858-query/198580-item full preserved CSV6c08 parity and top50 hash/alignment.
+- Original6e0 manifest/documents remain exact bytes; hardlink preferred with copy
+  fallback. Only original FIT train_indices and four query-content/clean-pool
+  fields are decoded to take the first32 actual training queries; no gold/flags/
+  IDs/DEV arrays. Profile indices remapped0..31, fixed clean_top50 preserved.
+- TEST query release order verified privately against sealed order. Fresh exact
+  pinned8b tokenizer/head64-tail64 review packing reused; no train/audit JSON or
+  TEST gold. Portable bundle contains documents/originalmanifest/profile/TEST;
+  hashes all4 data files, checks strict anonymous keys/dtypes/shapes/masks/ranges/
+  distinct pools and original-document lineage. Original paths evidence only.
+  Relocation/missing-original-path tests pass. New output, final loader acceptance
+  and complete input rehash before publication; no model bytes loaded by CPU.
+
+GPU consumer audit:
+- Frozenad029 training helpers imported only after rawSHA verification. Same
+  five-view mean-valid raw logits, native SDPA policy/seeds and fixed64-pair
+  inference batches. Config-only BertForSequenceClassification with SDPA matches
+  Auto.from_pretrained path in a tiny synthetic exact-logit/state parity test.
+- Mounted accepted completion must match prepared expected rawSHA and accepted
+  original producer/source/data/selected epoch/state export. Same strict gain,
+  no further training/checkpoint selection/DEV pass. Selected state size+streaming
+  rawSHA verified on the SAME open file BEFORE sole torch.load(weights_only=True,
+  map_location='cpu'), then rehashed afterward. Exact plain str->CPU Tensor keys,
+  shapes/dtypes/finite values and contentdigest required; strict load with zero
+  missing/unexpected keys and post-load digest. No random/missing relevance head.
+- Five public small assets+metadata15c4 only; public generic model weights are
+  forbidden in that snapshot and not downloaded. Selected pretrained lineage
+  is distinguished from actual loaded private selected state.
+- Three FIT-TRAIN-only profile cycles precede TEST inference;2x16 queries,
+  packing/transfers/serialization included, minimum aggregate rate. Resource
+  elapsedMAX+1.5*4964500/rate+600 must fit requested child seconds or fail closed.
+  Child seconds restricted1..31800; no K/batch/length/model fallback. Each rank
+  scores9929 TEST queries once, same parent50 and stable parent-position ties.
+- Outputs anonymous19858x10 distinct valid catalog indices plus numeric hashes/
+  resource/source/order/producer provenance. Selected state digest rechecked
+  after inference; no CSV, labels, model/index output or public submission.
+
+EXTERNAL BUDGET / EXECUTION BOUNDARY
+Root explicitly approved keeping07f042 unchanged: child_seconds records the
+operator's cap and does not claim verification of cumulative quota. Only Root's
+future activation declaration and exact sealed wrapper may select that cap from
+the REMAINING ORIGINAL32400-second budget and fresh free quota, deducting previous
+actual work/setup/shutdown. This is not a new9-hour allocation. Worker synthetics
+do not prove that external arithmetic, private mount/server state or speed.
+
+This review authorizes source readiness only. Actual TEST replay/preparation/
+state mounting/GPU execution requires a verified strict DEV-gain completion and
+separate Root activation. No actual bindings/arrays/cache/CSV/tokens/vocab/models,
+API/auth/network, TEST processing or GPU was used. No measured score/gain claim.

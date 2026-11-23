@@ -1,0 +1,52 @@
+INDEPENDENT TEST REPLAY REVIEW — SOURCE READY; EXECUTION CONDITIONAL
+2026-11-23 | reference_workflow | source/fabricated NumPy only
+
+Frozen replay_incumbent_test_v1.py raw SHA256:
+7629c54a668252736c43cdc79c08a492be54ed08fc1a07e521bb7dc75761aa44
+No remaining concrete blocking finding. No actual TEST replay was executed.
+
+Independently reran47 published synthetic checks: PASS. Six additional checks
+PASS against the ACTUAL hash-pinned62393 gpu_late_fusion.py functions extracted
+via AST, without importing that legacy module:12-term float32 ordered-stream
+sum equals original ordered Python sum bitwise; single-sum top50 equals direct
+12-term fuse; row-streamed legacy pool JSON hash equals original full-list JSON
+hash on three fixtures; outside-source candidate, ties and padding preserve
+source-native ranking BEFORE alignment. No actual cache/order/CSV was opened.
+
+Audited closure and arithmetic:
+- Exactly rank_term/source_rrf/align/fuse from raw62393 are compiled, globals
+  limited to NumPy/offset30/catalog/require. No old .inputs/dev/test/grid calls,
+  imports, feature generation, model or archive processing.
+- Original term insertion order sparse,word,category,ce,ltr,e5,tree,lora,dual,
+  query_full,large,continuation; exact frozen weights1,1,.5,1.5,1,.5,1,.5,2,0,2,2.
+  Allnine score caches independently verified including query_full weight0.
+  Each source's own finite scores and native-position ties become RRF BEFORE
+  alignment; missing target items receive0. Float32 weighted accumulation uses
+  original order, zero term skipped exactly as original fuse. Final stable sort
+  retains parent pool positions, ignores pads, produces50 distinct valid items.
+- Exact recipe724ead/fingerprintdaf319/prediction/PM/orderEA184/sparse pack and
+  nine TEST raw hashes/sizes required. Nine declared DEV anchors must equal the
+  accepted recipe's frozen DEV input anchors (not newly evaluated DEV arrays).
+  Checkpoint/scoring-config/data identities match accepted provenance per source;
+  modern dense source model SHA matches checkpoint and pool equals target.
+- Legacy spaced JSON explicitly used for old recipe/query/catalog/pool proofs;
+  compact52 canonical fingerprint used separately for NEW output query/catalog
+  alignment. Catalog compact459ccd and legacy702a are not interchangeable.
+- Only sealed products_ids/test_ids are decoded from original order archive.
+  No FIT/DEV/audit labels or raw review/token/text inputs. Unique ordered queries,
+  catalog membership, source pool ranges/uniqueness/ranks and hashes checked.
+- Existing6c08 CSV raw hash verified, then every19858 query and all198580 top10
+  items/order must match reconstructed full ranking BEFORE ANY top50 publication.
+  Re-pinned wrong CSV is rejected by synthetic semantic tests, not just raw hash.
+- All inputs rehashed after computation. New isolated temporary files, immutable
+  numeric top50 NPY and receipt only; no CSV writing, fitting, tuning or service
+  API. Source records truthfully mark cached_component_replay and ancestor model
+  bytes unverified; no claim of newly recomputed neural inference.
+
+Important execution boundary: this helper does NOT itself verify a future CE
+strict DEV-gain result. Receipt explicitly states strict_dev_gate_verified_by_helper
+false. Root must bind exact accepted CE completion/collection/declaration before
+authorizing this TEST operation. This source review alone authorizes no actual
+private cache/CSV read, TEST execution, GPU/model job or public submission.
+Actual full CSV parity, runtime memory and schema remain future hard gates;
+synthetics establish source behavior, not successful real replay or score gain.

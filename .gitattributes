@@ -12,3 +12,5 @@ gpu_runs/ce_five_view_v1/*.json -text whitespace=cr-at-eol
 gpu_runs/fixed_colbert_rrf_v1/*.json -text whitespace=cr-at-eol
 CE_FIVE_VIEW_V1_ABI.json -text
 PM_FIXED_COLBERT_RRF_PARITY.json -text
+CE_FIVE_VIEW_TEST_ABI.json -text whitespace=cr-at-eol
+CE_FIVE_VIEW_TEST_RETRY_ABI.json -text whitespace=cr-at-eol

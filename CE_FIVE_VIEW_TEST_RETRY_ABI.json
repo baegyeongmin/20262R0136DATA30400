@@ -1,0 +1,41 @@
+{
+  "cpu_CLI": "prepare --root PROJECT --data-dir PROVIDED --parent-rank-dir RANKS --parent-receipt-sha SHA --collection-dir ACCEPTED_COLLECTION --collection-sha SHA --output NEW; self-test",
+  "cpu_gate": "Require exact new observer6c352 acceptedcollection for producer3/binding5b910; only then prepare. Frozenoldv2helpers intentionallyremainineligible. Same verify_complete numericsemantics asEFE.",
+  "cpu_owner": "prepare_ce_five_view_test_retry_v1.py",
+  "files": {
+    "ce_five_view_test_prepared.json": "newmanifest: version1/kindce_five_view_test_prepared_v1/science_plan_sha256/CPUsource_sha256/model_metadata15c4body/packingfrom74e/originalproducerpins/accepted_completion_sha256/selected_state_export{size,sha256}/selected_state_content_sha256/parent_replay_receipt_sha256/orderEA184/canonicaltest+catalogalignment/file{size,sha256}records/inputs hashclosure/auditfalse/test_labelsfalse/no_quality_evaluationtrue",
+    "documents.npz": "EXACT original6e0 documents bytes, input_ids int32[50000,124]/attention_mask uint8; hardlink preferred on localNTFS to avoidduplication",
+    "original_prepared.json": "EXACT original6e0 prepared manifest bytes only, no originaldata paths dereferenced",
+    "profile.npz": "32 originalFIT-TRAIN query prefix rows, samecontentkeys,clean_top50 int32[32,50],train_indices int32 arange32; NOIDs/gold/flags; originalfit rawhash provenance",
+    "test.npz": "input_ids int32[19858,5,128],attention_mask uint8 same,view_valid uint8[19858,5],incumbent_top50 int32[19858,50]; NOIDs/gold"
+  },
+  "gpu_CLI": "infer --input-dir PREPARED --prepared-sha SHA --producer-dir MOUNTED_PRODUCER_RUN --producer-completion-sha SHA --model-dir SMALL_PUBLIC_SNAPSHOT --run-dir NEW --seconds INT; self-test",
+  "gpu_model_load": "mounted private producer completion bytes mustmatchRootaccepted_v3_completion_sha256; model state rawbyteSHA+size MUSTverifyBEFORE torch.load(weights_only=True,map_location=cpu); pureTensorstate exactkeys/shapes/dtypes into BertForSequenceClassification(BertConfig.from_json_file(config.json)), strict=True; contentstate_digest must equalproducerselected_state_sha256. No publicweight download/no randomheads. Config5smallmetadataassets verify15c4. Importfrozenad029 functions pack_pairs/score_rows/inference_profile/configure_cuda/state_digest and8b helpers, or exactsourcevalidateddelegation; no private tokenvalues toLLM/logs",
+  "gpu_outputs": {
+    "completion.json": "acceptedTrue only afterfullTESTonce, producercompletion/selectedbytes/statecontent/source/prepared/plan/parent/orderhashclosure, resource/TESTpass1/rows19858,nogold/audit/CSV/publicsubmission",
+    "progress.json": "numericaggregate stages/elapsed only",
+    "test_top10.npy": "int32[19858,10] distinctvalidsealedcatalogindices, stableincumbentposition ties"
+  },
+  "gpu_owner": "gpu_ce_five_view_test_retry_v1.py",
+  "gpu_resource": "futurechild--seconds PM-selected numeric cap only from remainingoriginalcumulative32400 wallbudget/freshfreequota (minussetup570/shutdown30), not quality tuning. Needpositive<=31800 and actualRootdeclarationpin. Benchmark3FIT-TRAIN cycles onselectedmodel via frozenad029.inference_profile; elapsed+1.5*4964500/min_two_gpu_rate+600reserve<=seconds; failOOM/overbudget, noK/batch/lengthsweep. Then encodeTESTexactlyonce (9929queries/GPU), nolabels/noDEV; originalad029nativebackendpolicy/seeds42/fixedbatch64 unchanged",
+  "not_authorized": "NoactualTESTprepare/TESTreplay/GPU/state/artifactdownload/CSV/publicsubmit by this ABI/sourcework; RootwaitsstrictDEVgain. No finalcourse report.",
+  "operational_amendment": "User explicitly cancelled never-started producer2 and requeued identical source/input/scientific settings as producer3. Update lineage only; no model/data/split/packing/selection/test changes.",
+  "parent_gate": "exact frozenTESTreplay7629c54a helper receipt rawSHA, require fullpreservedCSV6c08 parity flag19858queries/198580items; fixed12terms recipe724/FPdaf3; no substitute top10-only or rawTESTcalculation bysourceworker",
+  "portable_loader_API": "load_prepared(input_dir, expected_manifest_sha, expected_plan_sha) returns {manifest,documents,test,profile}; hashesall4datafiles; validatesno labels/IDs, tokens/masks/shapes/uniqueindices andoriginalprepared6e0/docsha. No original paths access. Both workers coordinatehelpers directly.",
+  "producer": {
+    "binding_sha256": "5b9100c35a1c11820157f8689efa8a4809ec4bbf9a21569ba42e2ac428fa4647",
+    "cancel_receipt_sha256": "b9476bf72d09db191622b95f9b34588232e1c01498f9c1b795ab4c5b24180fc2",
+    "cancelled_parent_binding_sha256": "c5832c79c1271fd45cf7190f4fac2a29fa2fc4db9c1e7068392d10540fbb40ee",
+    "kernel": "pure30101/data304-five-view-l12-20261123/3",
+    "observer_sha256": "6c352046012483733a560b05f5a20911bb3c7d413bd37bd28815b384b3c17304",
+    "prepared_sha256": "6e0f157460be947daba49a702fa39957f6e44a05505ac0fb0c1fcb17fb7c755a",
+    "preparer_sha256": "8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9",
+    "trainer_sha256": "ad029ea0fca29ceefb0213ce4479323d23f2a0c7efd4cf4f20c1283ee18aa35d"
+  },
+  "science_plan_sha256": "74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f",
+  "scope": "same internally selected accepted model, same native5view pack/meanvalid/ties and fixed parenttop50; no furthertraining/modelchoice/DEVpass",
+  "status": "CONDITIONAL SOURCE ONLY; actual processing requires validated accepted CE completion and Root activation",
+  "supersedes_abi_sha256": "06baf334eae6e7d6e461eccfc093391a0277fa2fac2e36d069b8bcd3d59604c7",
+  "tokenizer": "reusefrozen8b load_tokenizer andtokenize_texts funcs with officialmetadata15c4, exactsame128headtail contentpacking; loadonlyTESTselectedrows in sealedorder, no train/audit source JSON read; do not alter8b source",
+  "version": 2
+}

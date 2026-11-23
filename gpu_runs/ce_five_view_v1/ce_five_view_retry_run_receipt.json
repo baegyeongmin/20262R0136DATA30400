@@ -1,0 +1,41 @@
+{
+  "audit_used": false,
+  "available_unreserved_hours_before": 9.427214826666667,
+  "cancel_receipt_sha256": "b9476bf72d09db191622b95f9b34588232e1c01498f9c1b795ab4c5b24180fc2",
+  "controller_sha256": "4385db0f054af612e3a52dc69065b9329d99df9cceb028ddd6e5d1aa33f3bcbc",
+  "created_unix": 1795425206.5316846,
+  "dataset": {
+    "id": 13599738,
+    "private": true,
+    "status": "ready",
+    "version": 1
+  },
+  "declaration_sha256": "5c5130c5531894550abed8df226b5b61920c70e606a1a45471c3403ccbdfae6e",
+  "gpu_jobs_launched": 1,
+  "kernel": "pure30101/data304-five-view-l12-20261123",
+  "kernel_id": 146837741,
+  "kernel_version": 3,
+  "new_dataset_uploads": 0,
+  "no_run": false,
+  "old_actual_session_cancel_acknowledged": true,
+  "paid": false,
+  "phase": "user_retry_run",
+  "prepared_sha256": "6e0f157460be947daba49a702fa39957f6e44a05505ac0fb0c1fcb17fb7c755a",
+  "public_submission": false,
+  "replaces_cancelled_binding_sha256": "c5832c79c1271fd45cf7190f4fac2a29fa2fc4db9c1e7068392d10540fbb40ee",
+  "reserved_hours_before": 0,
+  "retry_declaration_sha256": "b44bccdf58973ff9256fd8ff5b7fb0f0394c8a47efa8fb19eb6e44f974ae6b64",
+  "retry_operator_sha256": "e058cb6aab09f18f271a88466f4b9cb94db1ab99c94efc9c81f3d8b9a12c8d79",
+  "server_source_and_private_inputs_verified": true,
+  "server_timeout_requested_seconds": 32400,
+  "signed_by": "PM",
+  "source_sha256": {
+    "GPU_CE_FIVE_VIEW_V1_PLAN.json": "74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f",
+    "gpu_ce_five_view_v1.py": "ad029ea0fca29ceefb0213ce4479323d23f2a0c7efd4cf4f20c1283ee18aa35d",
+    "prepare_ce_five_view_v1.py": "8b226962371053274759aebbe26fdf88ac1797f6827e2ac3794b9d04f15459c9"
+  },
+  "stage_sha256": "733b97803220e39ae82ed162a03a458b2f334b44f8823ea591f196161c756880",
+  "status": "RUNNING",
+  "user_requested_retry": true,
+  "wrapper_sha256": "579c6a37bece0863288ded6f80902f7dc68898f99336ace2c6549d5c82c1be36"
+}

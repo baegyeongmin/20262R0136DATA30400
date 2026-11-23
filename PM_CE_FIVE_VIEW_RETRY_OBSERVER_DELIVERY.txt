@@ -1,0 +1,44 @@
+OWNER-FROZEN SOURCE-ONLY RETRY OBSERVER DELIVERY
+
+New source: watch_ce_five_view_retry_v1.py
+Raw SHA256: 6c352046012483733a560b05f5a20911bb3c7d413bd37bd28815b384b3c17304
+Size: 13686 bytes
+Parent source: watch_ce_five_view_kaggle_v1.py
+Preserved parent SHA256: efe7262fcc7e0e82498e4753a965f34980daa04355fc34f238c89d896890063f
+Target: pure30101/data304-five-view-l12-20261123/3 only.
+Root explicitly confirmed actual retry version3 RUNNING before this final freeze.
+Root-reported binding SHA (not opened by owner):
+5b9100c35a1c11820157f8689efa8a4809ec4bbf9a21569ba42e2ac428fa4647.
+
+Exact delta from frozen parent:
+1. Pinned remote /2 -> /3, typed listing label v2 -> v3, and binding version2 ->3.
+2. CANCEL_REQUESTED/CANCEL_ACKNOWLEDGED skip listing and all downloads, immediately
+   write numeric terminal collection receipt classified cancellation_requested or
+   cancellation_acknowledged, accepted=None, quality_complete=False.
+3. Add both cancellation states to terminal recognition.
+No quality, model, resource, source-binding, download-limit, retry or deadline
+policy changed. A completed negative still requires actual COMPLETE and the full
+unchanged numeric completion validator; cancellation is never a quality negative.
+
+Meaningful bounded synthetic verification: 51 checks PASS.
+  python -B PM_CE_FIVE_VIEW_RETRY_OBSERVER_SYNTHETIC.py
+Fixture SHA256: 78bec46c62da7018838f9e53be3431fb004efcb87c106430d437da8b9dccb041
+The independent parent40 checks are replayed against fabricated v3 bindings,
+covering exact1493/1494 boundary, earliest checkpoint,900attempts,resourceformula,
+typed page20v3,streamlimit,permanent validation,durable deadline/resume boundaries.
+New checks cover exact reverse-byte reconstruction of EFE, two cancellation
+statuses with no listing/download, no completion publication, no quality/acceptance
+claim, rejection of a v2 binding, and unchanged original source raw SHA.
+
+The original EFE review's practical limits carry: no actual SDK compatibility or
+actual result verification; model is listing/receipt-only; in-process clock
+rollback edge remains documented while parent monotonic timeout bounds invocation;
+termination grace up to6seconds; SDK exceptions outside known transient requests
+classes fail closed. New observer must get its own approved raw v3 binding, new
+output directory and process; it cannot resume the old observer's source-bound
+directory. This source does not authorize a GPU launch or API mutation.
+
+No actual binding/results/private arrays/model/API/auth/network/GPU or existing
+process was opened, started, stopped or altered by this source owner. Old EFE and
+ad029 trainer remain unchanged. Root alone confirms new actual version and
+activates the one read-only observer after independent source review.

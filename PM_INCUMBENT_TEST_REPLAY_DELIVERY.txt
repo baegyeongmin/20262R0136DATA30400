@@ -1,0 +1,113 @@
+SOURCE-ONLY DELIVERY: FROZEN INCUMBENT TEST TOP50 REPLAY
+
+Frozen replay_incumbent_test_v1.py
+  SHA2567629c54a668252736c43cdc79c08a492be54ed08fc1a07e521bb7dc75761aa44
+  35471 bytes
+Historical DEV exporter089e6 remains unchanged. No source/plan/currentbest edits.
+
+Validation
+  .venv/Scripts/python.exe -B replay_incumbent_test_v1.py self-test
+  47 synthetic checks PASS; reviewer independently reran47 PASS and added6 actual
+  pinned-pure-function synthetic checks PASS. No critical blocker reported.
+  Five actual small-JSON metadata contract checks PASS: frozen recipe/prediction/
+  PM provenance, exact18 DEV/TEST cache anchors, legacy recipe fingerprint vs
+  distinct new compact fingerprint, nine source metadata paths and size total.
+  NO actual provided arrays/cache payloads/CSV rows/model/API/GPU read by owner.
+
+CLI
+  export --root PROJECT --output-dir NEW [--split test]
+  self-test
+Root-only actual activation AFTER the new five-view model's strict DEV gain.
+This helper does not independently evaluate or certify that DEV gate; receipt
+strict_dev_gate_verified_by_helper=false states this limit explicitly.
+
+Exactly two outputs in a new directory below PROJECT/output
+  incumbent_top50.npy: int32[19858,50], anonymous catalog indices,50 distinct/row.
+  replay_receipt.json: small numeric/boolean/hash/provenance metadata only.
+No CSV created, copied or submitted; original best CSV is opened READ ONLY for
+row parity after its raw SHA is verified. No best/current submission overwrite.
+
+Frozen identities
+  Five-view plan74e928b00961adc4d9716665dc4bee8c02031d6ee6c533d562ddbd1443451d2f.
+  Incumbent recipe724eadcb46fa99fa2767a29fff5fa5199ac8c4cddd01001bccada7ad974b6009.
+  Recipe fingerprint daf319ab8f2453492bd58903674fc997c5943972c675dfeba466a441ef41491c.
+  Prediction receipt12bcc5ab538003c57448d3ad25e67afb8c1c6b5f9c2e56e0c5e3a9279a4e6a7f.
+  PM receiptbbb51604af04631aebf08f15daf574eb4877e823d61dfc6644684edaf44068b6.
+  OrderEA184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4.
+  Canonical SWC manifestf1a1e2526e803c19a233c7ab3b8ba9141249668e9bfa3db3060325757a9f967f.
+  SWC TEST packb4cb965ab662fcac0365ace2fa7d7933923419b8d23ddb0dbc477d37520933fc.
+  Math source62393a8868efca056436eef1ceb29a2e7820b1ce7ce9fa4848850c386b99f113.
+  Preserved CSV6c08e34e757dfdc954b796cb77a8f6ec8e30331a1cb3d11ed53781990457076d.
+All exact paths and nine DEV/TEST raw hash pairs are literals in the new source,
+drawn from frozen proposal d16a and independently cross-bound to recipe DEV inputs
+and prediction TEST inputs. Only the nine TEST score files are opened for replay;
+DEV raw anchors are provenance checks, not additional DEV data processing.
+All nine TEST files total751745856B; SWC pack199137546B + order2261042B.
+No 6.29GB archive, raw provided JSON, model bytes or cached vector inference needed.
+
+Exact old mathematical behavior
+  Hash-checks gpu_late_fusion.py then AST-compiles ONLY four definitions:
+  rank_term/source_rrf/align/fuse. Module imports/globals/callbacks are not executed.
+  Explicit term insertion order and unchanged weights:
+    sparse1,word1,category0.5,ce1.5,ltr1,e50.5,tree1,lora0.5,
+    dual2,query_full0,large2,continuation2.
+  OLD offset30: zero-based rankr ->1/(31+r). Terms and every cumulative addition
+  remain float32. Streaming uses original Python left-to-right addition order.
+  Each extra is ranked in its OWN full scored list before catalog alignment;
+  missing/padded products contribute zero. Query_full is a mandatory validated
+  cache despite zero weight. Every source is checked for query order, unique/range
+  indices, finite valid scores and exact checkpoint/config/data hashes from recipe.
+  Source-width/pool-equality/model_sha256 requirements mirror relevant producers.
+  Native SWC ranks reused, including sparse ranks up to799; no word/category or
+  other feature regeneration. first100 alias is not decoded or used.
+  Pinned fuse masks pads then stable-sorts descending, preserving original parent
+  pool column positions on ties. Returning50 requires at least50 valid parent items.
+  New outer RRF/fusion is NOT performed; this recreates frozen incumbent ranks only.
+
+Legacy vs compact identities
+  Explicit legacy_signature uses json.dumps(sort_keys=True) DEFAULT spaces for
+  old recipe fingerprint/query/catalog/pool proofs. legacy_pool_hash row-streams
+  exactly equivalent JSON bytes, avoiding giant full-pool Python-list allocation.
+  New receipt query_order_sha256/catalog_order_sha256 use compact canonical52
+  string-list fingerprints, with legacy query/pool hashes in separately named keys.
+  Both derive from the same sealed provided order; no cross-scheme comparisons.
+
+Mandatory preserved-CSV proof BEFORE publication
+  Existing common.submit exact header query_id,item_id_1,...,item_id_10.
+  All19858 query IDs must match sealed query order; all198580 predicted item IDs
+  must match mapped first10 of replayed parent ranking, including rank order.
+  Missing/extra rows, reordered IDs or any item mismatch reject without output.
+  All inputs are rehashed after replay/parity and before new output publication.
+  Temporary output is exclusive, then linked into a newly reserved output folder.
+
+Receipt contract
+  version1/kind frozen_incumbent_test_top50_v1/split test/rows19858/depth50.
+  source_sha256/plan_sha256/recipe_sha256/recipe_fingerprint/order_sha256/
+    math_source_sha256; query_order_sha256/catalog_order_sha256 compact52.
+  legacy_query_order_sha256/legacy_pool_sha256; parent_tie_policy stable_parent_position;
+    term_order exact12; weights exact; offset30; sum_dtype float32;
+    source_native_ranks_before_alignment=true.
+  inputs {project-relative POSIX path:{name,size,sha256}} for9static+9score files.
+  dev_score_anchors/test_score_anchors exact9 each; files {incumbent_top50.npy:{size,sha256}}.
+  parent_top10_matches_preserved_csv=true; preserved_csv_sha256; parity_queries19858;
+    parity_items198580; complete=true; cached_component_replay=true.
+  audit_used/new_features/new_training/weight_grid/model_forward/
+    ancestor_model_bytes_verified/csv_created/public_submission all false.
+  strict_dev_gate_verified_by_helper=false; Root activation is the boundary.
+No private query/catalog IDs, rows, tokens, labels, scores or model state in exports/logs.
+
+Meaningful tests
+  Synthetic complete9cache replay vs actual pinned12term legacy fuse top50 exactly;
+  stream sum bitwise dtype/order; native-source ranks with outside-pool candidate;
+  ties/missing/padding; legacy rowhash vs fullJSON; explicit compact-vs-legacy hashes;
+  nine source metadata tree and18anchors; malformed range/duplicate/order/config/
+  checkpoint/model SHA/nonfinite errors; zero-weight source absence; bad raw SHA;
+  all-array-open audit (no FIT/DEV/audit ID decoding or first100 alias); no overwrite;
+  wrong root/split; swapped CSV ranks rejected even after synthetic proof chain raw
+  hashes are consistently re-pinned; rejection leaves output absent.
+
+Remaining Root gates
+  Final independent source-pin acceptance; actual newCE strictDEV>.7465; explicit
+  actual TEST replay activation; actual raw cache/CSV parity and output receipt;
+  future TEST token preparation/model inference/delivery review and activation.
+This delivery claims no actual parity, TEST output, new score or public submission.

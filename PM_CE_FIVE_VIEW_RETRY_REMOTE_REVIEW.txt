@@ -1,0 +1,30 @@
+INDEPENDENT ONE-REAPPLY OPERATOR REVIEW — READY
+2026-11-23 | reference_workflow | source/stdlib mocks only
+
+retry_ce_five_view_kaggle_v1.py raw SHA256:
+e058cb6aab09f18f271a88466f4b9cb94db1ab99c94efc9c81f3d8b9a12c8d79
+No concrete blocker. Reviewed source only; no SDK/auth/API or actual action.
+
+User-retry declaration raw pin, self SHA, paidfalse and explicit one-reapply
+authorization required. Exact cancel receiptb947/targetv2/session372961371/
+cancel_api_succeeded/CANCEL_ACKNOWLEDGED required, plus originalbindingc583.
+Frozen4385.validate reused with original execution declaration5c513, preserving
+96f6 payload/source/public/private-data/acceptance closure; exact wrapper579c.
+
+Before mutation, official oldv2 status must still acknowledge cancellation;
+latestversion must be2, exact server wrapper/private/T4/one intended dataset and
+three empty extra source lists. Dataset13599738 private/version1/ready required.
+Fresh unreserved>=9.15h, reserved0, paidfalse checked using total_seconds.
+Exclusive fsynced retry attempt precedes the ONLY kernels_push call:32400/T4/run,
+same frozen stage. Existing attempt prevents blind repeat after interruption.
+Response errors/invalid source lists reject; returned newversion>2 then exact
+saved server source/privacy/input/T4 checks and new immutable receipt. No delete,
+dataset upload, altered science/model/data, automatic second push or submission.
+
+Eleven bounded independent checks PASS: extracted actual server function accepts
+one fabricated valid object and rejects private/GPU/machine/input/source changes
+and each extra source family; AST proves one exact push and durable attempt
+before it. No real receipt, arrays, model, service client or network was opened.
+Parent owns actual cancellation proof/live status/quota and one authorized push;
+this review itself performs none. Returned new version must bind the later
+observer/consumer rather than relabel an older receipt.

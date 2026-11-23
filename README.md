@@ -84,9 +84,13 @@ one-configuration decision and exact operational source are preserved under
 sealed audit data stays untouched. No new GPU model job is active. Protocols
 are recorded in `GPU_COLBERT_HARD_V1_PLAN.json`, `GPU_COLBERT_HARD_V2_PLAN.json`
 and `COLBERT_FIXED_RRF_PLAN.json`.
-A new private Kaggle experiment, `pure30101/data304-five-view-l12-20261123/2`,
-was requested through the CLI/API and is **QUEUED**, with no model-quality result
-observed yet. It scores each of five reviews against a product separately using
+A private Kaggle experiment, `pure30101/data304-five-view-l12-20261123/2`,
+remained queued and was explicitly cancelled at the user's request. The official
+output-download API's302 redirect exposed the exact session ID; the official
+cancel API confirmed cancellation, with no notebook deletion or browser login.
+The identical experiment was requeued once as **version3, RUNNING**. Its code,
+private input dataset, model, data split and all training/evaluation settings stay
+unchanged. No model-quality result has been observed yet. It scores each of five reviews against a product separately using
 MiniLM-L12 cross-attention, with128 review and124 metadata tokens per pair,
 then averages valid-view logits. Two fixed epochs use14,400 FIT-training queries;
 1,600 product-disjoint internal queries select epoch0/1/2 before one originalDEV

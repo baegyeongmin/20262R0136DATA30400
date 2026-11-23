@@ -40,9 +40,15 @@ contextual token retrieval route now has frozen source, native token/mask parity
 checks, and independently reviewed private packaging. Its fit-only cost probe
 started through the CLI/API at 11:19 KST on November 23, as private kernel
 `pure30101/data304-colbert-probe-20261123/2`, with a 3600-second outer limit.
-The probe uses 32 fit queries and 2048 catalog documents, replicating document
-vectors to simulate a 50000-item scan; it has no labels, dev/test data, or quality
-evaluation. Full-catalog speed and feasibility remain unmeasured at this snapshot.
+The probe completed successfully. It used 32 fit queries and 2048 catalog
+documents, replicating vectors to simulate a 50000-item scan without labels,
+dev/test data, or quality evaluation. Measured slowest aggregate throughput was
+5.0538 queries/second; the fixed extrapolation predicts 7358.66 seconds (2.044
+hours) for dev+test inference, including its 1.5 factor and 600-second reserve.
+Both T4 GPUs peaked at 3.520 GiB reserved. This is a cost result, not a full true
+catalog index, training benchmark or quality result. Independent review passed
+59 assertions. A separately frozen one-epoch FIT-internal training protocol is
+now in source implementation and is not yet authorized for execution.
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent

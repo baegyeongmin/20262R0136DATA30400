@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "experiment": "independent_colbert_one_epoch_v1",
+  "status": "source_implementation_only_until_PM_source_and_resource_review",
+  "purpose": "A new full-catalog contextual-token retriever. No old trained scores, candidates, RRF, public-score tuning or audit data.",
+  "parent_probe_plan_sha256": "fa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a",
+  "parent_probe_collection_sha256": "509ab58fe0997ee584f2e3d00839a2445593827828f5001e46bc21e2555e61b2",
+  "core_sha256": "d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003",
+  "model": {"id": "colbert-ir/colbertv2.0", "revision": "c1e84128e85ef755c096a95bdb06b47793b13acf"},
+  "input": {"order_sha256": "ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4", "catalog": 50000, "fit": 16000, "dev": 2000, "test": 19858, "audit_used": false, "catalog_text": "Space-join str(row.get(field, '')) for title, store, features, description in that order."},
+  "packing": {"query_length": 128, "document_length": 180, "views": 5, "dimension": 128, "native_mask_attention": false, "all_128_query_slots_scored": true, "document_punctuation_mask": true, "view_aggregation": "mean_nonempty", "token_aggregation": "mean_fixed128_maxsim"},
+  "split": {"seed": 42, "unit": "gold_catalog_index within original FIT only", "procedure": "sort unique FIT gold catalog indices; default_rng(42).choice of ceil(0.10 * number_unique_groups) without replacement selects internal validation groups. All queries for selected products are validation; all others train. Record actual counts and product-disjoint proof. Original DEV/audit/test do not determine this split.", "internal_validation_fraction_groups": 0.1},
+  "training": {
+    "seed": 42, "epochs": 1, "world_size": 2, "queries_per_rank": 4, "global_query_batch": 8,
+    "schedule": "default_rng(42).permutation of FIT train query positions; drop final fewer-than-eight positions; each global batch's first four positions go rank0 and next four rank1. One epoch, no repeats or adaptive extra epochs.",
+    "candidates_per_rank": "Unique gold products of the four local queries plus one fixed uniformly random catalog document per local query. Random index from default_rng(43).integers(0,50000,size=N_FIT) in original FIT order; if equal to own gold replace by (index+1)%50000. Deduplicate candidate document indices. Any candidate matching a query's gold is positive, including another query's gold or a random draw. No cross-rank negatives or gold-dependent heldout filtering.",
+    "objective": "Per-query multi-positive listwise NLL: logsumexp(all logits) - logsumexp(gold-product logits). Native normalized token MaxSim mean128 and mean nonempty views, divided by fixed temperature0.02. Average four queries per rank, then DDP average gradients.",
+    "temperature": 0.02, "optimizer": "AdamW", "learning_rate": 0.00002, "weight_decay": 0.01, "betas": [0.9, 0.999], "epsilon": 1e-8,
+    "lr_schedule": "Linear warmup for ceil(0.10 * epoch_attempts), then linear decay to zero over the declared epoch attempts.",
+    "gradient_clip_norm": 1.0, "mixed_precision": "CUDA fp16 autocast and GradScaler", "gradient_accumulation": 1,
+    "parameters": "All pretrained BERT and projection parameters except the unused BERT pooler. Enable gradients explicitly: frozen inference core remains unmodified. Train forward must call Encoder directly, never inference-only no_grad encode helpers.",
+    "dropout": "Pretrained config dropout active during train, disabled during evaluation.",
+    "nonfinite": "Track attempted/applied/skipped steps; fail before quality if applied=0 or skips exceed 25 percent. No silent precision/batch/length changes."
+  },
+  "selection": {"checkpoints": [0, 1], "criterion": "Full true50000-catalog internal FIT-validation Recall@10, earliest strict maximum. Evaluate only the two fixed checkpoints. Re-encode all documents for each encoder checkpoint. No gold injection or heldout candidate filtering.", "ties": "Ascending catalog index for equal scores", "metrics": ["recall_at_1", "recall_at_10", "recall_at_200"]},
+  "original_dev": {"one_selected_checkpoint_only": true, "baseline_recall_at_10": 0.7465, "gate": "Strictly greater than0.7465; otherwise reject and do not open TEST or export test predictions. This is a standalone comparison, no fusion grid.", "warning": "Incumbent was repeatedly selected on originalDEV; comparison is selection-biased, not an unbiased final estimate."},
+  "test": {"only_after_strict_dev_gain": true, "encode_once": true, "output": "int32 catalog indices[19858,10] in sealed TEST order, no IDs/text/logs. PM maps indices to sealed product IDs locally to build standard CSV. No automatic public submission by worker."},
+  "runtime": {"accelerator": "NvidiaTeslaT4, exactly two GPUs", "outer_seconds": 21600, "child_seconds": 21000, "paid": false, "query_tile": 4, "document_tile": 256, "full_catalog_resident_per_rank": true, "model_and_work_cache": "outside /kaggle/working", "torch_reinstall": false, "cublas_workspace_config": ":4096:8", "pins": {"transformers": "4.57.3", "huggingface-hub": "0.36.2", "tokenizers": "0.22.2", "safetensors": "0.8.0"}},
+  "resource_gate": "After three actual scheduled train attempts, retain them if gate passes. Before ANY quality evaluation, max-rank step-time estimate plus true catalog encoding and all two internal-validations/oneDEV/conditionalTEST inference, multiplied1.5 +1800 seconds reserve, must fit remaining child budget. Abort without quality/export otherwise. Required rates use slower of parent measured rates and fresh measured encode/search rate. No same-protocol retry this quota period after resource rejection.",
+  "outputs": "Numeric provenance/resource/training/selection/completion receipts; selected model checkpoint and true catalog vectors only on strict DEV gain; test top10 indices only on strict DEV gain. No raw texts, input token arrays, per-query labels, optimizer/resume/last checkpoints or stdout/stderr artifacts.",
+  "execution_gate": "No actual private preparation, model-weight acquisition, training, DEV/TEST processing or GPU launch until this plan and new source have PM review and a separate signed execution declaration. Synthetic source tests only for now."
+}

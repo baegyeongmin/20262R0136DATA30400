@@ -1,0 +1,104 @@
+COLBERT TRAIN V1 PREPARER - SOURCE DELIVERY
+Status: SOURCE READY, owner-frozen, awaiting independent PM review and execution declaration.
+
+SOURCE
+prepare_colbert_train_v1.py: 34,461 bytes
+SHA256 52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f
+Plan GPU_COLBERT_TRAIN_V1_PLAN.json:
+8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5
+Frozen core SHA:
+d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+Order SHA:
+ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4
+Order size 2,261,042 bytes.
+No frozen core/probe/plan/ABI changes were made.
+
+VALIDATION EXECUTED
+.venv/Scripts/python.exe -B prepare_colbert_train_v1.py self-test
+Result: self_test_passed1, checks117, actual_data_used0, network_used0, gpu_used0.
+Tests use fabricated records and a FakeCore. They do not import the production
+core or open actual data, NPZ arrays, tokenizer assets, model weights or URLs.
+Coverage includes native MASK attention, attended literal MASK, distinct native
+document attention/punctuation scoring masks, shape/dtype/range/special-token/
+padding/SEP validation, empty-view rejection, gold bounds, deterministic grouped
+FIT split, excluded-audit-row guard, catalog/test order, FIT/DEV product
+disjointness, and TEST's independent query-ID namespace (intentional FIT overlap).
+Complete synthetic prepare/load/relocation passes with unavailable original
+paths. Deliberately invalid audit members in synthetic order are not decoded.
+Default loader calls np.load only for catalog/FIT; explicit DEV-only loader
+opens only DEV. A changed unopened DEV byte hash is rejected before any array
+decode. Re-sealed wrong native attention is rejected semantically. Fingerprint,
+source/core/plan/order/flags/counts/packing/split/tokenizer tampering is rejected.
+
+EXACT PORTABLE API
+load_prepared(input_dir, expected_manifest_sha, expected_core_sha,
+              expected_plan_sha, sections=('catalog','fit'))
+Returns {'manifest': manifest, section_name: array_dict, ...}.
+All four NPZ hashes are checked on every call, but only requested sections are
+decoded. Never dereferences original provenance paths. Catalog/FIT default
+loading does not decode DEV or TEST arrays. No module-level data processing.
+
+MANIFEST AND FILE CONTRACT
+Manifest: colbert_train_prepared.json
+version1, kind 'colbert_one_epoch_prepared_v1'.
+Top-level flags: audit_used=false, old_score_inputs=false, test_labels=false,
+quality_evaluated=false. No cost-probe labels_used/dev_used/test_used flags:
+preparation packs FIT/DEV labels and TEST tokens but evaluates no quality.
+model is ONLY {id:'colbert-ir/colbertv2.0',
+revision:'c1e84128e85ef755c096a95bdb06b47793b13acf'}.
+counts: {catalog:50000,fit:16000,dev:2000,test:19858,views:5}.
+packing exactly equals the fixed plan's packing object.
+source/core/plan/order each {name:basename,size:positive_integer,sha256:hex64}.
+No full source paths, raw item/query IDs or text appear in the manifest.
+inputs has catalog.json/train_gold.json/test_queries.json, same record schema.
+files has the four exact NPZ basenames, each the same record schema.
+alignment has catalog/fit/dev/test_order_sha256 (hashes only).
+tokenizer records exact six-public-asset hashes, library pins, model revision,
+native special/punctuation IDs and native policy; no weight acquisition.
+original_split records fit_dev_product_disjoint=true and FIT/DEV gold hashes.
+split keys: seed42, fraction0.1, train_queries, validation_queries,
+train_products, validation_products, total_products, product_disjoint=true,
+validation_products_sha256, gold_catalog_index_sha256,
+internal_validation_sha256. Counts are actual aggregate counts, not assumed.
+fingerprint is SHA256 of canonical JSON body excluding fingerprint itself.
+
+tokens_catalog.npz:
+  input_ids int32[50000,180]
+  attention_mask/document_mask uint8[50000,180]
+tokens_fit.npz:
+  input_ids int32[16000,5,128], attention_mask uint8 same,
+  view_valid uint8[16000,5], gold_catalog_index int32[16000],
+  internal_validation uint8[16000] (1=internal validation,0=train).
+tokens_dev.npz:
+  input_ids int32[2000,5,128], attention_mask uint8 same,
+  view_valid uint8[2000,5], gold_catalog_index int32[2000].
+tokens_test.npz:
+  input_ids int32[19858,5,128], attention_mask uint8 same,
+  view_valid uint8[19858,5]. NO LABELS.
+allow_pickle=False; duplicate NPZ field names are rejected. Payload directory
+must contain exactly the four NPZ files and manifest. No audit member/output.
+
+PRIVATE PREPARATION (ROOT ONLY AFTER REVIEW/DECLARATION)
+python -B prepare_colbert_train_v1.py prepare
+  --data-dir RELEASE --order-npz ORDER --tokenizer-dir PUBLIC_ASSETS
+  --core gpu_colbert_core.py --expected-core-sha d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+  --plan-json GPU_COLBERT_TRAIN_V1_PLAN.json
+  --plan-sha 8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5
+  --output NEW_DIRECTORY
+All flags are required. Output must not exist; existing payloads are not replaced.
+Only safe aggregate status/error JSON is emitted by CLI; library chatter muted.
+The original train_gold.json is parsed privately in Python; excluded audit rows
+are inspected only for query_id, never labels/reviews. The sealed order's only
+decoded members are products_ids/fit_ids/dev_ids/test_ids. FIT and DEV item_id
+map to frozen catalog indices; product sets must be disjoint. Within-section
+query-ID uniqueness and sealed order are enforced. TEST may reuse FIT query IDs
+because it is a separate namespace; TEST label fields are never read.
+FIT internal groups use sorted unique catalog indices; default_rng42.choice
+ceil(0.10 * groups) without replacement, with all queries for selected products
+in internal validation. No DEV/test/audit labels influence this split.
+
+NOT EXECUTED
+No actual private preparation, provided-file read, model download, GPU job,
+training, quality evaluation, service/API operation, Git action or course report.
+Root must review sources and sign the separate execution declaration before
+using the preparation command with actual private inputs.

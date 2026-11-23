@@ -47,8 +47,16 @@ dev/test data, or quality evaluation. Measured slowest aggregate throughput was
 hours) for dev+test inference, including its 1.5 factor and 600-second reserve.
 Both T4 GPUs peaked at 3.520 GiB reserved. This is a cost result, not a full true
 catalog index, training benchmark or quality result. Independent review passed
-59 assertions. A separately frozen one-epoch FIT-internal training protocol is
-now in source implementation and is not yet authorized for execution.
+59 assertions. The separately frozen one-epoch FIT-internal training protocol
+passed source review (preparation117/training49/packaging81 synthetic checks).
+Actual private preparation and the trainer's native input loader passed:
+14400 training queries and 1600 product-disjoint internal validation queries.
+Kernel `pure30101/data304-colbert-train-20261123/2` was launched by the official
+CLI/API at 11:57 KST and was QUEUED at the subsequent check. It has a six-hour
+outer limit; the child verifies two T4 GPUs and fresh resource feasibility before
+quality evaluation. Only the internally selected checkpoint gets one original
+dev2000 comparison; test inference and selected exports require standalone dev
+Recall@10 strictly above0.7465. No new quality result or CSV is available yet.
 The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent

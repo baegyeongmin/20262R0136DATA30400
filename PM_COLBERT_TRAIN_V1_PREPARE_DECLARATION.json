@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "signed_by": "PM",
+  "scope": "CPU native token preparation and local loader acceptance only",
+  "plan_sha256": "8c1b224995ba09f50452fe7b5084081fdeafe7b8d4b673c6f9ee00d914a716b5",
+  "preparer_sha256": "52aedcfa0f1a9e46dc8dcfce5cfd147ac7d5be0f91d9b44376048a533ac4562f",
+  "core_sha256": "d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003",
+  "preparer_review_sha256": "ffa7a3282370404d2dce0bbeefcc6b9211afcd84ba5565588ecb7c3f8633f757",
+  "cost_profile_sha256": "3539fdc0f655bc0c61a22ce784f92ffb08a9e43b501038efc2125c7a17fb01c5",
+  "cost_review_sha256": "4aa2b1aad6ef7177dd2b190c547da0b0a4cee0713cdb8fb2772c9c32e7825083",
+  "authorized": ["Read sealed original FIT/DEV/TEST identities and catalog order locally in Python", "Prepare private native catalog/FIT/DEV/TEST numeric arrays; FIT/DEV gold catalog indices only", "Compute original FIT/DEV product-disjoint proof and fixed FIT-internal seed42 product split", "Validate exact prepared bytes, native masks, shapes and section-specific loader; log aggregates and hashes only"],
+  "audit_used": false,
+  "quality_evaluation_authorized": false,
+  "training_authorized": false,
+  "gpu_launch_authorized": false,
+  "model_weight_acquisition_authorized": false,
+  "remote_upload_authorized": false,
+  "paid": false,
+  "next_gate": "Frozen trainer source and independent review plus packager/source closure are still required before a separate training execution declaration. Tokenizing DEV/TEST is preparation, not performance evaluation. No raw text, IDs, vocabulary or token arrays may be shown to an LLM."
+}

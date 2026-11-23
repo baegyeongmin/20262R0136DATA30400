@@ -1,0 +1,119 @@
+COLBERT CORE -- SOURCE/SYNTHETIC READY; FROZEN API
+Owned only gpu_colbert_core.py and this note. No old score/model/controller
+imports, provided data/token/vocab/arrays, full weights, downloads, API, GPU,
+model-quality run, training or old-source edits. Native reference code/header
+were read ONLY from final-research's allowed PUBLIC evidence directory.
+
+FROZEN SOURCE SHA256
+gpu_colbert_core.py
+d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+
+ROOT CONTRACT
+Read exact GPU_COLBERT_PROBE_PLAN.json fa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a
+and COLBERT_PROBE_ABI.json. Native HEAD query128/document180; five equal review
+views; all128 query rows including native non-attending MASK score. Per-view
+mean over128 MaxSim slots, then mean over nonempty views. All-empty row fails.
+No actual-text-token denominator, RRF/parent600, old score or label input.
+
+FROZEN PUBLIC MODEL/ASSETS
+colbert-ir/colbertv2.0@c1e84128e85ef755c096a95bdb06b47793b13acf
+model.safetensors438349816B:
+3f58890b1dfdfec066ef12ba431fa9d56992da9e30a53489242c4156e37e9017
+All6 small asset sizes/full SHA256s are embedded in ASSETS (config/artifact/
+tokenizer JSON/config/special-map/vocab), taken from public manifest
+62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8.
+Header23536B SHA c7f68167dc247196abc8918fd711b66f0a3484005cf988bb41dbdbd7794f90cd.
+Public contract PM_COLBERT_NATIVE_CONTRACT.txt9a7783a...; official ColBERT
+source commitcc4f3dc91c0b45d2d08c251d9d95178285c65f1c.
+Runtime requires transformers4.57.3, huggingface-hub0.36.2, tokenizers0.22.2,
+safetensors0.8.0. No install/download/Torch reinstall helper exists.
+
+LOADER
+load_encoder(snapshot,device): stream-verify all7 actual asset hashes/sizes,
+including complete safetensors, then exact header hash. Require201 key/dtype/
+shape entries and109581056 total elements. Verify I64 position_ids[1,512]
+equals arange and drop this nonpersistent buffer. Strict-load all remaining
+keys into BertModel(add_pooling_layer=True)+trained Linear(768,128,bias=False),
+zero missing/unexpected. Pooler present/loaded but output unused; no mean pool
+or random projection. Freeze parameters/eval, return module on requested device.
+identity records actual attention implementation, assets/pins/policy and counts.
+Actual full-weight load/hash was NOT executed here; mandatory runtime check.
+
+API -- NO PROVIDED-DATA LOADER IN CORE
+DOC_LEN=180, QUERY_LEN=128, VIEWS=5, DIM=128.
+load_encoder(snapshot,device) -> torch module; load_model is an exact alias.
+load_tokenizer(snapshot) -> verified LOCAL BertTokenizerFast; no network.
+tokenizer_provenance(snapshot) -> model/revision/small-assets/policy/special IDs/
+punctuation IDs/library pins. Its verification reads assets locally in Python,
+never prints text/vocab. It does not require model weights for CPU preparation.
+
+tokenize_queries(tokenizer,records,max_length=128)
+ records:list of query dicts with reviews:list5 of {text:str}; extra query_id/
+ fields ignored. Returns EXACT input_ids int32[N,5,128],attention_mask
+ uint8[N,5,128],view_valid uint8[N,5]. Empty/whitespace views excluded; all-empty
+ row rejects. Native tokenization max127, insert Q=1 after CLS, ALL PAD0->MASK103,
+ keep corresponding attention unchanged (augmentation0, literal MASK may be1).
+
+tokenize_documents(tokenizer,texts,max_length=180)
+ texts:LIST OF ALREADY-JOINED STRINGS, not catalog dictionaries. Caller joins
+ title/store/features/description in declared order. Returns EXACT input_ids
+ int32[N,180],attention_mask uint8[N,180],document_mask uint8[N,180]. Native
+ max179/head truncation, insert D=2 after CLS; fixed180 right padding is only
+ a trailing-zero extension of native longest padding. Document scoring mask
+ drops PAD plus native32 punctuation IDs; CLS/D/SEP remain.
+
+encode(model,input_ids,attention_mask) -> normalized fp16 Torch[batch,length,128]
+ on model device. Length128 or180. Supplied attention is used, never inferred
+ from MASK IDs/view_valid or replaced by document scoring mask. CUDA autocast
+ fp16, FP32 token normalization; CPU synthetic path FP32 then fp16 storage.
+ No token_type_ids. No huge catalogue encode batch is implicit.
+Conveniences:
+ encode_queries(model,ids[B,5,128],attention_mask[B,5,128])->Q[B,5,128,128]
+ encode_documents(model,ids[N,180],attention_mask[N,180])->D fp16 and bool scoring
+ mask; native PAD/punctuation vectors zeroed. Punctuation still attends in BERT.
+ Driver may instead use canonical flat encode and apply saved document_mask.
+
+exact_scores(Q,view_valid,D,document_mask,doc_tile=256,query_tile=4)
+ ->float32[B,P] on Q.device. Q[B,5,128,128],D[P,180,128],both fp16 (FP32 accepted
+ for reference tests), binary masks. Tiled similarity matrix, invalid document
+ positions -inf before max, FP32 reductions, invalid views zeroed BEFORE mean
+ to avoid0*-inf. No full-catalog token interaction tensor. Fully masked document
+ returns-inf; an all-invalid query row rejects. Split-catalog score concatenation
+ is identical. Native cosine vectors must come from the verified encoder/cache.
+ D finiteness is checked in bounded document tiles, not a billion-element bool
+ temporary. Caller owns CUDA synchronize/timing and encoding microbatches.
+
+EXECUTED SYNTHETIC CHECKS
+Python3.12 with existing final_project/.venv/Lib/site-packages on PYTHONPATH;
+OMP_NUM_THREADS=1,MKL_NUM_THREADS=1:
+ python -B final_project/gpu_colbert_core.py self-test
+Exit0:checks33,self_test_passed1,network_used0,provided_data_used0,
+full_weights_loaded0,max_fp32_difference1.1920928955078125e-7,
+max_fp16_difference4.798173904418945e-5.
+
+Uses a fabricated1100-entry tokenizer vocabulary in a temporary directory,
+fabricated strings/arrays and tiny random1-layer BERT; NEVER public/provided
+vocab contents or pretrained tensor payloads. AST-exec ONLY hash-verified official
+QueryTokenizer/DocTokenizer/insert-prefix/scoring functions, no native package/
+CUDA extension import. Actual native IDs/attention match at128/180, including
+literal MASK versus augmentation, head truncation, short-doc trailing padding,
+punctuation/empty handling. Tiny safetensors strict roundtrip preserves every
+learned parameter, rejects extra linear bias/missing pooler/bad position range;
+pooler mutation has zero effect on returned token vectors. FP32 actual official
+MaxSim parity and FP16 tolerance, tile/catalog splits, masked high-padding-vector
+immunity/all-doc-masked -inf/all-query-empty rejection verified. Public header
+matches exact201 production tensor specification without loading full weights.
+An initial test failed ONLY because header evidence is stored under files/;
+path corrected and final33-check run passed. No runtime model/science fix added.
+
+LIMITATIONS / HANDOFF
+Root/preparer own sampling/data-hash/order/sealed numeric loader; this core does
+not import common or old models/controllers. No real asset load, Kaggle/T4/DDP,
+GPU parity or speed was measured; CPU synthetic evidence is not GPU throughput.
+The33-check self-test additionally needs the local pinned public source/header
+evidence tree; production functions do NOT depend on that evidence directory,
+only the explicit verified model snapshot and source file. The long128 query is
+an explicit Root-declared variant from pretrained32, not unchanged-input parity.
+Root/probe own any actual cost-only execution under2700/3600 caps and later gates.
+No quality result or permission for training/DEV/TEST follows from this delivery.
+Source/API frozen d994f1...; notify owners before any necessary correctness delta.

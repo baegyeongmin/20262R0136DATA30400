@@ -1,0 +1,82 @@
+PM_COLBERT_PROBE_DELIVERY.txt -- fit-only ColBERTv2 cost probe driver (source only; nothing launched)
+Owner: final-delivery (HERDR w10:p5). 2026-11-23. No GPU, job, API, download, data, assets, model or training used.
+
+SOURCE
+  gpu_colbert_probe.py  8baac40597b534024c8ef3c16aa058b188aabc60d3ef44aa5b84627a31be6b02 (27,075 B)
+  Developed against (NOT pinned in source; supplied by Root on the CLI):
+    gpu_colbert_core.py d994f1b2... (final-model, not yet frozen), prepare_colbert_probe.py b324505c... (frozen),
+    GPU_COLBERT_PROBE_PLAN.json fa7dac8f..., COLBERT_PROBE_ABI.json 2857f3b9...
+  The only constant pin in the source is the public model.safetensors (438,349,816 B, 3f58890b...), as in the plan.
+
+FINAL CLI (canonical, per COLBERT_PROBE_ABI.json; for the Root packager)
+  torchrun --nproc_per_node 2 gpu_colbert_probe.py run --input-dir P --prepared-sha SHA --model-dir M \
+      --run-dir /kaggle/working/colbert_probe_run --core-sha SHA --preparer-sha SHA \
+      --plan GPU_COLBERT_PROBE_PLAN.json --plan-sha fa7dac8f... --max-seconds 2700
+  CPU check: python -B gpu_colbert_probe.py self-test
+  All 9 run flags are required. A "run" subcommand is used, as in the ABI file.
+  Exit codes: 2 CLI/env, 3 missing/API, 4 cap/overwrite/SIGTERM, 5 resources/GPU/pins, 6 non-finite, 7 integrity.
+
+BEHAVIOUR
+  Source closure: the adjacent gpu_colbert_core.py and prepare_colbert_probe.py are each imported by path only
+   after their raw SHA equals --core-sha / --preparer-sha, and re-hashed after import. Before profile.json is
+   written, core, preparer and plan are re-hashed again. No legacy project module is imported (AST-checked).
+  Core API used: load_encoder, encode (queries, with the saved fit.attention_mask flattened and unchanged),
+   encode_documents (wraps encode with catalog.attention_mask and returns its PAD+punctuation mask), exact_scores.
+   The core-derived mask must EQUAL catalog.document_mask (else 7). document_mask is never BERT attention, and
+   view_valid only drives aggregation.
+  Inputs: preparer.load_prepared(input_dir, prepared_sha, expected_core_sha, expected_plan_sha) -> exactly
+   {manifest, catalog, fit}. The probe re-checks exact keys (no labels), dtypes int32/uint8, shapes 2048x180 and
+   32x5x128, binary masks, no scored-but-unattended slot, and at least one nonempty view per query. Empty views are
+   allowed; all five empty fails.
+  Sharding: array_split(arange(2048), 2) / array_split(arange(32), 2) -> 1024 docs + 16 queries per rank, with no
+   resampling and no population indices.
+  Preflight: WORLD_SIZE 2, two T4s, the 4 package pins, model file size+SHA, and the plan minimums: GPU free 1 GiB,
+   host available 4 GiB, disk 2 GiB. Torch is never installed.
+  Profile per rank, with a barrier and CUDA sync around every timed phase:
+   - document encode, batch 64;
+   - query encode, 80 views;
+   - SIMULATION: repeat the rank's 1024 encoded docs+masks on its GPU to 50000 rows (fp16 ~2.3 GB resident,
+     recorded);
+   - 1 warmup plus 3 timed exact_scores cycles at query_tile 4 / doc_tile 256 with no fallback. Each cycle's
+     [16,50000] float32 scores must be finite, and all 4 digests identical.
+  Recorded: cold start, load, encode and search seconds; peak allocated/reserved; device total; rank elapsed; the
+   preflight resources.
+  Extrapolation, exactly the plan formula: elapsed = max across ranks;
+   1.5*(50000/doc_rate + 109290/review_rate + 21858/min_cycle_qps) + 600 vs 21600 -> feasible true/false. It is
+   recorded and never forced, and marked EXTRAPOLATED with index persistence, I/O, setup and longer-run performance
+   unmeasured. simulated_full_catalog true; full_catalog_encoded false.
+  Outputs (run_dir must not exist): attempt.json (identity + false flags), then profile.json; or refusal.json /
+   interrupted.json with the error code and stage. The stdout line is numeric only. No vectors, scores, IDs, text
+   or weights are written or printed (AST check: no save/savez/tofile).
+  Caps: the child self-stops at --max-seconds <= 2700, checked between phases. The outer 3600 belongs to Root.
+   SIGTERM -> interrupted.json.
+
+TESTS (CPU only, fabricated)
+  self-test: 39 checks PASS (gpu_used 0, network_used 0, data_used 0). Covered:
+   - sharding;
+   - saved query attention passed flattened and unchanged;
+   - catalog attention (not document_mask) passed to BERT;
+   - derived-mask mismatch -> 7; non-finite -> 6; cap -> 4;
+   - empty-view counting;
+   - ABI key/dtype/shape/binary/scored-PAD/all-empty refusals;
+   - extrapolation formula with exact numbers, and infeasible recorded as false;
+   - preflight thresholds and pins; SIGTERM;
+   - core/preparer SHA and API/constant binding; model file SHA;
+   - CLI.
+  Interop (scratch, not shipped): the REAL core encode/encode_documents/exact_scores at full lengths 180/128/5/128
+   on CPU with a fake embedding model, driven by profile_rank. exact_scores matches a brute-force MaxSim to
+   3.1e-5 (fp16 inputs); the probe's score digest is reproduced; the core-derived mask equals the prepared mask.
+  Not tested: the real preparer load_prepared on real prepared files (none exist), NCCL/torchrun, real weights.
+
+FREEZE (Root accepted the nested ABI and the run subcommand)
+  gpu_colbert_probe.py FROZEN at 8baac40597b534024c8ef3c16aa058b188aabc60d3ef44aa5b84627a31be6b02; self-test
+   re-run at freeze: 39 PASS.
+  The four-source closure for the Root packager, each passed unchanged:
+    gpu_colbert_core.py         d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003 (owner frozen; the
+                                interop check above ran against these exact bytes) -> --core-sha
+    prepare_colbert_probe.py    b324505c3ef893212705891e2486f130dcb36f0ef0c66f42afd1f9b442cad1a2 (owner frozen)
+                                -> --preparer-sha
+    gpu_colbert_probe.py        8baac405... (this file)
+    GPU_COLBERT_PROBE_PLAN.json fa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a -> --plan-sha
+  --prepared-sha is the raw manifest SHA from the actual prepare (not yet run).
+  Further changes: concrete bug fixes only, no renaming. No GPU until Root stages it.

@@ -1,0 +1,97 @@
+COLBERT COST-PROBE PREPARER — PM ACCEPTED / SOURCE FROZEN
+
+Owned source: prepare_colbert_probe.py
+Owner-frozen SHA256: b324505c3ef893212705891e2486f130dcb36f0ef0c66f42afd1f9b442cad1a2
+Size: 27642 bytes. No further source edits except a concrete review blocker.
+Plan: GPU_COLBERT_PROBE_PLAN.json
+SHA256: fa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a
+Sealed order: ea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4 /2261042 bytes.
+Frozen core SHA256: d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+Core SHA remains a required CLI argument; this actual pin was supplied by its owner
+and verified by hashing the local source only. No core execution in this update.
+
+ROOT-ONLY PREPARATION, after source review/declaration:
+  .venv/Scripts/python.exe -B prepare_colbert_probe.py prepare
+    --data-dir PROVIDED_RELEASE
+    --order-npz output/kaggle_20261123/split_proof/order.npz
+    --tokenizer-dir ROOT_PUBLIC_COLBERT_ASSETS
+    --core gpu_colbert_core.py
+    --expected-core-sha d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+    --plan-json GPU_COLBERT_PROBE_PLAN.json
+    --plan-sha fa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a
+    --output NEW_PRIVATE_DIRECTORY
+Command above is one logical invocation; line breaks are for readability.
+All arguments accept normal relative paths. Output must not exist. No downloads,
+model loading, GPU, APIs or training. HF offline variables set before core/tokenizer
+loading; core.load_tokenizer/tokenizer_provenance verify public asset pins and
+package pins. No old project imports. Only new hash-verified core is imported.
+
+PREPARATION AND PRIVACY
+- Read only catalog.json and train_gold.json; never opens test_queries.json.
+- Order loader indexes only products_ids and fit_ids, checks complete50000/16000
+  membership/order/uniqueness and exact sealed raw size/hash.
+- Independently reset numpy.default_rng(42).choice(...,replace=False) for2048
+  catalog positions and32 original FIT positions. Preserve returned choice order.
+- All catalog item_id values verify full sealed order. Join only sampled title,
+  store, features, description using space-joined str(row.get(field,'')), in that
+  order. No old common/data imports or old token arrays.
+- Training records: inspect query_id only for exclusion/membership. Access reviews
+  only for selected FIT32; never accesses training item_id/labels. Require five
+  reviews and delegate native head packing to new core. Empty views excluded by
+  core; all-five-empty fails. No replacement or sample substitution.
+- Query128/document180 native Q/D markers and MASK augmentation come from core.
+  Preserve native attention; document punctuation mask remains distinct.
+- Only numeric counts/errors to stdout. Exceptions/library chatter suppressed.
+  No text/IDs/vocab/arrays/paths/URLs/private exception strings printed.
+
+OUTPUT AND GPU LOADER CONTRACT — CURRENT ACTUAL SOURCE AND DRIVER AGREE
+Three files, no raw text or query/product IDs:
+  tokens_catalog_sample.npz: input_ids int32[2048,180],
+    attention_mask uint8[2048,180], document_mask uint8[2048,180].
+  tokens_fit_sample.npz: input_ids int32[32,5,128],
+    attention_mask uint8[32,5,128], view_valid uint8[32,5].
+  probe_prepared.json: exact two-file raw SHA256/size records; source/core/plan,
+    model/revision/weight, tokenizer assets/policy, raw catalog/train/order evidence,
+    sampling-position digests, counts, canonical fingerprint. All labels_used,
+    dev_used,test_used,audit_used=false. Evidence records contain basenames only.
+
+load_prepared(input_dir, expected_manifest_sha, expected_core_sha=None,
+              expected_plan_sha=None) returns exactly:
+  {manifest: JSON dict,
+   catalog: {input_ids, attention_mask, document_mask},
+   fit: {input_ids, attention_mask, view_valid}}.
+This is NESTED, superseding the initial six-array proposal. At delivery, source
+inspection confirms gpu_colbert_probe.load_inputs expects this exact nested ABI.
+No additional ABI conversion is needed. Root may reconcile its interface note.
+Only manifest/two local NPZs are opened on GPU; original catalog/train/order/core/
+tokenizer evidence is never dereferenced. The packaged preparer source verifies
+its own raw SHA against the manifest. Driver separately verifies --preparer-sha.
+Manifest raw SHA, all file bytes, fingerprint, plan/model/order/source identity,
+native shapes/dtypes/IDs/attention/punctuation masks and usage flags fail closed.
+Native MASK content can have attention1; augmentation has attention0. Do not
+reconstruct attention from MASK IDs. Runtime shards the saved samples directly.
+
+EXECUTED TESTS
+  .venv/Scripts/python.exe -B prepare_colbert_probe.py self-test
+  Result: 51 PASS, CPU/fabricated fixtures only; no provided assets/data opened.
+Tests cover exact independent seed42 choice order, full-order mismatch, missing/
+duplicate queries, guarded training label access and excluded-review access,
+native API argument/return shapes, MASK attention vs punctuation scoring mask,
+missing arrays/dtypes/invalid/all-empty masks, exact NPZ roundtrip, raw tampering,
+re-sealed invalid attention, source/core/plan binding, all four false-usage gates,
+and full mocked prepare->relocation->GPU loader with original inputs unavailable.
+Malformed dev/test/audit/labels order members stay unopened. Mock core/tokenizer
+only: real pinned tokenizer packing and actual provided preparation remain Root's
+post-review acceptance step, not claimed executed here.
+
+LIMITS / STATUS
+PM ACCEPTED FINAL: preparer b324 source remains unchanged/frozen. PM confirmed
+the nested {manifest,catalog,fit} ABI and driver run subcommand; earlier optional
+flat proposal is superseded. No further source/ABI changes without a concrete
+blocker. Root owns self-test acceptance and real preparation after core review.
+No actual preparation, tokenization of provided data, model acquisition, GPU/API/
+job, quality/DEV/TEST/audit/labels, features/OOF, prediction or submission executed.
+No guaranteed score/quality claim; this is a resource-cost probe only. No pending
+implementation ETA. Frozen core pin is recorded above; Root owns all actual execution.
+Preserved prepare_oof_inputs.py SHA c683279d5daadd15f03743358fa9beb0d25bccde4ebb6dfb108354a098e3e679;
+MetaV2 fallback draft/frozen sources were not changed.

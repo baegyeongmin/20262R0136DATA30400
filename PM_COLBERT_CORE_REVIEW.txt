@@ -1,0 +1,53 @@
+PM_COLBERT_CORE_REVIEW.txt -- independent source review of the ColBERTv2 core
+Reviewer: final-research (w10:p2), 2026-11-23. Source + public evidence + synthetic tests only: no provided data,
+model weights download, GPU, API or job. Not edited by the reviewer. No quality claim.
+
+Reviewed: gpu_colbert_core.py d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003 (362 lines; re-hashed after
+ tests), PM_COLBERT_CORE_DELIVERY.txt 5b332b0d...; plan GPU_COLBERT_PROBE_PLAN.json fa7dac8f..., ABI
+ COLBERT_PROBE_ABI.json 2857f3b9...; against PM_COLBERT_NATIVE_CONTRACT.txt and the hash-pinned official source
+ (stanford-futuredata/ColBERT @ cc4f3dc9: query/doc tokenization, tokenization utils, colbert.py, hf_colbert.py,
+ settings.py) and the public header.
+Tests (threads 1)
+ owner self-test 33/33 (max fp32 diff 1.19e-7, fp16 4.80e-5, network 0, provided data 0, full weights 0).
+ reviewer test (scratchpad test_colbert_core_vs_official.py; fabricated vocab/strings, tiny random 2-layer BERT):
+  the OFFICIAL ColBERT.query / ColBERT.doc / ColBERT.mask methods and colbert_score were AST-extracted from
+  colbert.py 29f54b19 and bound to the same BERT + Linear: core query/doc vectors within 1.22e-4 / 1.20e-4
+  (fp16 storage), document scoring mask identical to the official mask and to tokenize_documents'
+  document_mask, final scores vs official (sum / 128, mean over non-empty views) 5.96e-8 in fp32 and 1.31e-5
+  in fp16; scoring with only the attended query slots gives different scores, i.e. all 128 slots (incl.
+  [MASK]) are really used; punctuation tokens keep attention 1 inside BERT and are dropped only for scoring.
+
+Checklist vs native contract
+ Query: tok(..., padding max_length, truncation, max_length 127) -> [Q]=1 inserted after [CLS] with attention 1
+  -> every PAD(0) -> MASK(103), attention unchanged (0); literal "[MASK]" text keeps attention 1, exactly as
+  native; head truncation (125 content pieces); views: empty/whitespace excluded, all-empty row rejected.
+  Matches QueryTokenizer.tensorize id for id and mask for mask (owner test; my test agrees).
+ Document: max_length 179, [D]=2 after [CLS]; fixed 180 padding differs from native "longest" only by trailing
+  PAD with attention 0 (cannot change real-token outputs); scoring mask drops PAD + the 32 punctuation ids,
+  keeps [CLS]/[D]/[SEP]; same ids as DocTokenizer.tensorize.
+ Tokenizer: BertTokenizerFast from the verified local snapshot (official code also gets the fast tokenizer via
+  AutoTokenizer); special ids, markers, lower-casing, right padding/truncation and the punctuation id set are
+  asserted.
+ Loader: all 7 assets size+SHA incl. the full 438,349,816-byte weights, header length 23,536 + SHA c7f68167,
+  library pins; exactly the 201 names / dtypes / shapes / 109,581,056 elements of the public header (checked
+  against the stored header); position_ids == arange(512) then dropped; strict load into
+  BertModel(add_pooling_layer=True) + Linear(768,128,bias=False); pooler loaded, its output never used (owner
+  test: mutating the pooler leaves vectors unchanged); extra linear.bias, missing pooler or a bad position
+  buffer all reject; no random head; requires_grad False; eval.
+ Encode: no token_type_ids; supplied attention only; CUDA autocast fp16 with FP32 normalisation, stored fp16;
+  finite check; document vectors zeroed at masked positions (native order: mask then normalise -> same zeros).
+ Score: per tile Q.D^T, masked doc positions -inf before the max, max over doc tokens, mean over the fixed 128
+  slots (= native sum / 128), invalid views zeroed before the mean over non-empty views; tile and catalog
+  splits give identical results; padding vectors cannot leak; a fully masked document gives -inf.
+  Tile memory at the defaults: 4 x 5 x 128 x 256 x 180 fp16 = ~236 MB per tile.
+
+Findings (no blocking finding)
+ [CC1][A] The matmul runs in fp16 storage (as the official GPU path, which casts D to fp16); measured synthetic
+  deviation 1.3e-5 on scores; dev-level ties may resolve differently from an fp32 reference, which the plan
+  should state.
+ [CC2][A] The attention implementation (SDPA vs eager) is recorded but not pinned; it is a numerical, not a
+  semantic, difference.
+ [CC3][A] A literal "[MASK]" string inside a review is tokenized as [MASK] with attention 1, identical to the
+  native code; harmless but worth knowing.
+ [CC4][A] q128 is out of the trained 32-token distribution (declared by root); the core does not hide this.
+VERDICT (gpu_colbert_core.py d994f1b2...): READY. Exact native contract; no blocking finding.

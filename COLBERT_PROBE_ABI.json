@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "purpose": "Implementation interface, not an additional runtime input or scientific parameter search.",
+  "core": {
+    "load_encoder(snapshot, device)": "Return strict pretrained BERT+projection module in eval mode.",
+    "encode(model, input_ids, attention_mask)": "Torch tensor [batch,length,128], L2-normalized fp16; native supplied attention mask must be used unchanged.",
+    "tokenize_queries(tokenizer, records, max_length=128)": "dict input_ids int32[N,5,128], attention_mask uint8[N,5,128], view_valid uint8[N,5]",
+    "tokenize_documents(tokenizer, texts, max_length=180)": "dict input_ids int32[N,180], attention_mask uint8[N,180], document_mask uint8[N,180]",
+    "exact_scores(Q, view_valid, D, document_mask, doc_tile=256, query_tile=4)": "float32 tensor [B,P]; Q[B,5,128,128], D[P,180,128]; tiled exact MaxSim under the declared plan."
+  },
+  "preparer": {
+    "load_prepared(input_dir, expected_manifest_sha, expected_core_sha=None, expected_plan_sha=None)": "Return dict with manifest, catalog, fit. catalog and fit are already sampled and in saved order; runtime must not resample population indices.",
+    "catalog": "input_ids int32[2048,180], attention_mask uint8[2048,180], document_mask uint8[2048,180]",
+    "fit": "input_ids int32[32,5,128], attention_mask uint8[32,5,128], view_valid uint8[32,5]",
+    "source_population": "50000 catalog /16000 original fit are provenance counts only, not the packed array shapes.",
+    "runtime_paths": "Never dereference raw catalog/train/order/tokenizer source paths on GPU; those are evidence only."
+  },
+  "probe_cli": "run --input-dir P --prepared-sha SHA --model-dir M --run-dir R --core-sha SHA --preparer-sha SHA --plan FILE --plan-sha SHA --max-seconds 2700",
+  "probe_loading": "Load core by pinned adjacent gpu_colbert_core.py; use adjacent prepare_colbert_probe.load_prepared. The preparer source SHA must be identity-bound/verified with --preparer-sha SHA. Direct aliases --prepared and --snapshot are optional but wrapper uses canonical flags only.",
+  "sampling_at_runtime": "Use array_split(arange(2048),2) and array_split(arange(32),2); actual seed42 population selection happened exactly once in preparation.",
+  "native_attention": "Do not infer query attention from MASK IDs or view_valid. Flatten and pass saved fit.attention_mask to core.encode, then reshape token vectors.",
+  "native_documents": "Pass catalog.attention_mask to encode and apply catalog.document_mask to returned document vectors; exact_scores excludes those same positions.",
+  "packaged_sources": ["gpu_colbert_core.py", "prepare_colbert_probe.py", "gpu_colbert_probe.py", "GPU_COLBERT_PROBE_PLAN.json"]
+}

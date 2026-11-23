@@ -1,0 +1,89 @@
+PM_COLBERT_NATIVE_CONTRACT.txt -- native ColBERTv2 checkpoint/tokenizer/scoring contract (public metadata only)
+Reviewer: final-research (w10:p2), 2026-11-23. Public metadata + official public code only. The 438 MB weights were
+NOT downloaded (safetensors header via HTTP Range only); no provided data, reviews, vocab contents, arrays, model
+inference, GPU or job. No quality claim.
+
+0 Stored evidence: output/kaggle_20261123/colbert_public_metadata/
+ colbert_public_manifest.json 62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8 (all hashes below)
+ Pinned model colbert-ir/colbertv2.0 @ c1e84128e85ef755c096a95bdb06b47793b13acf (HF revision API confirms sha);
+ tree_<rev>.json / revision_<rev>.json are the API responses used.
+
+1 Assets (each downloaded at the pinned revision; size == tree size; git-blob SHA-1 == tree oid)
+ config.json              743 B     sha256 cbdcc01dc7772fd0e5e1d85d5de695faf8c4935ae3c7ea3fdb6c24397b284f3c
+ artifact.metadata       1633 B     sha256 0ddc5a54234cff6d13bc9411250a5479d9d96f3ffbace76d8a1884144377e434
+ tokenizer.json        466081 B     sha256 5fd1c882abbd30517dced455a2c9768945ec726b96727927e4959348d9de550b
+ tokenizer_config.json    405 B     sha256 a16a31c8d474339d7a46afe7eb8583b24f8b74806af6e25294506523f9d0acfb
+ special_tokens_map.json  112 B     sha256 303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3
+ vocab.txt             231508 B     sha256 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+ model.safetensors 438,349,816 B    LFS sha256 3f58890b1dfdfec066ef12ba431fa9d56992da9e30a53489242c4156e37e9017
+  (to be verified in full by the GPU-side loader; not downloaded here)
+ safetensors header: 8-byte prefix -> length 23,536; header sha256 c7f68167dc247196abc8918fd711b66f0a3484005cf988bb41dbdbd7794f90cd;
+  __metadata__ {"format": "pt"}; max data offset 438,326,272 and 8 + 23,536 + 438,326,272 == file size.
+
+2 Tensor contract (from the header; 201 tensors, 109,581,056 elements)
+ bert.embeddings.word_embeddings.weight F32 [30522,768]; position_embeddings.weight F32 [512,768];
+ token_type_embeddings.weight F32 [2,768]; LayerNorm.weight/bias F32 [768]
+ bert.embeddings.position_ids I64 [1,512]   <- buffer, NOT a learned parameter
+ bert.encoder.layer.{0..11}.*: 16 tensors per layer (attention self query/key/value weight [768,768] + bias,
+  attention output dense [768,768] + bias + LayerNorm, intermediate dense [3072,768] + bias, output dense
+  [768,3072] + bias + LayerNorm) = 192
+ bert.pooler.dense.weight F32 [768,768], bert.pooler.dense.bias F32 [768]   <- PRESENT, unused by ColBERT scoring
+ linear.weight F32 [128,768]   <- projection, NO bias
+ Count: 6 embeddings (incl. position_ids) + 192 encoder + 2 pooler + 1 linear = 201.
+ Strict load (transformers 4.57.3, checked locally on a tiny BertModel): BertModel(add_pooling_layer=True)
+  state_dict has the embeddings/encoder/pooler keys but NOT embeddings.position_ids / token_type_ids (both
+  non-persistent buffers). Contract: read with safetensors; require exactly the 201 names/dtypes/shapes above;
+  require position_ids == arange(512) and drop it; strip the "bert." prefix and load_state_dict(strict=True)
+  into BertModel(BertConfig from config.json, add_pooling_layer=True) (missing = unexpected = 0); load
+  linear.weight strictly into nn.Linear(768, 128, bias=False). No random head; pooler loaded, never used.
+  Equivalent official path: HF_ColBERT = BertPreTrainedModel with self.bert = BertModel(config) and
+  self.linear = Linear(hidden, dim, bias=False), _keys_to_ignore_on_load_unexpected = [r"cls"].
+ config.json: architectures ["HF_ColBERT"], bert, 12 layers, hidden 768, 12 heads, intermediate 3072, vocab
+  30522, max positions 512, type vocab 2, pad 0, absolute positions, layer_norm_eps 1e-12, dropout 0.1
+  (eval mode for inference), torch_dtype float32, saved with transformers 4.10.0.
+ artifact.metadata: dim 128, similarity cosine, query_maxlen 32, doc_maxlen 180, mask_punctuation true,
+  attend_to_mask_tokens false, nway 64; query/doc token fields are absent (null) -> official defaults apply.
+
+3 Tokenizer facts (from the public tokenizer files; ids only, no vocabulary content)
+ BertTokenizer, do_lower_case true, strip_accents None, tokenize_chinese_chars true, model_max_length 512.
+ [PAD]=0 [UNK]=100 [CLS]=101 [SEP]=102 [MASK]=103; [Q] marker = "[unused0]" = 1; [D] marker = "[unused1]" = 2
+ (official defaults query_token_id "[unused0]", doc_token_id "[unused1]" in colbert/infra/config/settings.py).
+ Punctuation skiplist = first word-piece id of each of the 32 string.punctuation symbols: 32 ids
+ [999..1013, 1024..1036, 1063..1066].
+
+4 Official native behaviour (stanford-futuredata/ColBERT @ cc4f3dc91c0b45d2d08c251d9d95178285c65f1c, MIT; files stored in
+ colbert_src/ with hashes in the manifest: query_tokenization.py c765b93f..., doc_tokenization.py 65df0d05...,
+ tokenization/utils.py d2d48ce2..., colbert.py 29f54b19..., hf_colbert.py eee36aa4..., settings.py bf71a23e...)
+ Query (QueryTokenizer.tensorize): tok(text, padding="max_length", truncation=True, max_length=query_maxlen-1)
+  -> [CLS] t1..tn [SEP] [PAD]...; insert [Q]=1 right after [CLS] (attention 1); then EVERY [PAD] id -> [MASK]=103
+  with attention_mask kept 0 (attend_to_mask_tokens false). Length exactly query_maxlen; head truncation;
+  content capacity query_maxlen - 3 (125 for q128). Full-length search is off by default.
+ Doc (DocTokenizer.tensorize): tok(text, padding="longest", truncation="longest_first", max_length=doc_maxlen-1)
+  -> insert [D]=2 after [CLS]; [CLS] [D] t1..tm [SEP] [PAD]...; content capacity doc_maxlen - 3 (177 for d180).
+ Encoders (colbert.py): Q = normalize(linear(bert(ids, attention_mask)[0]) * qmask, p=2, dim=2) where qmask
+  excludes only pad id 0 -- after the [MASK] substitution there is none, so ALL query_maxlen slots are scored,
+  incl. the [MASK] slots (which attend to the real tokens but are not attended to).
+  D = normalize(linear(bert(...)[0]) * dmask, p=2, dim=2) where dmask drops pad and the 32 punctuation ids;
+  [CLS], [D] and [SEP] are kept. On GPU the official code casts D to fp16.
+  token_type_ids are not passed (all zeros).
+ Score (colbert_score / colbert_score_reduce, interaction "colbert"): scores = D @ Q^T; masked doc positions set
+  to -9999; max over doc tokens; SUM over all query slots. Cosine because both sides are L2-normalized.
+
+5 Root's v1 declaration mapped onto the native contract
+ Per review: native query with query_maxlen 128 (125 content word-pieces, head truncation; OOD vs the trained 32,
+ documented); product text = join(title, store, features, description) as one native doc with doc_maxlen 180
+ (177 content, head truncation); per-review score = (1/128) x native SUM over the fixed 128 query slots incl.
+ [MASK] (MASK kept in the numerator; NOT divided by the actual text-token count); candidate score = equal mean
+ over the non-empty reviews. Scaling by the constant 1/128 does not change any per-review ranking.
+ Open item for the implementer to declare: what an empty review becomes (excluded from the mean, per root).
+
+6 Proof required before any real use
+ R1 Synthetic parity: fabricated strings through the official QueryTokenizer/DocTokenizer (or an exact
+  re-implementation) must give identical ids/masks to the project's packer for q128/d180, incl. marker
+  insertion, PAD->MASK, truncation and the skiplist; a tiny random BERT + Linear(768->d) must give identical
+  Q, D and scores between the official colbert.py functions and the project's path (fp32), plus an fp16 doc
+  tolerance check.
+ R2 GPU loader: full safetensors size + sha256 == 3f58890b..., header == section 2, strict load counts 0/0.
+ R3 No pooler or linear bias is used; no head re-initialisation; eval mode (dropout off).
+ R4 Header shapes are compatible with transformers 4.57.3 BertModel (verified on a tiny synthetic BertModel:
+  same key set minus the two non-persistent buffers).

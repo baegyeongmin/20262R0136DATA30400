@@ -35,9 +35,15 @@ resource-only amendment replaces the obsolete Base-cancellation requirement
 with its verified completion and lowers the extra quota-margin floor to12.25h;
 12.3325h was free/unreserved before this single free 12h attempt. The scientific
 source, model, candidates, training schedule and measured budget gate are unchanged.
-The user requested a fundamentally different strategy; contextual token-level
-late interaction and an independent retrieval pipeline are being researched.
-No new job has been launched for that direction. The fixed 11-feature group-OOF
+The user requested a fundamentally different strategy. A standalone ColBERTv2
+contextual token retrieval route now has frozen source, native token/mask parity
+checks, and independently reviewed private packaging. Its fit-only cost probe
+started through the CLI/API at 11:19 KST on November 23, as private kernel
+`pure30101/data304-colbert-probe-20261123/2`, with a 3600-second outer limit.
+The probe uses 32 fit queries and 2048 catalog documents, replicating document
+vectors to simulate a 50000-item scan; it has no labels, dev/test data, or quality
+evaluation. Full-catalog speed and feasibility remain unmeasured at this snapshot.
+The fixed 11-feature group-OOF
 calibrator is retained as a source-tested fallback and has not processed
 features or run OOF. Its original dev2000 becomes meta-training, and constituent
 global-dev selection means its eventual OOF estimate remains selection-biased.

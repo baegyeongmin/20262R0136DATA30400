@@ -1,0 +1,72 @@
+COLBERT PREPARER INDEPENDENT REVIEW -- READY, NO BLOCKERS
+2026-11-23. Owns ONLY this note. Frozen implementation not edited.
+
+Reviewed prepare_colbert_probe.py raw SHA256:
+b324505c3ef893212705891e2486f130dcb36f0ef0c66f42afd1f9b442cad1a2
+Against Root planfa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a
+and core d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003.
+No old score/model imports, provided files, public tokenizer assets, full weights,
+GPU, network/API, actual preparation or quality evaluation used in this review.
+
+SAMPLING / PRIVACY
+read_order verifies exact sealed raw SHAea184bafcecd6e712cf7df1adeafdd455c72724793ffe703d5157e069f2061a4
+and2261042 bytes, accesses ONLY products_ids and fit_ids; verifies50000/16000
+shape/unique IDs. It never indexes held-out/label members. select_inputs checks
+all catalog IDs against sealed catalog order. Independent default_rng42.choice
+calls select2048 catalog and32 fit positions without replacement, preserving
+returned order (no sort/resampling). Query lookup restores selected fit choice
+order, rejects missing/duplicate IDs. Training label/item_id keys are never
+read; reviews accessed only for selected FIT32. Excluded records:query_id only.
+Full JSON files are deserialized by the parser; this is not a streaming parser.
+That does not send excluded reviews/labels to packing or use them as supervision.
+Only sampled catalog fields title/store/features/description are joined, in the
+declared order and str conversion. No test_queries.json or held-out review input.
+
+CORE / MASKS / OUTPUT
+Raw core SHA checked before/after import, plan/raw data/order/source checked
+again before publication. Offline environment and local pinned core tokenizer
+helpers; no encoder/model loader. Pinned core owns exact asset hashes/policy.
+pack preserves native query attention separately from IDs: literal MASK may
+attend, augmentation MASK does not. Document attention retains punctuation,
+document scoring mask removes punctuation/PAD; CLS/D/SEP retained. Semantic
+shape/dtype/ID/binary-mask/order/SEP/all-empty checks fail closed.
+
+Actual ABI is NESTED, exactly {manifest,catalog,fit}:
+ catalog={input_ids int32[2048,180],attention_mask uint8[2048,180],
+          document_mask uint8[2048,180]}
+ fit={input_ids int32[32,5,128],attention_mask uint8[32,5,128],
+      view_valid uint8[32,5]}.
+50000/16000 are populations, not packed shapes. Only two compressed NPZs and
+probe_prepared.json. GPU load_prepared opens those THREE local files only;
+original input/core/plan/tokenizer/order evidence is metadata, not dereferenced.
+Records contain basenames/hashes/sizes, not original Windows input paths.
+Loader verifies own source, external manifest SHA, fingerprint, expected core/
+plan (driver must supply actual pins), usage flags, sampling digests, exact NPZ
+members/size caps/bytes and native array invariants. No labels or old candidates.
+
+EXECUTED CHECKS
+1) Independently ran frozen self-test:
+ python -B final_project/prepare_colbert_probe.py self-test
+Exit0:tests_passed51,labels_used0,dev_used0,test_used0,audit_used0.
+Owner fixtures guard excluded reviews/label access, corrupt held-out order
+members, preserve independent RNG choice, exercise nested prepare/load after
+original inputs become unavailable, and reject raw/re-sealed mask/usage/hash
+tampering. No actual source input or tokenizer assets were opened.
+2) Additional8 independent integration checks against REAL frozen core APIs,
+using a temporary fabricated1100-entry tokenizer and synthetic strings only:
+native pack->validate->NPZ roundtrip; exact masks; literal MASK attention1 vs
+augmentation0; empty-view exclusion; punctuation attention1/scoring0; exact
+saved query attention; full declared population sampling arithmetic/order.
+Exit0:independent_core_pack_checks8,provided_data_used0,
+public_tokenizer_assets_used0,full_weights_loaded0,network_used0.
+
+NONBLOCKING LIMITS
+No actual prepared bytes or public-tokenizer execution were validated here.
+Root owns real CPU preparation and resulting receipt/hash acceptance. Manifest
+raw SHA/core/plan arguments are trust anchors: do not omit them in deployment.
+An interrupted prepare can leave an isolated partial new directory; it refuses
+overwrite, so Root must choose a fresh output rather than silently reuse it.
+Atomic crash-resume preparation is not claimed or needed for this small probe.
+This review authorizes no GPU/quality/training activity. Scientific sampling,
+held-out exclusion and portable nested loader are consistent with the declared
+cost-only protocol. READY for Root's actual preparation acceptance step.

@@ -1,0 +1,68 @@
+COLBERT PROBE PACKAGER — INDEPENDENT SOURCE/MOCK REVIEW
+VERDICT: READY. No blocking finding. No source changes requested.
+
+Reviewed final prepare_colbert_probe_kaggle.py: 31256 bytes
+SHA256 a260c50d436d7b47266fc3b340ff185af0d6ccb526ade3c42b5dc11e6c67b535
+Delivery note SHA256:
+65750e9b8d05a83d1e00511a6020a915268a0196736b950311799dd3784a6fab
+Both rehashed after tests, before verdict; exact published identities unchanged.
+
+PIN/CLOSURE CHECK
+Hashed the actual four source/plan files; all match PM's final pins:
+ core d994f1b2f70fffbd777bb3e2c87b1f3c04a3957670faa312ced26a1955a88003
+ preparer b324505c3ef893212705891e2486f130dcb36f0ef0c66f42afd1f9b442cad1a2
+ probe 8baac40597b534024c8ef3c16aa058b188aabc60d3ef44aa5b84627a31be6b02
+ plan fa7dac8fd8c1d271f99206d7774ad9722a4247cbe073ddaaab2664ba10af733a
+Public HASH metadata SHA verified:
+62f06151191ee7a284edea21398dcafc1f000298a81e43a7ea971c83b786bbe8
+Its seven asset hash/size records exactly equal the frozen core ASSETS literal
+(AST inspection, not a core import). No actual tokenizer/weights were opened.
+Source expected-SHA CLI arguments must be the exact pins above; arbitrary
+operator-supplied source hashes are not independently PM approval. Future actual
+prepared raw SHA is mandatory and is correctly not guessed in source/delivery.
+
+PASSING CONTRACTS
+- No core/preparer/probe, NumPy/ML or SDK imports by the staging utility. NPZs
+  remain opaque bytes; JSON provenance links source/core/plan/model/order/files,
+  fixed2048/32 shapes/count metadata and four false usage flags. Full semantic
+  validation remains the pinned preparer's explicit boundary, not duplicated.
+- Exact three-file flat ZIP, fixed sorted names/timestamp/mode/compression;
+  bounded size, raw byte hashes; unsafe paths, duplicate/extra entries, symlinks,
+  encryption and changes refused. New output only; partial output never replaced.
+- Deterministic source/public-metadata restoration; no private data embedded in
+  wrapper code. Unique ZIP and/or autoextract verified; both forms must agree;
+  ambiguity/extra/mismatching files fail closed. No first-glob selection.
+- Exactly one private input dataset, private Python GPU/internet kernel, no TPU,
+  extra datasets, model/competition/kernel sources. PM chooses actual two T4s;
+  the frozen child validates devices/world size, with no single-device fallback.
+- Only seven pinned public snapshot files, no bin/onnx; full weight hash/size
+  verified. HF cache and regular materialized assets are outside working outputs.
+  Only four declared libraries installed if needed, same interpreter; no Torch
+  install. HF offline before fresh distributed subprocess, both GPUs visible.
+- Exact run subcommand and all nine child flags, including --preparer-sha and
+  --max-seconds2700. Same-Python torch.distributed.run standalone/nnodes1/
+  nproc_per_node2. Nested prepared ABI is passed through, no repacking or raw
+  Windows catalog/train/order/tokenizer/old-project path dereference on GPU.
+- Setup870 + child2700 + shutdown30 = outer3600. Setup and process groups are
+  bounded; timeout/interruption cleanup TERM/KILL tested. PM still supplies the
+  external3600s job cap. Numeric stdout only; raw child/pip/hub streams muted;
+  errors retain type/code/stage and source frames, never exception text.
+
+EXECUTED, SOURCE/FABRICATED ONLY
+1. .venv/Scripts/python.exe -B prepare_colbert_probe_kaggle.py self-test
+   64 PASS, known local Windows CPU environment.
+2. Independent stdlib stdin mocks: 33 PASS. Verified real source/public HASH
+   closure, deterministic wrapper reconstruction, captured exact bootstrap/run
+   command/pins/budgets/offline transition, unchanged two-GPU visibility, regular
+   seven-file materialization using one-byte fake assets and a fake hub, and
+   matching ZIP+autoextract acceptance with mismatch/ambiguity rejection.
+   No actual launcher/install/download/bootstrap job was invoked. Windows mock
+   paths were compared through pathlib; this required no production source fix.
+
+LIMITS
+No actual private prepared payload/NPZ, text/tokens/vocab, asset files, auth/API,
+real staging/upload, network, model/GPU/job, labels/dev/test/audit or quality run.
+Real prepared-loader acceptance/raw SHA, private upload/server metadata, free
+quota, accelerator selection, external timeout and launch remain Root's gates.
+Package installation/download speed and two-T4 runtime remain unmeasured.
+This verdict approves source readiness, not resource feasibility or score gain.

@@ -12,7 +12,7 @@
 \affiliation{\institution{Korea University, DATA304 (Student ID 2025320605, Kaggle team korea-dt-65)}\country{Republic of Korea}}
 
 \begin{abstract}
-This report describes my solution for finding the product that a bundle of five user reviews is about, among 50{,}000 catalog items. While analyzing the data, I found that the test set mixes two kinds of queries. About half of them are about products that already have a training query (I call them \emph{train items}), and the other half are about products that never appear with reviews in the training data (\emph{new items}). My final system has four parts: a 600-candidate pool, five fine-tuned retrieval experts that were not trained on Amazon data (e5-large, all-roberta-large-v1, jina-ColBERT, SPLADE++ and a product-era regressor), a fusion model (linear listwise + LambdaRank) trained on held-out training queries, and a routing step that decides between train and new items using a review-to-review memory, a category-tier prior and a capacity-constrained Sinkhorn step. The final submission scores \textbf{0.90371} public Recall@10. For comparison, BM25 scores 0.43085, zero-shot dense retrieval 0.26729, and my first learning-to-rank system 0.58747.
+This report describes my solution for finding the product that a bundle of five user reviews is about, among 50{,}000 catalog items. While analyzing the data, I found that the test set mixes two kinds of queries. About half of them are about products that already have a training query (I call them \emph{train items}), and the other half are about products that never appear with reviews in the training data (\emph{new items}). My final system has four parts: a 600-candidate pool, five fine-tuned retrieval experts that were not trained on Amazon data (e5-large, all-roberta-large-v1, jina-ColBERT, SPLADE++ and a product-era regressor), a fusion model (linear listwise + LambdaRank) trained on held-out training queries, and a routing step that decides between train and new items using a review-to-review memory, a category-tier prior and a capacity-constrained Sinkhorn step. The final submission scores \textbf{0.90462} public Recall@10. For comparison, BM25 scores 0.43085, zero-shot dense retrieval 0.26729, and my first learning-to-rank system 0.58747.
 \end{abstract}
 \maketitle
 
@@ -59,7 +59,7 @@ For each query I keep 600 candidates. They come from a reciprocal-rank fusion of
 \subsection{Stage 2: Experts}
 Each expert gives a score to all 600 candidates.
 \begin{itemize}
-\item \emph{e5-large v1 bi-encoder} (\texttt{intfloat/e5-large}), fully fine-tuned as described in Section~\ref{sec:training}. Five reviews are often longer than 512 tokens, so at inference I average the scores of five rotations of the review order. I also take the maximum over later 256-token chunks of the product text.
+\item \emph{e5-large v1 bi-encoder} (\texttt{intfloat/e5-large}), fully fine-tuned as described in Section~\ref{sec:training}. Five reviews are often longer than 512 tokens, so at inference I average the scores of five rotations of the review order. The final version reads up to 384 product tokens. An earlier version read 256 tokens and instead took the maximum over later chunks of the product text.
 \item \emph{all-roberta-large-v1} bi-encoder, fine-tuned with the same loss. It replaced an e5-base expert. I kept it because a different architecture made the ensemble more diverse.
 \item \emph{jina-ColBERT v1}, a fine-tuned late-interaction model, scored with 256- and 512-token views of the product.
 \item \emph{SPLADE++} (cocondenser-ensembledistil), a fine-tuned sparse model. It is good at exact terms such as brand names and model numbers.
@@ -84,10 +84,10 @@ Most of the remaining errors turned out to be routing errors, so I spent a lot o
 I remove HTML tags and video placeholders. A query is the five reviews joined together (with the \texttt{query: } prefix for E5), and a product is its title, store, features and description (with the \texttt{passage: } prefix). Length turned out to matter. 32\% of queries are longer than 512 tokens, so 24\% of query tokens were never seen in training, and 53\% of product texts are longer than 256 tokens. I therefore added truncation-aware augmentation. With probability 0.5 the order of the reviews is shuffled, and with probability 0.5 a later chunk of the product text (the title plus a later window) replaces the first chunk. At inference I use the matching test-time augmentation (review rotations and product chunks).
 
 \subsection{Loss and hard negatives}
-All bi-encoders are trained with an InfoNCE loss with temperature 0.02. Each query is contrasted with its gold product, seven hard negatives and the other products in the batch. The hard negatives first came from the SPLADE/ColBERT top-30. In a second round I mined them from the model's own top-40 over the whole catalog, similar to ANCE. Most misses of the fused system are near misses, so I wanted negatives that look like close siblings rather than random products.
+All bi-encoders are trained with an InfoNCE loss with temperature 0.02. Each query is contrasted with its gold product, seven hard negatives and the other products in the batch. The hard negatives first came from the SPLADE/ColBERT top-30. In a second round I mined them from the model's own top-40 over the whole catalog, similar to ANCE. Most misses of the fused system are near misses, so I wanted negatives that look like close siblings rather than random products. For the final e5-large run I also filled each batch with queries whose products share a leaf category, so the in-batch negatives are siblings too. This run started again from the round-1 weights and took 2.3 hours on one L4 GPU (AWS SageMaker).
 
 \subsection{Self-training with pseudo labels}
-The rules allow training on test reviews, so I used pseudo labels. A test query gets a pseudo label only when three independent rankers agree on its top-1 product (ColBERT, the fine-tuned SPLADE and my best submission at that time). On held-out queries this rule had precision 0.844 at coverage 0.28. It added 4{,}655 test queries, which means the experts also see the real test products, including new items that have no training reviews. This first round improved the public Recall@10 by 0.0046. A second round on top of the improved experts did not help (Table~\ref{tab:neg}).
+The rules allow training on test reviews, so I used pseudo labels. A test query gets a pseudo label only when three independent rankers agree on its top-1 product (ColBERT, the fine-tuned SPLADE and my best submission at that time). On held-out queries this rule had precision 0.844 at coverage 0.28. It added 4{,}655 test queries, which means the experts also see the real test products, including new items that have no training reviews. This first round improved the public Recall@10 by 0.0046. A second round on top of the improved experts (6{,}473 queries) did not help ColBERT (Table~\ref{tab:neg}), but I used it for the final e5-large expert and the era prior.
 
 \subsection{Validation (SIM-N)}
 I held out 2{,}000 training queries from all expert training. To make them behave like new items, I append them to the test set, treat their gold products as unseen, run Stages 3 and 4, and measure Recall@10 reweighted to the leaf mix of the test set. I call this SIM-N. It predicted the direction of most post-processing changes correctly, but it cannot see losses on train-item queries (Section~\ref{sec:discussion}).
@@ -123,7 +123,9 @@ Fine-tuned experts + linear fusion + memory + balancer (v38) & -- & 0.88488 \\
 \quad + rebuilt e5-base expert (v52) & -- & 0.90180 \\
 \quad + memory weight 2.0 (v53) & -- & 0.90240 \\
 \quad + all-roberta-large-v1 replaces e5-base (v59) & -- & 0.90250 \\
-\quad + DeBERTa-v3 era regressors in the stack (\textbf{final}, v64) & -- & \textbf{0.90371} \\
+\quad + DeBERTa-v3 era regressors in the stack (v64) & -- & 0.90371 \\
+\quad + era prior trained with pseudo labels (v69) & -- & 0.90371 \\
+\quad + e5-large with same-leaf batches (\textbf{final}, v73) & -- & \textbf{0.90462} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -150,7 +152,7 @@ Unified item model as an extra expert (v71, Section~\ref{sec:unified}) & $-0.004
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:main} compares the course baselines with my pipeline. Zero-shot dense retrieval (0.267) was clearly worse than BM25 (0.431). An off-the-shelf MS MARCO encoder could not bridge the gap between reviews and catalog text, while BM25 at least matches brand names and model numbers. Fine-tuning a small head on the frozen encoder helped only a little (0.317). Combining all signals with LambdaRank gave the first big jump (0.587). The second big jump came later, when I fully fine-tuned large encoders on the review-to-catalog task and started modeling the two populations explicitly. For the baselines, dev Recall@10 and the public score were within about 0.03 of each other. After the fine-tuned experts were in place, the largest gains came from the era prior (+0.0084 over two steps), the category-tier prior (+0.0054), and better training of the e5-large expert (self-mined negatives and truncation-aware augmentation).
+Table~\ref{tab:main} compares the course baselines with my pipeline. Zero-shot dense retrieval (0.267) was clearly worse than BM25 (0.431). An off-the-shelf MS MARCO encoder could not bridge the gap between reviews and catalog text, while BM25 at least matches brand names and model numbers. Fine-tuning a small head on the frozen encoder helped only a little (0.317). Combining all signals with LambdaRank gave the first big jump (0.587). The second big jump came later, when I fully fine-tuned large encoders on the review-to-catalog task and started modeling the two populations explicitly. For the baselines, dev Recall@10 and the public score were within about 0.03 of each other. After the fine-tuned experts were in place, the largest gains came from the era prior (+0.0084 over two steps), the category-tier prior (+0.0054), and better training of the e5-large expert (self-mined negatives, truncation-aware augmentation and, last, same-leaf batches with +0.0009).
 
 \subsection{A unified item representation (negative result)}
 \label{sec:unified}
@@ -161,7 +163,7 @@ Since the routing in Stage 4 is tuned by hand, I also tried to let a single mode
 Both cases are held-out training queries scored by the final pipeline under SIM-N, so the gold product is known and is treated as a new item. Review text is not quoted in this report. To explain the cases I use the catalog titles, the model outputs, and how many of the five reviews contain each word of a product title.
 
 \begin{table}[h]
-\caption{Rank of the gold product and of its strongest competitor in the 600-candidate pool, for each expert and after fusion.}
+\caption{Rank of the gold product and of its strongest competitor in the 600-candidate pool, for each expert and after fusion (computed with the v64 experts).}
 \label{tab:case}
 \small
 \resizebox{\linewidth}{!}{%

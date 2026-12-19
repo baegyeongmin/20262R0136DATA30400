@@ -9,7 +9,8 @@
 \begin{document}
 \title{Which Product Are These Reviews About?\\ Two-Population Retrieval with Fine-Tuned Experts, Review Memory and Era Priors}
 \author{Gyeongmin Bae}
-\affiliation{\institution{Korea University, DATA304 (Student ID 2025320605, Kaggle team korea-dt-65)}\country{Republic of Korea}}
+\authornote{Kaggle team korea-dt-65}
+\affiliation{\institution{Korea University}\city{Seoul}\country{Republic of Korea}}
 
 \begin{abstract}
 This report describes my solution for finding the product that a bundle of five user reviews is about, among 50{,}000 catalog items. While analyzing the data, I found that the test set mixes two kinds of queries. About half of them are about products that already have a training query (I call them \emph{train items}), and the other half are about products that never appear with reviews in the training data (\emph{new items}). My final system has four parts: a 600-candidate pool, five fine-tuned retrieval experts that were not trained on Amazon data (e5-large, all-roberta-large-v1, jina-ColBERT, SPLADE++ and a product-era regressor), a fusion model (linear listwise + LambdaRank) trained on held-out training queries, and a routing step that decides between train and new items using a review-to-review memory, a category-tier prior and a capacity-constrained Sinkhorn step. The final submission scores \textbf{0.90462} public Recall@10. For comparison, BM25 scores 0.43085, zero-shot dense retrieval 0.26729, and my first learning-to-rank system 0.58747.

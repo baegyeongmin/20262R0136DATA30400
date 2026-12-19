@@ -1,0 +1,201 @@
+% DATA304 Final Project report (ACM small template), 2026-12-19
+\documentclass[acmsmall,nonacm,screen]{acmart}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}
+\title{Which Product Are These Reviews About?\\ Two-Population Retrieval with Fine-Tuned Experts, Review Memory and Era Priors}
+\author{Gyeongmin Bae}
+\affiliation{\institution{Korea University, DATA304 (Student ID 2025320605, Kaggle team korea-dt-65)}\country{Republic of Korea}}
+
+\begin{abstract}
+This report describes my solution for finding the product that a bundle of five user reviews is about, among 50{,}000 catalog items. While analyzing the data, I found that the test set mixes two kinds of queries. About half of them are about products that already have a training query (I call them \emph{train items}), and the other half are about products that never appear with reviews in the training data (\emph{new items}). My final system has four parts: a 600-candidate pool, five fine-tuned retrieval experts that were not trained on Amazon data (e5-large, all-roberta-large-v1, jina-ColBERT, SPLADE++ and a product-era regressor), a fusion model (linear listwise + LambdaRank) trained on held-out training queries, and a routing step that decides between train and new items using a review-to-review memory, a category-tier prior and a capacity-constrained Sinkhorn step. The final submission scores \textbf{0.90371} public Recall@10. For comparison, BM25 scores 0.43085, zero-shot dense retrieval 0.26729, and my first learning-to-rank system 0.58747.
+\end{abstract}
+\maketitle
+
+\section{Problem Analysis}
+\label{sec:analysis}
+Each instance has five reviews of one product, and each review comes with its text, rating, helpful votes, a verified-purchase flag and a timestamp. For the products, the catalog only gives the title, store, features and description. The metric is Recall@10 over 19{,}858 test instances. Before building models I spent some time on data analysis, and three findings ended up shaping most of my design.
+
+\subsection{Two populations of test queries}
+Every training item has exactly one training query, and the test golds are also distinct items. When I matched test reviews against training reviews, roughly half of the test queries turned out to be about items that also appear in \texttt{train\_gold.json}. The 500 leaf categories come in three sizes: 350 leaves with 20 training items, 100 with 35 and 50 with 190. Counting classifier predictions and review-memory matches per leaf fits a simple picture in which each leaf contributes about 20 train-item golds and about 20 new-item golds to the test set. In the 20-item leaves this means that every training item is the answer to some test query.
+
+\subsection{Two different matching problems}
+For a train item, the best evidence is the similarity between reviews, since the test bundle and the training bundle are two random samples from the same review history. For a new item I can only compare reviews with the catalog text. This is much harder, because reviews talk about experience while catalog text talks about specifications.
+
+\subsection{Review time carries information}
+Test and training reviews of the same product are interleaved in time (98.4\% of confidently matched pairs, compared with 42\% of random pairs). To see how useful this could be, I ran an oracle experiment. I split training items into a 3-review query and a 2-review item description and gave four text experts the true product era. Recall@10 went from 0.856 to 0.913, so I decided to predict \emph{when} a product was sold.
+
+\section{Final Framework}
+\label{sec:framework}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, font=\footnotesize,
+  box/.style={draw, rounded corners, align=center, minimum height=8mm, fill=white},
+  arr/.style={-{Latex[length=2mm]}, thick}]
+\node[box] (in) {5 reviews\\+ catalog (50k)};
+\node[box, right=of in] (pool) {\textbf{Stage 1}\\600-candidate pool\\(sparse RRF + word\\encoder + category)};
+\node[box, right=of pool, minimum width=31mm] (exp) {\textbf{Stage 2: experts}\\e5-large v1 (FT, TTA)\\all-roberta-large-v1 (FT)\\jina-ColBERT (FT)\\SPLADE++ (FT)\\era regressor stack};
+\node[box, right=of exp] (fuse) {\textbf{Stage 3}\\listwise linear\\+ LambdaRank\\fusion};
+\node[box, right=of fuse] (route) {\textbf{Stage 4: routing}\\review memory boost\\tier + era priors\\KL balancer,\\capacity Sinkhorn};
+\node[box, below=6mm of route, xshift=9mm] (out) {top-10\\item IDs};
+\node[box, below=6mm of exp, fill=gray!10] (mem) {train reviews (20k bundles)\\$\rightarrow$ review$\leftrightarrow$review memory};
+\draw[arr] (in) -- (pool); \draw[arr] (pool) -- (exp); \draw[arr] (exp) -- (fuse); \draw[arr] (fuse) -- (route); \draw[arr] ([xshift=9mm]route.south) -- (out.north);
+\draw[arr] (mem.east) -| ([xshift=-6mm]route.south);
+\draw[arr, dashed] (in.south) |- (mem.west);
+\end{tikzpicture}
+\caption{Overview of the final pipeline. Stage 2 scores every candidate in the pool with five fine-tuned experts, Stage 3 learns how to combine these scores (trained on new-item ranking only), and Stage 4 decides how many and which train items enter each top-10.}
+\label{fig:framework}
+\end{figure}
+
+Figure~\ref{fig:framework} shows the whole pipeline, from the reviews and the catalog to the ten submitted IDs.
+
+\subsection{Stage 1: Candidate pool}
+For each query I keep 600 candidates. They come from a reciprocal-rank fusion of several BM25/TF-IDF variants, a word-vector encoder and a category classifier, which are the models I built earlier in the project. On 2{,}000 held-out training queries (treated as new items), the gold falls outside the pool for only 26 queries (1.3\%). Working with a fixed pool also made it possible to run large models on free GPUs.
+
+\subsection{Stage 2: Experts}
+Each expert gives a score to all 600 candidates.
+\begin{itemize}
+\item \emph{e5-large v1 bi-encoder} (\texttt{intfloat/e5-large}), fully fine-tuned as described in Section~\ref{sec:training}. Five reviews are often longer than 512 tokens, so at inference I average the scores of five rotations of the review order. I also take the maximum over later 256-token chunks of the product text.
+\item \emph{all-roberta-large-v1} bi-encoder, fine-tuned with the same loss. It replaced an e5-base expert. I kept it because a different architecture made the ensemble more diverse.
+\item \emph{jina-ColBERT v1}, a fine-tuned late-interaction model, scored with 256- and 512-token views of the product.
+\item \emph{SPLADE++} (cocondenser-ensembledistil), a fine-tuned sparse model. It is good at exact terms such as brand names and model numbers.
+\item \emph{Era prior}. A stacked regressor predicts the average review time of each product from its catalog text (word and character ridge, kNN, target encoding of the store, DeBERTa-v3 regressors, and a LightGBM stacker). Its correlation with the true era is 0.75 on a holdout set and 0.76 on dev golds. The feature is $-|\bar t_q - \hat t_i|$, the distance between the mean review time of the query and the predicted era of the product.
+\end{itemize}
+
+\subsection{Stage 3: Fusion}
+Expert scores are converted to per-query z-scores and rank features. I train a linear listwise softmax model and a LightGBM LambdaRank model on the 2{,}000 held-out queries and add their z-scores. When fitting them I mask the other train items, so this stage only learns how to rank new items. The decision between train and new items is left to Stage 4.
+
+\subsection{Stage 4: Routing between train and new items}
+Most of the remaining errors turned out to be routing errors, so I spent a lot of time on this stage.
+\begin{itemize}
+\item \emph{Review memory}. Each test bundle is compared with all 20{,}000 training bundles. The similarity is $\mathrm{rz}(z_{\text{tfidf}} + 2z_{\text{splade}} + 16z_{\text{match}}) + 0.5\,m$. Here $z_{\text{match}}$ comes from a bundle matcher that I trained, an e5-large v1 model fine-tuned so that two disjoint sets of reviews from the same product get similar embeddings. $m$ is a metadata term built from the gap and density overlap of review dates and from differences in rating, verified-purchase rate and helpful votes. I chose these weights on a split-bundle task, where two reviews of a held-out bundle have to find its other three. The part of the resulting z-score above a threshold $\tau=6$ is added to the matching train item with weight $\lambda=2.0$.
+\item \emph{Category-tier prior}. Train items get a prior that depends on the size of their leaf, following the 20 train / 20 new picture from Section~\ref{sec:analysis}.
+\item \emph{Capacity Sinkhorn with a balancer}. The scores are turned into a transport plan between queries and items in which each item can be the answer at most once, and the total mass on train items is multiplied by 0.9. This uses the fact that each product is the gold of only one test query.
+\item The top-10 is read from the balanced scores. If a very confident memory partner ($z>10$) is missing from it, I put it back in slot 10.
+\end{itemize}
+
+\section{Training Process}
+\label{sec:training}
+\subsection{Text preparation}
+I remove HTML tags and video placeholders. A query is the five reviews joined together (with the \texttt{query: } prefix for E5), and a product is its title, store, features and description (with the \texttt{passage: } prefix). Length turned out to matter. 32\% of queries are longer than 512 tokens, so 24\% of query tokens were never seen in training, and 53\% of product texts are longer than 256 tokens. I therefore added truncation-aware augmentation. With probability 0.5 the order of the reviews is shuffled, and with probability 0.5 a later chunk of the product text (the title plus a later window) replaces the first chunk. At inference I use the matching test-time augmentation (review rotations and product chunks).
+
+\subsection{Loss and hard negatives}
+All bi-encoders are trained with an InfoNCE loss with temperature 0.02. Each query is contrasted with its gold product, seven hard negatives and the other products in the batch. The hard negatives first came from the SPLADE/ColBERT top-30. In a second round I mined them from the model's own top-40 over the whole catalog, similar to ANCE. Most misses of the fused system are near misses, so I wanted negatives that look like close siblings rather than random products.
+
+\subsection{Self-training with pseudo labels}
+The rules allow training on test reviews, so I used pseudo labels. A test query gets a pseudo label only when three independent rankers agree on its top-1 product (ColBERT, the fine-tuned SPLADE and my best submission at that time). On held-out queries this rule had precision 0.844 at coverage 0.28. It added 4{,}655 test queries, which means the experts also see the real test products, including new items that have no training reviews. This first round improved the public Recall@10 by 0.0046. A second round on top of the improved experts did not help (Table~\ref{tab:neg}).
+
+\subsection{Validation (SIM-N)}
+I held out 2{,}000 training queries from all expert training. To make them behave like new items, I append them to the test set, treat their gold products as unseen, run Stages 3 and 4, and measure Recall@10 reweighted to the leaf mix of the test set. I call this SIM-N. It predicted the direction of most post-processing changes correctly, but it cannot see losses on train-item queries (Section~\ref{sec:discussion}).
+
+\subsection{Reproducibility and models}
+Random seeds are fixed to 42 for data splits, negative sampling and initialization. GPU kernels are not fully deterministic, so retraining gives slightly different numbers. All models have public training-data documentation and none was trained on Amazon data: e5 v1 (CCPairs, MS MARCO, NQ, NLI), all-roberta-large-v1 (sentence-transformers v1 data), jina-ColBERT v1 and SPLADE++ (MS MARCO), and DeBERTa-v3 (MLM pretraining only). I did not use any external data, and the pipeline does not call any external LLM API.
+
+\section{Experimental Results}
+\label{sec:results}
+\begin{table}[t]
+\caption{Public-leaderboard Recall@10. The rows below the middle rule are cumulative changes to the final pipeline.}
+\label{tab:main}
+\small
+\begin{tabular}{lcc}
+\toprule
+Method & Dev R@10 & Public R@10 \\
+\midrule
+BM25 (catalog text) & 0.4150 & 0.43085 \\
+Dense retrieval, frozen MS MARCO MiniLM-L6 & 0.2445 & 0.26729 \\
+Fine-tuned retrieval head (contrastive, frozen encoder) & 0.3085 & 0.31654 \\
+LambdaRank over lexical + dense + fine-tuned + category features & 0.5575 & 0.58747 \\
+\quad + rare-term/numeric features, review-presence retriever & 0.5925 & 0.63128 \\
+\quad + further ranker features (Oct.\ 28) & -- & 0.66018 \\
+\midrule
+Fine-tuned experts + linear fusion + memory + balancer (v38) & -- & 0.88488 \\
+\quad + self-mined hard negatives for e5-large (v39a) & -- & 0.88599 \\
+\quad + train-item capacity factor 0.9 & -- & 0.88689 \\
+\quad + era prior (ridge/kNN) (v40) & -- & 0.89384 \\
+\quad + stacked era model (v41) & -- & 0.89525 \\
+\quad + category-tier train prior (v42) & -- & 0.90069 \\
+\quad + slot-10 memory re-insertion (v46) & -- & 0.90079 \\
+\quad + truncation-aware e5-large (v50) & -- & 0.90150 \\
+\quad + rebuilt e5-base expert (v52) & -- & 0.90180 \\
+\quad + memory weight 2.0 (v53) & -- & 0.90240 \\
+\quad + all-roberta-large-v1 replaces e5-base (v59) & -- & 0.90250 \\
+\quad + DeBERTa-v3 era regressors in the stack (\textbf{final}, v64) & -- & \textbf{0.90371} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Attempts that did not improve the public score (compared with the pipeline they modified).}
+\label{tab:neg}
+\small
+\begin{tabular}{lc}
+\toprule
+Attempt & $\Delta$ Public \\
+\midrule
+Cross-encoder rerankers (MiniLM, ELECTRA, monoT5, DeBERTa; 4 rounds) & no dev gain \\
+Rating / helpfulness / verified-purchase priors & no dev gain \\
+Second pseudo-label round for ColBERT (v70) & $-0.0005$ \\
+Memory boost limited to the top-ranked partners (v29) & $-0.015$ \\
+Equal train/new quota per leaf group (v68) & $-0.0028$ \\
+Leaf-balanced gold-likeness in the balancer (v47) & $-0.0007$ \\
+Averaging two e5-large twins (v57) & $-0.0001$ \\
+Memory weight $\lambda$ 1.6 / 2.4 / 2.8 instead of 2.0 & $-0.0017$ / $-0.0006$ / $-0.0015$ \\
+Memory threshold $\tau$ 5 / 7 instead of 6 & $-0.0003$ / $-0.0019$ \\
+Unified item model as an extra expert (v71, Section~\ref{sec:unified}) & $-0.0048$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} compares the course baselines with my pipeline. Zero-shot dense retrieval (0.267) was clearly worse than BM25 (0.431). An off-the-shelf MS MARCO encoder could not bridge the gap between reviews and catalog text, while BM25 at least matches brand names and model numbers. Fine-tuning a small head on the frozen encoder helped only a little (0.317). Combining all signals with LambdaRank gave the first big jump (0.587). The second big jump came later, when I fully fine-tuned large encoders on the review-to-catalog task and started modeling the two populations explicitly. For the baselines, dev Recall@10 and the public score were within about 0.03 of each other. After the fine-tuned experts were in place, the largest gains came from the era prior (+0.0084 over two steps), the category-tier prior (+0.0054), and better training of the e5-large expert (self-mined negatives and truncation-aware augmentation).
+
+\subsection{A unified item representation (negative result)}
+\label{sec:unified}
+Since the routing in Stage 4 is tuned by hand, I also tried to let a single model learn it. In this model a train item is represented by its catalog text plus its own training reviews, and a new item by its catalog text only, all on one e5-large scale. I trained it on training queries (gold product without its reviews) and on confident pseudo-labeled test-to-train pairs (gold product with reviews). Some variants added review dates as text (``[2013-09]'') or built batches from a single leaf (``leaf puzzles''). By itself the model learned the routing quite well. Full-pool dev hits rose from 1{,}433 to 1{,}598, and the share of train items in the dev top-10 dropped from 0.55 to 0.28. As a sixth expert, however, it lowered the public score by 0.0048 to 0.0063. To understand why, I kept the train items of the final system fixed and only refilled the new-item slots with the help of the new expert. This version scored below the final system on dev (1{,}669 vs.\ 1{,}694 hits). So the dev gain had come entirely from pushing train items down, which is exactly what hurts the train-item half of the test set.
+
+\section{Case Study}
+\label{sec:case}
+Both cases are held-out training queries scored by the final pipeline under SIM-N, so the gold product is known and is treated as a new item. Review text is not quoted in this report. To explain the cases I use the catalog titles, the model outputs, and how many of the five reviews contain each word of a product title.
+
+\begin{table}[h]
+\caption{Rank of the gold product and of its strongest competitor in the 600-candidate pool, for each expert and after fusion.}
+\label{tab:case}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Query & Item & e5-large (FT) & RoBERTa-large (FT) & SPLADE-FT & Fused \\
+\midrule
+TR13962 & gold: Hoover HEPA Final Filter 40120101 & \textbf{1} & \textbf{1} & \textbf{1} & \textbf{1} \\
+(success) & rival: EnviroCare HEPA filter for Hoover WindTunnel & 11 & 21 & 17 & 7 \\
+\midrule
+TR14877 & gold: Bekith \emph{indoor} AC cover, inside window unit & 34 & 27 & \textbf{4} & 16 \\
+(failure) & rival: Zomia AC cover for \emph{outdoor} central units & \textbf{5} & \textbf{10} & 15 & \textbf{6} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Success: TR13962 (vacuum filters)}
+The gold product is a Hoover HEPA final filter. Every expert ranks it first and it stays at rank 1 in the final list, even though three other upright filters from the same leaf are also in the top-10. I expected the model number \texttt{40120101} to be the key, but it does not appear in any of the five reviews. The match instead comes from the words in the product name: \emph{hoover} appears in 3 reviews, \emph{filter} in 3, \emph{hepa} in 2 and \emph{final} (the position of the filter in the vacuum) in 1. The strongest competitor, a third-party HEPA filter ``designed to fit Hoover WindTunnel canisters'', shares \emph{hoover}, \emph{hepa} and \emph{filter}. None of its own words (\emph{EnviroCare}, \emph{WindTunnel}, \emph{canisters}) appear in the reviews, and it ends up second. In this case the brand and function words were enough. Reviewers rarely write exact identifiers, so the system cannot depend on them.
+
+\subsection{Failure: TR14877 (air-conditioner covers)}
+The gold product is an \emph{indoor} cover for a window AC unit, but the system ranks an \emph{outdoor} cover for central units from the same leaf first, and the whole top-3 consists of covers from that leaf. The attribute that separates them is almost missing from the reviews. \emph{Indoor} and \emph{inside} appear in none of them and \emph{window} in only one, while one review also contains \emph{outside} and \emph{outdoor}, which are words from the competitor's title. \emph{Cover} (3 reviews) is shared by both. SPLADE picked up the single \emph{window} match and ranked the gold 4th, but both dense experts put the outdoor cover far ahead (5 and 10, compared with 34 and 27 for the gold). My guess is that the dense encoders place all AC-cover texts close together, so one discriminative word gets lost. The fusion followed the two dense experts, and the gold ended at rank 16. Stage~4 made it worse. The competitor is a training item, and the review memory found the query very similar to its training reviews ($z=8.4$, close to the pool maximum of 9.2), probably because reviews of two AC covers talk about similar things. The gold is a new item, so it has no memory and cannot get this boost.
+
+\subsection{What I learned from the cases}
+These two cases match what I saw in the overall error analysis. Reviewers mostly write about their experience rather than specifications, so the attributes that separate sibling products (indoor or outdoor, size, pack count) are often mentioned once or not at all. Sparse and dense experts also fail in different ways, and fixed fusion weights cannot tell when one rare word should decide the ranking. Query-dependent fusion weights would be a natural next step. Finally, the review memory is strong evidence for train items, but sibling products get similar reviews, so it can also lift a same-leaf train item above a new gold item.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\subsection{Where the errors are}
+On SIM-N the full pipeline finds 1{,}694 of the 2{,}000 new-item golds. Of the 306 misses, 26 are outside the candidate pool. The rest are ranked below 10th place, either behind train items (routing errors) or behind similar new items, usually same-leaf siblings that differ only in size, color or model year. Routing errors were much larger in earlier versions. For one December system, removing all train items from the top-10 raised its dev hits from 1{,}536 to 1{,}678. Short queries are also harder: dev Recall@10 is 0.814 for bundles under 800 characters and 0.971 for bundles over 5{,}000 characters.
+
+\subsection{A blind spot of the validation}
+Every change that pushed train items down looked good on SIM-N but lost on the leaderboard (keeping only the rank-1 memory partner, capping train slots, and the unified expert). Held-out training queries cannot imitate a test query whose product also has a training bundle, because each training item has only one bundle. After noticing this, I only accepted routing changes that left the train-item side unchanged by construction, or that were supported by label-free checks such as the share of train items in the top-10 and the memory coverage.
+
+\subsection{Limitations}
+The routing stage still has hand-set constants ($\lambda$, $\tau$ and the capacity factor), and some of them were chosen with a few leaderboard submissions, so they may overfit the public split. The era model recovers only part of the oracle gain (correlation 0.75 with the true era). Training was also limited by mostly free T4 GPUs; one epoch of e5-large takes about five hours.
+
+\end{document}

@@ -161,7 +161,7 @@ Since the routing in Stage 4 is tuned by hand, I also tried to let a single mode
 
 \section{Case Study}
 \label{sec:case}
-Both cases are held-out training queries scored by the final pipeline under SIM-N, so the gold product is known and is treated as a new item. Review text is not quoted in this report. To explain the cases I use the catalog titles, the model outputs, and how many of the five reviews contain each word of a product title.
+Both cases are held-out training queries scored by the final pipeline under SIM-N, so the gold product is known and is treated as a new item. To explain the cases I use the catalog titles, the model outputs, and how many of the five reviews contain each word of a product title.
 
 \begin{table}[h]
 \caption{Rank of the gold product and of its strongest competitor in the 600-candidate pool, for each expert and after fusion (computed with the v64 experts).}
@@ -199,6 +199,6 @@ On SIM-N the full pipeline finds 1{,}694 of the 2{,}000 new-item golds. Of the 3
 Every change that pushed train items down looked good on SIM-N but lost on the leaderboard (keeping only the rank-1 memory partner, capping train slots, and the unified expert). Held-out training queries cannot imitate a test query whose product also has a training bundle, because each training item has only one bundle. After noticing this, I only accepted routing changes that left the train-item side unchanged by construction, or that were supported by label-free checks such as the share of train items in the top-10 and the memory coverage.
 
 \subsection{Limitations}
-The routing stage still has hand-set constants ($\lambda$, $\tau$ and the capacity factor), and some of them were chosen with a few leaderboard submissions, so they may overfit the public split. The era model recovers only part of the oracle gain (correlation 0.75 with the true era). Training was also limited by mostly free T4 GPUs; one epoch of e5-large takes about five hours.
+The routing stage still has hand-set constants ($\lambda$, $\tau$ and the capacity factor), and some of them were chosen with a few leaderboard submissions, so they may overfit the public split. The era model recovers only part of the oracle gain (correlation 0.75 with the true era). 
 
 \end{document}

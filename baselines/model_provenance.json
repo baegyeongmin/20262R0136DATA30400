@@ -1,0 +1,9 @@
+{
+  "model": "sentence-transformers/msmarco-MiniLM-L6-cos-v5",
+  "revision": "14ca9be4bbcf1402eac0f43a2e2ccb6e0f994ba3",
+  "source": "https://huggingface.co/sentence-transformers/msmarco-MiniLM-L6-cos-v5",
+  "documented_finetuning_data": "500k query-answer pairs from MS MARCO Passages",
+  "selection_reason": "Publisher documents MS MARCO training, not Amazon product fine-tuning.",
+  "inference": "Local CPU; no review text sent to network services.",
+  "additional_training_data": "Only supplied project train_gold.json."
+}

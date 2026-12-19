@@ -1,0 +1,63 @@
+[{"stream_name":"stdout","time":6.678408226,"data":"cpus 4\n"}
+,{"stream_name":"stdout","time":15.474916684,"data":"dev raw check: max |12-term - stored| 0.0 9 s\n"}
+,{"stream_name":"stdout","time":105.582049301,"data":"test raw check: max |12-term - stored| 0.0 99 s\n"}
+,{"stream_name":"stdout","time":105.671841033,"data":"raw scale 2.1667 | median row max raw: stored 0.3711 E5-free scaled 0.3602\n"}
+,{"stream_name":"stdout","time":106.590857976,"data":"===== run v59t5\n"}
+,{"stream_name":"stdout","time":110.495412162,"data":"experts x_e5l2ar5cm,x_rbl1pfrcm,x_col2d512mix,x_splft,x_timetm5\n"}
+,{"stream_name":"stdout","time":303.581198263,"data":"--- lin_test8k.py exit 0 193s\n"}
+,{"stream_name":"stdout","time":303.581248006,"data":"unseen-only fits on dev rows 1974 | mean unseen per row 318.0\n"}
+,{"stream_name":"stdout","time":303.581256558,"data":"U0 | top10 set same as linear 0.45 | train items in top10 same True\n"}
+,{"stream_name":"stdout","time":303.581262495,"data":"U0.25 | top10 set same as linear 0.4058 | train items in top10 same True\n"}
+,{"stream_name":"stdout","time":303.581267835,"data":"test linear top1 == raw top1 0.4345\n"}
+,{"stream_name":"stdout","time":303.581272984,"data":"===== variant L2.0_K0.9_T6.0 {'LAMX': '2.0', 'KPF': '0.9', 'MTAU': '6.0', 'TIERA': '1', 'INSZ': '10', 'INSM': '1', 'MEMHAND': '/kaggle/input/notebooks/pure30101/data304-halves6/mem_hand.npz'}\n"}
+,{"stream_name":"stdout","time":551.397215177,"data":"--- mf.py 0 /kaggle/tmp/s_v59t5/q_dummy.npz sub_v46_v59t5_L2.0_K0.9_T6.0.csv 0 goldlike_p2.npy exit 0 248s\n"}
+,{"stream_name":"stdout","time":551.397733256,"data":"train-item penalty 3.0 ramp -4.0 0.0 | mean over train pairs 2.32\n"}
+,{"stream_name":"stdout","time":551.397746913,"data":"META applied: top1 changed share 0.5743\n"}
+,{"stream_name":"stdout","time":551.397750967,"data":"qwen weight 0.0 | qwen top1 == parent top1 share 0.3965\n"}
+,{"stream_name":"stdout","time":551.397754642,"data":"memory LAM 0.4\n"}
+,{"stream_name":"stdout","time":551.397758441,"data":"pairs boosted (z\u003e6): time-only 253980  mapped full-meta 254046\n"}
+,{"stream_name":"stdout","time":551.397762395,"data":"TIERA 1.0 known target weight by tier 20/35/190: [2.0, 1.143, 0.211]\n"}
+,{"stream_name":"stdout","time":551.397765944,"data":"non-train target weight quantiles 5/50/95%: [0.75 0.96 1.35]\n"}
+,{"stream_name":"stdout","time":551.397769288,"data":"capacity: beta 1.8243 top10 mass 0.88 mean top1 prob 0.5537 | columns with mass\u003e1: 5569 excess mass 2109.8\n"}
+,{"stream_name":"stdout","time":551.397954956,"data":"top-1 shared items/queries before: (3190, 7275)\n"}
+,{"stream_name":"stdout","time":551.397982678,"data":"cap x1.0: iters 500 last change 2.4e-03 max col mass 1.002 | capped items 6411 | rows top10 changed 7825 top1 changed 2248 | top-1 shared after (2353, 4856) | top10 train share 0.2802\n"}
+,{"stream_name":"stdout","time":551.397990024,"data":"INSERT memory rank-1 (z\u003e10.0, margin\u003e1.0) at slot 10: 368 rows | replaced slot-10 train share 0.158 | top10 train share 0.2818\n"}
+,{"stream_name":"stdout","time":551.398001273,"data":"rows differing from 0.82989 file (goldlike2): 19749  top10 train share 0.3324 vs 0.4495\n"}
+,{"stream_name":"stdout","time":551.400193792,"data":"===== variant L2.0_K0.9_T6.0_GLA0.75 {'LAMX': '2.0', 'KPF': '0.9', 'MTAU': '6.0', 'TIERA': '1', 'INSZ': '10', 'INSM': '1', 'MEMHAND': '/kaggle/input/notebooks/pure30101/data304-halves6/mem_hand.npz', 'GLA': '0.75'}\n"}
+,{"stream_name":"stdout","time":798.59787804,"data":"--- mf.py 0 /kaggle/tmp/s_v59t5/q_dummy.npz sub_v46_v59t5_L2.0_K0.9_T6.0_GLA0.75.csv 0 goldlike_p2.npy exit 0 247s\n"}
+,{"stream_name":"stdout","time":798.597932208,"data":"train-item penalty 3.0 ramp -4.0 0.0 | mean over train pairs 2.32\n"}
+,{"stream_name":"stdout","time":798.597966443,"data":"META applied: top1 changed share 0.5743\n"}
+,{"stream_name":"stdout","time":798.597971927,"data":"qwen weight 0.0 | qwen top1 == parent top1 share 0.3965\n"}
+,{"stream_name":"stdout","time":798.59797634,"data":"memory LAM 0.4\n"}
+,{"stream_name":"stdout","time":798.597980711,"data":"pairs boosted (z\u003e6): time-only 253980  mapped full-meta 254046\n"}
+,{"stream_name":"stdout","time":798.597985668,"data":"TIERA 1.0 known target weight by tier 20/35/190: [2.0, 1.143, 0.211]\n"}
+,{"stream_name":"stdout","time":798.597990472,"data":"non-train target weight quantiles 5/50/95%: [0.63 0.94 1.52]\n"}
+,{"stream_name":"stdout","time":798.59799558,"data":"capacity: beta 1.8212 top10 mass 0.88 mean top1 prob 0.5541 | columns with mass\u003e1: 5616 excess mass 2138.2\n"}
+,{"stream_name":"stdout","time":798.598000143,"data":"top-1 shared items/queries before: (3208, 7329)\n"}
+,{"stream_name":"stdout","time":798.598004825,"data":"cap x1.0: iters 500 last change 2.4e-03 max col mass 1.002 | capped items 6487 | rows top10 changed 7918 top1 changed 2271 | top-1 shared after (2376, 4905) | top10 train share 0.2794\n"}
+,{"stream_name":"stdout","time":798.59800917,"data":"INSERT memory rank-1 (z\u003e10.0, margin\u003e1.0) at slot 10: 367 rows | replaced slot-10 train share 0.169 | top10 train share 0.2810\n"}
+,{"stream_name":"stdout","time":798.598014307,"data":"rows differing from 0.82989 file (goldlike2): 19752  top10 train share 0.3329 vs 0.4495\n"}
+,{"stream_name":"stdout","time":799.781847847,"data":"===== SIM-N v59t5\n"}
+,{"stream_name":"stdout","time":938.478909859,"data":"--- lin_dev6.py exit 0 139s\n"}
+,{"stream_name":"stdout","time":938.479028655,"data":"8B weight x 1.0 pre-balance [1638, 1643, 1642] mean 1641.0\n"}
+,{"stream_name":"stdout","time":1212.036148286,"data":"--- mf.py 0 /kaggle/tmp/sim_v59t5/s/q_dummy.npz sub_sim_v59t5.csv 0 goldlike_p2.npy exit 0 269s\n"}
+,{"stream_name":"stdout","time":1212.036278523,"data":"train-item penalty 3.0 ramp -4.0 0.0 | mean over train pairs 2.308\n"}
+,{"stream_name":"stdout","time":1212.03628579,"data":"META applied: top1 changed share 0.5719\n"}
+,{"stream_name":"stdout","time":1212.036291223,"data":"qwen weight 0.0 | qwen top1 == parent top1 share 0.3954\n"}
+,{"stream_name":"stdout","time":1212.036296957,"data":"memory LAM 0.4\n"}
+,{"stream_name":"stdout","time":1212.036301988,"data":"pairs boosted (z\u003e6): time-only 229594  mapped full-meta 260016\n"}
+,{"stream_name":"stdout","time":1212.036308177,"data":"TIERA 1.0 known target weight by tier 20/35/190: [1.898, 1.129, 0.29]\n"}
+,{"stream_name":"stdout","time":1212.036313603,"data":"non-train target weight quantiles 5/50/95%: [0.75 0.96 1.35]\n"}
+,{"stream_name":"stdout","time":1212.036318913,"data":"capacity: beta 1.8778 top10 mass 0.88 mean top1 prob 0.5346 | columns with mass\u003e1: 5729 excess mass 2421.2\n"}
+,{"stream_name":"stdout","time":1212.036324216,"data":"top-1 shared items/queries before: (3714, 8630)\n"}
+,{"stream_name":"stdout","time":1212.03632949,"data":"cap x1.0: iters 500 last change 2.4e-03 max col mass 1.002 | capped items 6751 | rows top10 changed 8465 top1 changed 2671 | top-1 shared after (2881, 5952) | top10 train share 0.2371\n"}
+,{"stream_name":"stdout","time":1212.03633557,"data":"INSERT memory rank-1 (z\u003e10.0, margin\u003e1.0) at slot 10: 436 rows | replaced slot-10 train share 0.151 | top10 train share 0.2385\n"}
+,{"stream_name":"stdout","time":1212.036353755,"data":"rows differing from 0.82989 file (goldlike2): 19744  top10 train share 0.2867 vs 0.4054\n"}
+,{"stream_name":"stdout","time":1214.416357665,"data":"##### SIMN v59t5: N-R@10 weighted 0.8331 | by tier 20/35/190 0.8261 0.8498 0.8491 | weighted R@1 0.4009 | raw hits 1682 | dev top10 train share 0.2473 | fusion masked 0.8591 full 0.8215 | test rows equal to real run 11365/19858\n"}
+,{"stream_name":"stderr","time":1217.444925306,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1217.444964405,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1217.741131869,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1217.741162665,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1218.682300483,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1220.140592429,"data":"[NbConvertApp] Writing 414440 bytes to __results__.html\n"}
+]

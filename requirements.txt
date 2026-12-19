@@ -1,0 +1,5 @@
+# Level 1 (rerun the final stage on Kaggle): only the Kaggle CLI is needed locally.
+kaggle>=1.6
+# The final stage itself runs inside the Kaggle Python image (numpy, scipy, scikit-learn, lightgbm preinstalled).
+# Level 2 (retraining the experts) used: torch 2.5.1, transformers 4.48.3, sentence-transformers, lightgbm 4.x
+# (Modal / Colab / Kaggle GPU images). Course baselines: see baselines/requirements.txt.

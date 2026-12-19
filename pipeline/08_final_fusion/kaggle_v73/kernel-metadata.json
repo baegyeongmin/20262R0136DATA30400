@@ -10,6 +10,7 @@
  "enable_internet": false,
  "dataset_sources": [
   "pure30101/data304-final-inputs-20261219",
+  "pure30101/data304-final-inputs2-20261219",
   "pure30101/data304-course-data-20261219"
  ],
  "kernel_sources": []

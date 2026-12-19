@@ -1,3 +1,4 @@
+# BATCHED SIM-N (2026-12-17 22:20): dev appended in 4 disjoint batches of 500 (one post-processing run each) so the appended rows disturb the test capacity problem less; GLA0.75 variant dropped.
 # SIMN (2026-12-17): SIM-N dev-as-new-item post-processing bed for expert sets v52 / v59 / v60 / r2add at the v53 knobs (L2.0 K0.9 T6).
 # v60 (2026-12-17): v59 with rbl2afrcm = all-roberta-large-v1 ROUND 2 (self-mined negatives + aug, e5l2a recipe; unseen 1675 vs rbl1pfrcm 1650).
 # v59 (2026-12-17): v53 best knobs (LAMX 2.0, KPF 0.9, TAU 6) with all-roberta-large-v1 dual expert rbl1pfrcm in the e5-base slot.
@@ -31,8 +32,11 @@
 # RUNS: 'no8b' = linear fusion without the Qwen-8B features (lin_test.py); any other name X = with the score set
 # q8{X}_team_dev_pool_scores.npz + q8{X}_test_pool_scores.npz (dev pre-balance check, then lin_test8k.py).
 import glob, os, subprocess, sys, shutil, csv, time, json
+BSEL, DOTEST = [0, 1], True  # split SIM-N batches across parallel kernels (2026-12-19)
 import numpy as np
-RUNS = {'v59t5': ['e5l2ar5cm', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm5']}  # 2026-12-17 v64 = v59 with the DeBERTa-stacked era prior timetm5 (timeprior4) instead of timetm2
+RUNS = {'v59e5Lrep': ['e5Lr5', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm8']}  # v73: v69 with the AWS leaf-puzzle e5-large expert e5L (r5 TTA), rep  # 2026-12-19 v71 candidate: v69 + unified-item expert uni1t
+_RUNS_V69 = 0  # 2026-12-18 v69 = v65 with timetm8 (timeprior7: + pseudo-v2 new-item era rows)
+_RUNS_OLD = {'v59t6': ['e5l2ar5cm', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm6']}  # 2026-12-17 v65 = v59 with timetm6 (timeprior5: + relative era)
 find = lambda f: os.path.dirname(glob.glob(f'/kaggle/input/**/{f}', recursive=True)[0]) + '/'
 A, B = find('parent_deep.npz'), find('dev_dump.npz')
 T = '/kaggle/tmp/'
@@ -206,9 +210,9 @@ for X in RUNS:
         pass  # v34: dev CV not needed (gbdt2 has it)  # no extra expert = 1532.7; +e5L 1539.3; +spl 1539.3 (x1)
         run([sys.executable, 'lin_test8k.py'], W, {'QDIRS': qd})
     # 2026-12-13 v11var: public-LB probes of the post-processing knobs around v11 (LAMX 2.8, KPF 0.7, PDELTA 3.0, capacity x1 = 0.88135)
-    VARS = [('L2.0_K0.9_T6.0', {'LAMX': '2.0', 'KPF': '0.9', 'MTAU': '6.0', 'TIERA': '1', 'INSZ': '10', 'INSM': '1', 'MEMHAND': MB + 'mem_hand.npz'}), ('L2.0_K0.9_T6.0_GLA0.75', {'LAMX': '2.0', 'KPF': '0.9', 'MTAU': '6.0', 'TIERA': '1', 'INSZ': '10', 'INSM': '1', 'MEMHAND': MB + 'mem_hand.npz', 'GLA': '0.75'})]
+    VARS = [('L2.0_K0.9_T6.0', {'LAMX': '2.0', 'KPF': '0.9', 'MTAU': '6.0', 'TIERA': '1', 'INSZ': '10', 'INSM': '1', 'MEMHAND': MB + 'mem_hand.npz'}), ]
     k, mode = '1.0', 'rank'; meta = f'meta_lin8k{k}_test.npz'
-    for vn, ve in VARS:
+    for vn, ve in (VARS if DOTEST else []):
         out = f'sub_v46_{X}_{vn}.csv'; print('===== variant', vn, ve, flush=True)
         run([sys.executable, 'mf.py', '0', W + 'q_dummy.npz', out, '0', 'goldlike_p2.npy'], W, {**ENV, 'META': meta, 'META_MODE': mode, 'CAPM': '1', **ve})
         for _f in os.listdir(W):
@@ -224,49 +228,55 @@ for X in RUNS:
     W = T + f's_{X}/'; qd = ','.join('x_' + e for e in RUNS[X]); print(f'===== SIM-N {X}', flush=True)
     run([sys.executable, 'lin_dev6.py'], W, {'KS': '1', 'QDIRS': qd})
     OOF = np.mean([np.load(W + f'dev_Lq8k1.0_{sd}.npy') for sd in (42, 7, 99)], 0)
-    R = T + f'sim_{X}/'; P = R + 's/'; os.makedirs(P); os.makedirs(R + 'fp'); os.makedirs(R + 'project_release/project_release')
-    REW = ('parent_deep.npz', 'meta_lin8k1.0_test.npz', 'mem_meta.npz', 'mem_hand.npz', 'q_dummy.npz', 'goldlike_p2.npy', 'mf.py')
-    for f in os.listdir(W):
-        if f not in REW and not os.path.isdir(W + f): os.symlink(os.path.realpath(W + f), P + f)
-    PD_, DD_ = np.load(W + 'parent_deep.npz'), np.load(W + 'dev_dump.npz'); NT, ND = len(PD_['pool']), len(DD_['pool'])
-    gold = DD_['gold'].astype(int); np.save(P + 'devgold.npy', gold); rows = np.load(W + 'x_' + RUNS[X][0] + '/team_dev_pool_scores.npz')['rows']
-    assert all(int(_t[i]['item_id'][1:]) == g for i, g in zip(rows, gold)) and OOF.shape == DD_['pool'].shape
-    cat_ = lambda a, b: np.concatenate([a, b.astype(a.dtype)])
-    np.savez(P + 'parent_deep.npz', pool=cat_(PD_['pool'], DD_['pool']), raw=cat_(PD_['raw'], DD_['raw']), adjusted=cat_(PD_['adjusted'], DD_['adjusted']), products=PD_['products'])
-    np.savez(P + 'meta_lin8k1.0_test.npz', blend=cat_(np.load(W + 'meta_lin8k1.0_test.npz')['blend'], np.where(DD_['pool'] >= 0, OOF, -1e9)))
-    for f, src, dz in (('mem_meta.npz', MB + MEMF, 'dev_memz_best.npy'), ('mem_hand.npz', MB + 'mem_hand.npz', 'dev_memz_hand.npy')):
-        m = np.load(src); dzv = np.load(MB + dz); assert dzv.shape == DD_['pool'].shape
-        np.savez(P + f, MP=cat_(m['MP'], dzv), EI=cat_(m['EI'], DD_['pool'][:, :5]), EZ=cat_(m['EZ'], np.full((ND, 5), -99.0)))
-    q = np.load(W + 'q_dummy.npz'); np.savez(P + 'q_dummy.npz', **{k: (cat_(q[k], np.full((ND,) + q[k].shape[1:], np.nan if q[k].dtype.kind == 'f' else 0)) if q[k].ndim and len(q[k]) == NT else q[k]) for k in q.files})
-    known = np.zeros(50000, bool); known[[int(r['item_id'][1:]) for r in _t]] = True; known[gold] = False
-    gl = np.load(W + 'goldlike_p2.npy').copy(); _rng = np.random.default_rng(0); gl[gold] = _rng.choice(gl[~known & ~np.isin(np.arange(50000), gold)], ND); np.save(P + 'goldlike_p2.npy', gl)
-    shutil.copy(A + 'train_gold.json', R + 'project_release/project_release/')
-    tq = json.load(open(A + 'test_queries.json', encoding='utf-8')) + [{**{k: v for k, v in _t[i].items() if k not in ('item_id', 'category_path')}, 'query_id': f'DEV{j:04d}'} for j, i in enumerate(rows)]
-    json.dump(tq, open(R + 'project_release/project_release/test_queries.json', 'w', encoding='utf-8'))
-    kp = open(T + 'fp/global_catalog_known_prior_v1.py', encoding='utf-8').read(); assert kp.count('need(count in (16000,20000),3)') == 1
-    open(R + 'fp/global_catalog_known_prior_v1.py', 'w', encoding='utf-8').write(kp.replace('need(count in (16000,20000),3)', 'pass'))
-    ms = open(W + 'mf.py', encoding='utf-8').read(); a_ = f"ROOT=Path('/kaggle/tmp/fp'); S='{W}'"; assert ms.count(a_) == 1; ms = ms.replace(a_, f"ROOT=Path('{R}fp'); S='{P}'")
-    DG = f"np.load('{P}devgold.npy')"
-    for a_, b_ in ((r"(known\[\[int\(r\['item_id'\]\[1:\]\) for r in t\]\]=True)", r"\1; known[" + DG + "]=False"),
-                   (r"(_kn\[\[int\(r\['item_id'\]\[1:\]\) for r in _t\]\]=True)", r"\1; _kn[" + DG + "]=False"),
-                   (r"(TIERW\[_ids\]=_fv/_fv\.mean\(\))", r"\1; TIERW[" + DG + "]=1.0")):
-        ms, n_ = _re.subn(a_, b_, ms); assert n_ == 1, a_
-    a_ = "a,b=np.sort(old['MP'][isT]),np.sort(new['MP'][isT])"; assert ms.count(a_) == 1
-    ms = ms.replace(a_, "_nt=len(old['MP']); a,b=np.sort(old['MP'][isT[:_nt]]),np.sort(new['MP'][:_nt][isT[:_nt]])")
-    a_ = "int((old['MP'][isT]>6).sum())"; assert ms.count(a_) == 1; ms = ms.replace(a_, "int((old['MP'][isT[:_nt]]>6).sum())"); open(P + 'mf.py', 'w', encoding='utf-8').write(ms)
-    vn, ve = VARS[0]; ve = {**ve, 'MEMHAND': P + 'mem_hand.npz', 'KPF': str(float(ve['KPF']) * NT / (NT + ND))}
-    run([sys.executable, 'mf.py', '0', P + 'q_dummy.npz', f'sub_sim_{X}.csv', '0', 'goldlike_p2.npy'], P, {**ENV, 'META': 'meta_lin8k1.0_test.npz', 'META_MODE': 'rank', 'CAPM': '1', **ve})
-    top = np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}_cap1.0_ins10.csv', encoding='utf-8')))[1:]])
-    real = np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(W + f'sub_v46_{X}_{vn}_cap1.0_ins10.csv', encoding='utf-8')))[1:]])
-    d = top[NT:]; h = (d == gold[:, None]).any(1); h1 = d[:, 0] == gold; tier = np.array([_nl[_t[i]['category_path']] for i in rows]); Wt = {20: .7, 35: .2, 190: .1}
-    wr = lambda v: sum(Wt[k] * v[tier == k].mean() for k in Wt); kn0 = np.zeros(50000, bool); kn0[[int(r['item_id'][1:]) for r in _t]] = True; kn0[gold] = False
-    pool_ = DD_['pool']; y_ = pool_ == gold[:, None]; v_ = pool_ >= 0; isT_ = v_ & kn0[np.maximum(pool_, 0)]
-    hit_ = lambda m: y_[np.arange(ND)[:, None], np.argsort(-np.where(m, OOF, -np.inf), 1, kind='stable')[:, :10]].any(1)
-    np.savez_compressed(f'/kaggle/working/simn_{X}_dev.npz', top_final=d, top_cap=np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}_cap1.0.csv', encoding='utf-8')))[1:]])[NT:],
-                        top_pre=np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}.csv', encoding='utf-8')))[1:]])[NT:], oof=OOF.astype(np.float32), pool=DD_['pool'], gold=gold, rows=rows,
-                        memz=np.load(MB + 'dev_memz_best.npy').astype(np.float32))
-    for _b in ve.get('NFB', '').split(',') if ve.get('NFB') else []:
-        dn = np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}_cap1.0_nf{float(_b):g}.csv', encoding='utf-8')))[1:]])[NT:]; hn = (dn == gold[:, None]).any(1)
-        print(f'##### NEWFILL {X} b={_b}: N-R@10 weighted {wr(hn):.4f} | by tier 20/35/190 {hn[tier == 20].mean():.4f} {hn[tier == 35].mean():.4f} {hn[tier == 190].mean():.4f} | raw {int(hn.sum())} | vs final gained {int((hn & ~h).sum())} lost {int((~hn & h).sum())} | train share {kn0[dn].mean():.4f}', flush=True)
-    print(f'##### SIMN {X}: N-R@10 weighted {wr(h):.4f} | by tier 20/35/190 {h[tier == 20].mean():.4f} {h[tier == 35].mean():.4f} {h[tier == 190].mean():.4f} | weighted R@1 {wr(h1):.4f} | raw hits {int(h.sum())} '
-          f'| dev top10 train share {kn0[d].mean():.4f} | fusion masked {wr(hit_(v_ & ~isT_)):.4f} full {wr(hit_(v_)):.4f} | test rows equal to real run {int(sum(set(a) == set(b) for a, b in zip(top[:NT], real)))}/{NT}', flush=True)
+    OOF_all = OOF; NB = 4; _HH, _TT = [], []
+    for BI in BSEL:
+        R = T + f'sim_{X}_b{BI}/'; P = R + 's/'; os.makedirs(P); os.makedirs(R + 'fp'); os.makedirs(R + 'project_release/project_release')
+        REW = ('parent_deep.npz', 'meta_lin8k1.0_test.npz', 'mem_meta.npz', 'mem_hand.npz', 'q_dummy.npz', 'goldlike_p2.npy', 'mf.py')
+        for f in os.listdir(W):
+            if f not in REW and not os.path.isdir(W + f): os.symlink(os.path.realpath(W + f), P + f)
+        PD_, DD_ = np.load(W + 'parent_deep.npz'), np.load(W + 'dev_dump.npz'); NT, ND = len(PD_['pool']), len(DD_['pool'])
+        _sel = np.array_split(np.random.default_rng(1).permutation(ND), NB)[BI]; DD_ = {k: (DD_[k][_sel] if DD_[k].ndim and len(DD_[k]) == ND else DD_[k]) for k in DD_.files}; ND = len(_sel); OOF = OOF_all[_sel]
+        gold = DD_['gold'].astype(int); np.save(P + 'devgold.npy', gold); rows = np.load(W + 'x_' + RUNS[X][0] + '/team_dev_pool_scores.npz')['rows'][_sel]
+        assert all(int(_t[i]['item_id'][1:]) == g for i, g in zip(rows, gold)) and OOF.shape == DD_['pool'].shape
+        cat_ = lambda a, b: np.concatenate([a, b.astype(a.dtype)])
+        np.savez(P + 'parent_deep.npz', pool=cat_(PD_['pool'], DD_['pool']), raw=cat_(PD_['raw'], DD_['raw']), adjusted=cat_(PD_['adjusted'], DD_['adjusted']), products=PD_['products'])
+        np.savez(P + 'meta_lin8k1.0_test.npz', blend=cat_(np.load(W + 'meta_lin8k1.0_test.npz')['blend'], np.where(DD_['pool'] >= 0, OOF, -1e9)))
+        for f, src, dz in (('mem_meta.npz', MB + MEMF, 'dev_memz_best.npy'), ('mem_hand.npz', MB + 'mem_hand.npz', 'dev_memz_hand.npy')):
+            m = np.load(src); dzv = np.load(MB + dz)[_sel]; assert dzv.shape == DD_['pool'].shape
+            np.savez(P + f, MP=cat_(m['MP'], dzv), EI=cat_(m['EI'], DD_['pool'][:, :5]), EZ=cat_(m['EZ'], np.full((ND, 5), -99.0)))
+        q = np.load(W + 'q_dummy.npz'); np.savez(P + 'q_dummy.npz', **{k: (cat_(q[k], np.full((ND,) + q[k].shape[1:], np.nan if q[k].dtype.kind == 'f' else 0)) if q[k].ndim and len(q[k]) == NT else q[k]) for k in q.files})
+        known = np.zeros(50000, bool); known[[int(r['item_id'][1:]) for r in _t]] = True; known[gold] = False
+        gl = np.load(W + 'goldlike_p2.npy').copy(); _rng = np.random.default_rng(0); gl[gold] = _rng.choice(gl[~known & ~np.isin(np.arange(50000), gold)], ND); np.save(P + 'goldlike_p2.npy', gl)
+        shutil.copy(A + 'train_gold.json', R + 'project_release/project_release/')
+        tq = json.load(open(A + 'test_queries.json', encoding='utf-8')) + [{**{k: v for k, v in _t[i].items() if k not in ('item_id', 'category_path')}, 'query_id': f'DEV{j:04d}'} for j, i in enumerate(rows)]
+        json.dump(tq, open(R + 'project_release/project_release/test_queries.json', 'w', encoding='utf-8'))
+        kp = open(T + 'fp/global_catalog_known_prior_v1.py', encoding='utf-8').read(); assert kp.count('need(count in (16000,20000),3)') == 1
+        open(R + 'fp/global_catalog_known_prior_v1.py', 'w', encoding='utf-8').write(kp.replace('need(count in (16000,20000),3)', 'pass'))
+        ms = open(W + 'mf.py', encoding='utf-8').read(); a_ = f"ROOT=Path('/kaggle/tmp/fp'); S='{W}'"; assert ms.count(a_) == 1; ms = ms.replace(a_, f"ROOT=Path('{R}fp'); S='{P}'")
+        DG = f"np.load('{P}devgold.npy')"
+        for a_, b_ in ((r"(known\[\[int\(r\['item_id'\]\[1:\]\) for r in t\]\]=True)", r"\1; known[" + DG + "]=False"),
+                       (r"(_kn\[\[int\(r\['item_id'\]\[1:\]\) for r in _t\]\]=True)", r"\1; _kn[" + DG + "]=False"),
+                       (r"(TIERW\[_ids\]=_fv/_fv\.mean\(\))", r"\1; TIERW[" + DG + "]=1.0")):
+            ms, n_ = _re.subn(a_, b_, ms); assert n_ == 1, a_
+        a_ = "a,b=np.sort(old['MP'][isT]),np.sort(new['MP'][isT])"; assert ms.count(a_) == 1
+        ms = ms.replace(a_, "_nt=len(old['MP']); a,b=np.sort(old['MP'][isT[:_nt]]),np.sort(new['MP'][:_nt][isT[:_nt]])")
+        a_ = "int((old['MP'][isT]>6).sum())"; assert ms.count(a_) == 1; ms = ms.replace(a_, "int((old['MP'][isT[:_nt]]>6).sum())"); open(P + 'mf.py', 'w', encoding='utf-8').write(ms)
+        vn, ve = VARS[0]; ve = {**ve, 'MEMHAND': P + 'mem_hand.npz', 'KPF': str(float(ve['KPF']) * NT / (NT + ND))}
+        run([sys.executable, 'mf.py', '0', P + 'q_dummy.npz', f'sub_sim_{X}.csv', '0', 'goldlike_p2.npy'], P, {**ENV, 'META': 'meta_lin8k1.0_test.npz', 'META_MODE': 'rank', 'CAPM': '1', **ve})
+        top = np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}_cap1.0_ins10.csv', encoding='utf-8')))[1:]])
+        real = np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(W + f'sub_v46_{X}_{vn}_cap1.0_ins10.csv', encoding='utf-8')))[1:]])
+        d = top[NT:]; h = (d == gold[:, None]).any(1); h1 = d[:, 0] == gold; tier = np.array([_nl[_t[i]['category_path']] for i in rows]); Wt = {20: .7, 35: .2, 190: .1}
+        wr = lambda v: sum(Wt[k] * v[tier == k].mean() for k in Wt); kn0 = np.zeros(50000, bool); kn0[[int(r['item_id'][1:]) for r in _t]] = True; kn0[gold] = False
+        pool_ = DD_['pool']; y_ = pool_ == gold[:, None]; v_ = pool_ >= 0; isT_ = v_ & kn0[np.maximum(pool_, 0)]
+        hit_ = lambda m: y_[np.arange(ND)[:, None], np.argsort(-np.where(m, OOF, -np.inf), 1, kind='stable')[:, :10]].any(1)
+        np.savez_compressed(f'/kaggle/working/simn_{X}_b{BI}_dev.npz', top_final=d, top_cap=np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}_cap1.0.csv', encoding='utf-8')))[1:]])[NT:],
+                            top_pre=np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}.csv', encoding='utf-8')))[1:]])[NT:], oof=OOF.astype(np.float32), pool=DD_['pool'], gold=gold, rows=rows,
+                            memz=np.load(MB + 'dev_memz_best.npy')[_sel].astype(np.float32), sel=_sel)
+        for _b in ve.get('NFB', '').split(',') if ve.get('NFB') else []:
+            dn = np.array([[int(x[1:]) for x in r[1:]] for r in list(csv.reader(open(P + f'sub_sim_{X}_cap1.0_nf{float(_b):g}.csv', encoding='utf-8')))[1:]])[NT:]; hn = (dn == gold[:, None]).any(1)
+            print(f'##### NEWFILL {X} b={_b}: N-R@10 weighted {wr(hn):.4f} | by tier 20/35/190 {hn[tier == 20].mean():.4f} {hn[tier == 35].mean():.4f} {hn[tier == 190].mean():.4f} | raw {int(hn.sum())} | vs final gained {int((hn & ~h).sum())} lost {int((~hn & h).sum())} | train share {kn0[dn].mean():.4f}', flush=True)
+        print(f'##### SIMN {X} b{BI}: N-R@10 weighted {wr(h):.4f} | by tier 20/35/190 {h[tier == 20].mean():.4f} {h[tier == 35].mean():.4f} {h[tier == 190].mean():.4f} | weighted R@1 {wr(h1):.4f} | raw hits {int(h.sum())} '
+              f'| dev top10 train share {kn0[d].mean():.4f} | fusion masked {wr(hit_(v_ & ~isT_)):.4f} full {wr(hit_(v_)):.4f} | test rows equal to real run {int(sum(set(a) == set(b) for a, b in zip(top[:NT], real)))}/{NT}', flush=True)
+        _HH.append(h); _TT.append(tier)
+    _h, _tt = np.concatenate(_HH), np.concatenate(_TT)
+    print(f'##### BSIMN {X}: batched N-R@10 weighted {sum(Wt[k] * _h[_tt == k].mean() for k in Wt):.4f} | raw hits {int(_h.sum())} | per batch {[int(x.sum()) for x in _HH]}', flush=True)

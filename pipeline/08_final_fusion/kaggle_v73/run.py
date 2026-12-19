@@ -34,7 +34,8 @@ import random as _rnd, numpy as _np  # course rule: fixed seeds (this step uses 
 _rnd.seed(42); _np.random.seed(42)
 import glob, os, subprocess, sys, shutil, csv, time, json
 import numpy as np
-RUNS = {'v59t5': ['e5l2ar5cm', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm5']}  # 2026-12-17 v64 = v59 with the DeBERTa-stacked era prior timetm5 (timeprior4) instead of timetm2
+RUNS = {'v59e5Lrep': ['e5Lr5', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm8']}  # 2026-12-19 v73 (public 0.90462) = v69 with the e5-large expert replaced by e5L (AWS L4, same-leaf batch negatives, 384-token docs)
+# v69 (2026-12-18) = v64 with era prior timetm8 (timeprior7: + pseudo-labeled test rows). v64 (2026-12-17, public 0.90371) used ['e5l2ar5cm', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm5'].
 find = lambda f: os.path.dirname(glob.glob(f'/kaggle/input/**/{f}', recursive=True)[0]) + '/'
 A, B = find('parent_deep.npz'), find('dev_dump.npz')
 J = find('train_gold.json')  # (repo copy) course data files, attached separately (not redistributed)

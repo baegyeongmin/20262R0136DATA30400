@@ -3,7 +3,7 @@
 Gyeongmin Bae (student ID 2025320605), Kaggle team **korea-dt-65**.
 
 Given five user reviews of one product, the task is to return ten candidate product IDs out of a 50,000-item catalog (metric: Recall@10).
-The final submission is `submission/2025320605_final.csv`, which scores **0.90371** on the public leaderboard.
+The final submission is `submission/2025320605_final.csv`, which scores **0.90462** on the public leaderboard (notebook version v73).
 The report is in `report/report.pdf`.
 
 ## Repository layout
@@ -16,7 +16,7 @@ The report is in `report/report.pdf`.
 | `pipeline/01_base_inputs/` | Scripts that turn the base pipeline into the fusion inputs (`parent_deep.npz` pool, `dev_dump.npz`, `goldlike_p2.npy`, `mem_time.npz`, `mem_meta.npz`) and `meta_fuse.py` (Stage 4 post-processing). |
 | `pipeline/02_splade_ft/` | Fine-tuned SPLADE++ expert and the hard-negative miner (`negs.py` writes `train_top30.npy`). |
 | `pipeline/03_colbert/` | jina-ColBERT v1: round 1 (Kaggle notebook), round 2 with pseudo labels, and the test-time augmentation scorer. |
-| `pipeline/04_e5_large/` | e5-large v1 bi-encoder: round 1 with pseudo labels, round 2 with self-mined negatives and truncation-aware augmentation, and the TTA export. |
+| `pipeline/04_e5_large/` | e5-large v1 bi-encoder: round 1 with pseudo labels; the final expert **e5L** (`e5L_job.py`, same-leaf batches, 384-token product texts, AWS L4); the earlier round 2 (`run_e5l2a*.py`, used up to v69). |
 | `pipeline/05_roberta_large/` | all-roberta-large-v1 bi-encoder and its TTA scorer. |
 | `pipeline/06_review_memory/` | Review-to-review memory (TF-IDF + SPLADE-FT + a fine-tuned e5-large v1 bundle matcher + metadata). |
 | `pipeline/07_era_prior/` | Product-era regressors (DeBERTa-v3 base/large) and the stacked era prior notebook. |
@@ -51,21 +51,22 @@ PROJECT_DATA=/path/to/project_release bash run_all.sh
 
 The script does three things:
 1. It uploads the two course files to **your** Kaggle account as a **private** dataset (`<you>/data304-course-data-20261219`).
-2. It pushes `pipeline/08_final_fusion/kaggle_v64/run.py` as a Kaggle CPU notebook.
+2. It pushes `pipeline/08_final_fusion/kaggle_v73/run.py` as a Kaggle CPU notebook.
 3. When the notebook finishes, it downloads the output and compares its MD5 with `submission/2025320605_final.csv`.
 
-The final stage is deterministic (L-BFGS, Sinkhorn, stable sorting), so the file should be identical (MD5 `6d3f181760c078f90f53f82dd96791bd`).
+The final stage is deterministic (L-BFGS, Sinkhorn, stable sorting), so the file should be identical (MD5 `fd132210ee5ad870497b9657533bf453`).
 
-All other inputs of the notebook are intermediate files that are too large for GitHub (about 1 GB). They are in one Kaggle dataset, which contains **no review text**: [pure30101/data304-final-inputs-20261219](https://www.kaggle.com/datasets/pure30101/data304-final-inputs-20261219).
+All other inputs of the notebook are intermediate files that are too large for GitHub (about 1 GB). They are in two Kaggle datasets, which contain **no review text**: [pure30101/data304-final-inputs-20261219](https://www.kaggle.com/datasets/pure30101/data304-final-inputs-20261219) and [pure30101/data304-final-inputs2-20261219](https://www.kaggle.com/datasets/pure30101/data304-final-inputs2-20261219) (the two files added for v73).
 
 | File(s) | Content | Made by |
 |---|---|---|
 | `parent_deep.npz`, `swc_test.npz`, `ts_ce/ltr/tree.npz`, `dev_dump.npz` | 600-candidate pools with base scores and ranks (test / held-out dev) | `00`, `01/extract_parent.py`, `01/dev_dump.py` |
 | `goldlike_p2.npy`, `mem_time.npz`, `mem_meta.npz`, `q_dummy.npz`, `sub_goldlike2.csv` | goldlike prior, reference memory scores, an all-zero channel, a reference submission used for a printed diff | `01` |
 | `meta_fuse.py`, `global_catalog_known_prior_v1.py`, `lin_dev*.py`, `lin_test8k.py`, `meta_test.py` | helper code imported by the notebook | `01`, `00` |
-| `q8splft_*`, `q8col2d512mix_*`, `q8e5l2ar5cm_*`, `q8rbl1pfrcm_*` | expert scores on the dev and test pools | `02`-`05` |
+| `q8splft_*`, `q8col2d512mix_*`, `q8rbl1pfrcm_*`, `q8e5Lr5_*` (inputs2) | expert scores on the dev and test pools | `02`-`05` |
 | `mem_best.npz`, `mem_hand.npz`, `dev_memz_*.npy`, `halves6_metrics.json` | review memory | `06/kaggle_halves6` |
-| `q8timetm5_*` | era prior scores | `07/kaggle_timeprior4` |
+| `q8timetm8_*` (inputs2) | era prior scores | `07/kaggle_timeprior7` |
+| `q8e5l2ar5cm_*`, `q8timetm5_*` | the v64 versions of these two experts (not read by v73) | `04/run_e5l2a*`, `07/kaggle_timeprior4` |
 
 The repository copy of the final notebook differs from the submitted code (`submission/kaggle_kernel_run.py`) only in ways that do not change the output:
 - it fixes the Python/NumPy seeds at the top;
@@ -73,7 +74,7 @@ The repository copy of the final notebook differs from the submitted code (`subm
 - it no longer reads an unused reference CSV;
 - it no longer loads the November E5-v2/LoRA score files. In the submitted run they were read only for a printed sanity check; the scores themselves were never used.
 
-The notebook also runs a SIM-N diagnostic after writing the CSV (held-out queries treated as new items). This part only prints dev metrics.
+The notebook also runs a SIM-N diagnostic after writing the CSV (held-out queries treated as new items). This part only prints dev metrics. The submitted v73 kernel ran a batched version of this diagnostic on half of the dev rows; the repository keeps the simpler single-run version, which does not touch the CSV.
 
 ### Level 2: rebuilding the intermediate files
 
@@ -86,11 +87,12 @@ Each expert was trained on free or course GPUs (Kaggle T4, Colab T4/L4, Modal A1
 | Fusion inputs | `01/extract_parent.py`, `01/dev_dump.py`, `01/goldlike3.py`, `01/mem_time.py`, `01/mem_meta.py` | CPU, minutes | `parent_deep.npz`, `dev_dump.npz`, `goldlike_p2.npy`, `mem_time.npz`, `mem_meta.npz` |
 | SPLADE-FT | `02/docs_step.py` (catalog docs), `02/splade_ft_v1.py` (expert, about 26 min), `02/negs.py` (top-30 hard negatives) | Colab T4 | `q8splft_*`, `train_top30.npy` |
 | ColBERT | `03/kaggle_round1/run.py` (59 min) -> `03/run_colbert2.py` (round 2 with pseudo labels) -> `03/run_tta_col.py`, `03/run_tta3_col.py` | Kaggle T4; Modal A100/L4 | `q8col2d512mix_*` |
-| e5-large v1 | `04/run_e5lpc.py` (round 1, 46 min) -> `04/run_e5l2a.py` (round 2, 3.3 h) -> `04/run_e5l2a_export.py` (TTA) | Modal A100; Colab T4; Modal L4 | `q8e5l2ar5cm_*` |
+| e5-large v1 | `04/run_e5lpc.py` (round 1, 46 min) -> `04/e5L_job.sh` + `04/e5L_job.py` (final e5L: 2,843 steps in 2.3 h, then 5-rotation TTA export) | Modal A100; AWS SageMaker L4 | `q8e5Lr5_*` |
+| Pseudo labels, round 2 | `01/make_pseudo_v2.py` (v64 top-1 kept when >= 3 of 4 experts agree) | CPU, seconds | `pseudo_v2.npz` |
 | all-roberta-large-v1 | `05/run_rbl.py` -> `05/run_rbltta.py` (27 min in total) | Modal A100 | `q8rbl1pfrcm_*` |
 | Review memory | `06/kaggle_halves6/run.py` (89 min) | Kaggle T4 | `mem_best.npz`, `mem_hand.npz` |
-| Era prior | `07/era_job.py` (DeBERTa-v3-base, 67 min), `07/run_eraL.py` (DeBERTa-v3-large) -> `07/kaggle_timeprior4/run.py` (CPU, 8 min) | Colab T4; Modal A100; Kaggle CPU | `q8timetm5_*` |
-| Final stage | `08/kaggle_v64/run.py` | Kaggle CPU, 20 min | `2025320605_final.csv` |
+| Era prior | `07/era_job.py` (DeBERTa-v3-base, 67 min), `07/run_eraL.py` (DeBERTa-v3-large) -> `07/kaggle_timeprior7/run.py` (stack + pseudo_v2 new-item rows, CPU) | Colab T4; Modal A100; Kaggle CPU | `q8timetm8_*` |
+| Final stage | `08/kaggle_v73/run.py` | Kaggle CPU, 20 min | `2025320605_final.csv` |
 
 Small inputs that were created with one-line commands:
 - `q_dummy.npz`: all-zero scores, shape 19858x600 (an unused channel with weight 0).

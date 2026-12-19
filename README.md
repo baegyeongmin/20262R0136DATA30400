@@ -44,28 +44,34 @@ The competition data (`catalog.json`, `train_gold.json`, `test_queries.json`, `c
 ### Level 1: the final submission (recommended, about 20 minutes)
 
 ```bash
-bash run_all.sh
+PROJECT_DATA=/path/to/project_release bash run_all.sh
 ```
 
-The script pushes `pipeline/08_final_fusion/kaggle_v64/run.py` as a Kaggle CPU notebook under your Kaggle account. When it finishes, the script downloads the output and compares its MD5 with `submission/2025320605_final.csv`. The final stage is deterministic (L-BFGS, Sinkhorn, stable sorting), so the file should be identical (MD5 `6d3f181760c078f90f53f82dd96791bd`).
+`PROJECT_DATA` is the folder with the course files `train_gold.json` and `test_queries.json`. They are not redistributed here.
 
-The notebook reads these Kaggle inputs (intermediate files too large for GitHub):
+The script does three things:
+1. It uploads the two course files to **your** Kaggle account as a **private** dataset (`<you>/data304-course-data-20261219`).
+2. It pushes `pipeline/08_final_fusion/kaggle_v64/run.py` as a Kaggle CPU notebook.
+3. When the notebook finishes, it downloads the output and compares its MD5 with `submission/2025320605_final.csv`.
 
-| Kaggle input | Content |
-|---|---|
-| [pure30101/data304-fuse-inputs-20261211](https://www.kaggle.com/datasets/pure30101/data304-fuse-inputs-20261211) | candidate pool, train/test JSON, goldlike prior, memory time reference, `meta_fuse.py`, balancer code |
-| [pure30101/data304-linfuse-inputs-20261211](https://www.kaggle.com/datasets/pure30101/data304-linfuse-inputs-20261211) | dev dump (2,000 held-out queries), sparse/word/category ranks, reranker scores, linear-fusion code |
-| [pure30101/data304-splft-20261211](https://www.kaggle.com/datasets/pure30101/data304-splft-20261211) | SPLADE-FT expert scores |
-| [pure30101/data304-tta2-20261214](https://www.kaggle.com/datasets/pure30101/data304-tta2-20261214) | ColBERT round-2 expert scores (`q8col2d512mix`) |
-| [pure30101/data304-e5l2a-20261216](https://www.kaggle.com/datasets/pure30101/data304-e5l2a-20261216) | e5-large expert scores (`q8e5l2ar5cm`) |
-| [pure30101/data304-rbl1p-20261217](https://www.kaggle.com/datasets/pure30101/data304-rbl1p-20261217) | all-roberta-large-v1 expert scores (`q8rbl1pfrcm`) |
-| [pure30101/data304-halves6](https://www.kaggle.com/code/pure30101/data304-halves6) (notebook output) | review memory `mem_best.npz`, `mem_hand.npz` |
-| [pure30101/data304-timeprior4](https://www.kaggle.com/code/pure30101/data304-timeprior4) (notebook output) | era prior scores (`q8timetm5`) |
+The final stage is deterministic (L-BFGS, Sinkhorn, stable sorting), so the file should be identical (MD5 `6d3f181760c078f90f53f82dd96791bd`).
 
-The repository copy of the final notebook differs from the submitted code (`submission/kaggle_kernel_run.py`) only in three ways, and none of them changes the output:
-- it fixes the Python/NumPy seeds at the top,
-- it no longer reads an unused reference CSV,
-- its metadata lists only the inputs above.
+All other inputs of the notebook are intermediate files that are too large for GitHub (about 1 GB). They are in one Kaggle dataset, which contains **no review text**: [pure30101/data304-final-inputs-20261219](https://www.kaggle.com/datasets/pure30101/data304-final-inputs-20261219).
+
+| File(s) | Content | Made by |
+|---|---|---|
+| `parent_deep.npz`, `swc_test.npz`, `ts_ce/ltr/tree.npz`, `dev_dump.npz` | 600-candidate pools with base scores and ranks (test / held-out dev) | `00`, `01/extract_parent.py`, `01/dev_dump.py` |
+| `goldlike_p2.npy`, `mem_time.npz`, `mem_meta.npz`, `q_dummy.npz`, `sub_goldlike2.csv` | goldlike prior, reference memory scores, an all-zero channel, a reference submission used for a printed diff | `01` |
+| `meta_fuse.py`, `global_catalog_known_prior_v1.py`, `lin_dev*.py`, `lin_test8k.py`, `meta_test.py` | helper code imported by the notebook | `01`, `00` |
+| `q8splft_*`, `q8col2d512mix_*`, `q8e5l2ar5cm_*`, `q8rbl1pfrcm_*` | expert scores on the dev and test pools | `02`-`05` |
+| `mem_best.npz`, `mem_hand.npz`, `dev_memz_*.npy`, `halves6_metrics.json` | review memory | `06/kaggle_halves6` |
+| `q8timetm5_*` | era prior scores | `07/kaggle_timeprior4` |
+
+The repository copy of the final notebook differs from the submitted code (`submission/kaggle_kernel_run.py`) only in ways that do not change the output:
+- it fixes the Python/NumPy seeds at the top;
+- it reads the course files from a separate input and the other files from the single dataset above;
+- it no longer reads an unused reference CSV;
+- it no longer loads the November E5-v2/LoRA score files. In the submitted run they were read only for a printed sanity check; the scores themselves were never used.
 
 The notebook also runs a SIM-N diagnostic after writing the CSV (held-out queries treated as new items). This part only prints dev metrics.
 

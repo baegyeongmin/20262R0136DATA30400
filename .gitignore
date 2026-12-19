@@ -1,6 +1,7 @@
 # Only the curated reproduction files are tracked; working folders, data, caches and credentials stay local.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/run_all.sh
 !/requirements.txt

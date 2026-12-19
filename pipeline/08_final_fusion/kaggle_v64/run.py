@@ -37,14 +37,15 @@ import numpy as np
 RUNS = {'v59t5': ['e5l2ar5cm', 'rbl1pfrcm', 'col2d512mix', 'splft', 'timetm5']}  # 2026-12-17 v64 = v59 with the DeBERTa-stacked era prior timetm5 (timeprior4) instead of timetm2
 find = lambda f: os.path.dirname(glob.glob(f'/kaggle/input/**/{f}', recursive=True)[0]) + '/'
 A, B = find('parent_deep.npz'), find('dev_dump.npz')
+J = find('train_gold.json')  # (repo copy) course data files, attached separately (not redistributed)
 T = '/kaggle/tmp/'
 os.makedirs(T + 'fp', exist_ok=True); os.makedirs(T + 'project_release/project_release', exist_ok=True)
 shutil.copy(A + 'global_catalog_known_prior_v1.py', T + 'fp/')
 for f in ['train_gold.json', 'test_queries.json']:
-    if not os.path.exists(T + 'project_release/project_release/' + f): os.symlink(A + f, T + 'project_release/project_release/' + f)
+    if not os.path.exists(T + 'project_release/project_release/' + f): os.symlink(J + f, T + 'project_release/project_release/' + f)
 rd = lambda f: [r[1:] for r in list(csv.reader(open(f, encoding='utf-8')))[1:]]
 # (repo copy) removed an unused reference-CSV read here; the output is unchanged. Exact original: submission/kaggle_kernel_run.py
-MB = find('halves6_metrics.json'); MEMF = 'mem_best.npz'; assert 'halves6' in MB, MB  # v7 (2026-12-13): memory = data304-halves6 mem_best (trained e5-large v1 bundle matcher; det@5% 0.0907 vs 0.0828, cfg (2,16,0.5,3))
+MB = find('halves6_metrics.json'); MEMF = 'mem_best.npz'  # v7 (2026-12-13): memory = data304-halves6 mem_best (trained e5-large v1 bundle matcher; det@5% 0.0907 vs 0.0828, cfg (2,16,0.5,3))
 PRE = """_t=json.load(open(ROOT.parent/'project_release/project_release/train_gold.json',encoding='utf-8')); _kn=np.zeros(50000,bool); _kn[[int(r['item_id'][1:]) for r in _t]]=True; del _t
 _z=np.load(S+'mem_meta.npz')['MP']; _D=float(os.environ.get('PDELTA','0')); _lo=float(os.environ.get('PLO','-2')); _hi=float(os.environ.get('PHI','2'))
 _iT=(pool>=0)&_kn[np.maximum(pool,0)]; PEN=(_D*np.clip((_hi-_z)/(_hi-_lo),0,1)*_iT).astype(np.float32)
@@ -139,19 +140,15 @@ ORDER = ('sparse', 'word', 'category', 'ce', 'ltr', 'e5', 'tree', 'lora', 'dual'
 W12 = dict(zip(ORDER, (1., 1., .5, 1.5, 1., .5, 1., .5, 2., 0., 2., 2.))); FREE = ('sparse', 'word', 'category', 'ce', 'ltr', 'tree')
 def raws(pool, ranks, srcs):  # ranks: name -> rank array; srcs: name -> (source pool, scores)
     terms = {n: rank_term(ranks[n]) for n in ORDER[:3]}
-    for n in ORDER[3:]: terms[n] = align_(pool, srcs[n][0], source_rrf(srcs[n][0], srcs[n][1].astype(np.float32)))
-    full = np.zeros(pool.shape, np.float32); free = np.zeros(pool.shape, np.float32)
-    for n in ORDER:
-        if W12[n]: full = full + W12[n] * terms[n]
-        if n in FREE: free = free + W12[n] * terms[n]
-    return full, free
+    for n in FREE[3:]: terms[n] = align_(pool, srcs[n][0], source_rrf(srcs[n][0], srcs[n][1].astype(np.float32)))
+    free = np.zeros(pool.shape, np.float32)
+    for n in FREE: free = free + W12[n] * terms[n]
+    return free  # (repo copy) only the six E5-free terms are computed; the 12-term sanity check was dropped
 t0r = time.time(); DD = np.load(B + 'dev_dump.npz')
-full_d, raw_dev = raws(DD['pool'], {n: DD[f'rank_{n}'] for n in ORDER[:3]}, {n: (DD[f'src_{n}_pool'], DD[f'src_{n}_scores']) for n in ORDER[3:]})
-v_ = DD['pool'] >= 0; print('dev raw check: max |12-term - stored|', float(np.abs(full_d - DD['raw'])[v_].max()), round(time.time() - t0r), 's', flush=True)
+raw_dev = raws(DD['pool'], {n: DD[f'rank_{n}'] for n in ORDER[:3]}, {n: (DD[f'src_{n}_pool'], DD[f'src_{n}_scores']) for n in FREE[3:]})
 PD = np.load(A + 'parent_deep.npz'); SW = np.load(find('swc_test.npz') + 'swc_test.npz'); assert np.array_equal(SW['pool'], PD['pool'])
-rel = {n: find(f'ts_{n}.npz') + f'ts_{n}.npz' for n in ORDER[3:]}
-full_t, raw_test = raws(PD['pool'], {n: SW[n + '_rank'] for n in ORDER[:3]}, {n: (lambda z: (z['pool'], z['scores']))(np.load(rel[n])) for n in ORDER[3:]})
-v_ = PD['pool'] >= 0; print('test raw check: max |12-term - stored|', float(np.abs(full_t - PD['raw'])[v_].max()), round(time.time() - t0r), 's', flush=True)
+rel = {n: find(f'ts_{n}.npz') + f'ts_{n}.npz' for n in FREE[3:]}
+raw_test = raws(PD['pool'], {n: SW[n + '_rank'] for n in ORDER[:3]}, {n: (lambda z: (z['pool'], z['scores']))(np.load(rel[n])) for n in FREE[3:]})
 # v2 fix: meta_fuse's memory dose (SCALE 0.057), the external insertion and the balancer were tuned on the 12-term raw (weight sum 13);
 # the 6-term raw (weight sum 6) made the memory ~2.2x stronger (top-10 train share 0.28 -> 0.35, public 0.84812). Rescale by 13/6.
 RS = float(os.environ.get('RAWSCALE', str(sum(W12.values()) / sum(W12[n] for n in FREE)))); raw_dev, raw_test = raw_dev * RS, raw_test * RS
@@ -162,7 +159,7 @@ OLD_TOP = "top=np.take_along_axis(np.hstack([pool,EI]),np.argsort(-np.hstack([ba
 CAP = "SC=np.hstack([base,FE]).astype(np.float64); ID=np.hstack([pool,EI]); top=np.take_along_axis(ID,np.argsort(-SC,1,kind='stable')[:,:10],1)\n# 2026-12-13 capacity: train has exactly one query per item, so assume each catalog item is the gold of at most ONE test query.\n# Row softmax of the final scores, temperature set so the mean top-10 mass = 0.88 (public R@10), then Sinkhorn with column mass <= 1.\n_v=np.isfinite(SC); _id=np.where(_v,ID,0); _S=np.where(_v,SC-SC.max(1,keepdims=True),-np.inf)\ndef _sm(L):\n    Q=np.exp(L); return Q/Q.sum(1,keepdims=True)\n_m10=lambda b: float(np.partition(_sm(b*_S),-10,1)[:,-10:].sum(1).mean())\nlo,hi=1e-3,1e3\nfor _ in range(40):\n    mid=(lo*hi)**0.5; lo,hi=(mid,hi) if _m10(mid)<0.88 else (lo,mid)\nB0=(lo*hi)**0.5; _q0=_sm(B0*_S); _ms0=np.bincount(_id[_v],_q0[_v],minlength=50000)\nprint('capacity: beta',round(B0,4),'top10 mass',round(_m10(B0),4),'mean top1 prob',round(float(_q0.max(1).mean()),4),'| columns with mass>1:',int((_ms0>1).sum()),'excess mass',round(float(np.maximum(_ms0-1,0).sum()),1),flush=True)\n_qid=[r['query_id'] for r in qids_]; _t1=lambda T: (lambda c: (int((c>1).sum()), int(c[c>1].sum())))(np.bincount(T[:,0],minlength=50000))\nprint('top-1 shared items/queries before:',_t1(top),flush=True)\nfor _mm in [float(x) for x in os.environ.get('CAPM','1').split(',')]:\n    _L=_mm*B0*_S; _lv=np.zeros(50000)\n    for _it in range(500):\n        _Q=_sm(_L+np.where(_v,_lv[_id],0.0)); _ms=np.bincount(_id[_v],_Q[_v],minlength=50000)\n        _new=np.minimum(0.0,_lv-np.log(np.maximum(_ms,1e-300))); _d=float(np.abs(_new-_lv).max()); _lv=_new\n        if _d<1e-5: break\n    _F=np.where(_v,_L+_lv[_id],-np.inf); _tc=np.take_along_axis(ID,np.argsort(-_F,1,kind='stable')[:,:10],1)\n    print(f'cap x{_mm}: iters {_it+1} last change {_d:.1e} max col mass {_ms.max():.3f} | capped items {int((_lv<-1e-6).sum())} | rows top10 changed {sum(set(a)!=set(b) for a,b in zip(_tc,top))} top1 changed {int((_tc[:,0]!=top[:,0]).sum())} | top-1 shared after {_t1(_tc)} | top10 train share {known[_tc].mean():.4f}',flush=True)\n    assert all(len(set(r))==10 for r in _tc) and _tc.min()>=0\n    with open(S+OUTNAME.replace('.csv',f'_cap{_mm}.csv'),'w',newline='',encoding='utf-8') as f:\n        w=csv.writer(f); w.writerow(['query_id']+[f'item_id_{k}' for k in range(1,11)])\n        for qid,r in zip(_qid,_tc): w.writerow([qid]+[f'I{x:05d}' for x in r])\n    if os.environ.get('INSZ'):\n        _hm=np.load(os.environ['MEMHAND']); _EI,_EZ=_hm['EI'],_hm['EZ']; _z,_m=float(os.environ['INSZ']),float(os.environ['INSM'])\n        _sel=(_EZ[:,0]>_z)&(_EZ[:,0]-_EZ[:,1]>_m)&~(_tc==_EI[:,0][:,None]).any(1); _ti=_tc.copy(); _ti[_sel,9]=_EI[_sel,0]\n        assert all(len(set(r))==10 for r in _ti)\n        print(f'INSERT memory rank-1 (z>{_z}, margin>{_m}) at slot 10: {int(_sel.sum())} rows | replaced slot-10 train share {known[_tc[_sel,9]].mean():.3f} | top10 train share {known[_ti].mean():.4f}',flush=True)\n        with open(S+OUTNAME.replace('.csv',f'_cap{_mm}_ins{_z:g}.csv'),'w',newline='',encoding='utf-8') as f:\n            w=csv.writer(f); w.writerow(['query_id']+[f'item_id_{k}' for k in range(1,11)])\n            for qid,r in zip(_qid,_ti): w.writerow([qid]+[f'I{x:05d}' for x in r])\n    if os.environ.get('NFB'):   # 2026-12-17 T-SAFE NEW-ITEM REFILL: keep every train item of the final top-10, refill the new-item slots by z(fusion) + b*z(final)\n        _fin=_ti if os.environ.get('INSZ') else _tc; _P=pool.shape[1]; _isN=(pool>=0)&~known[np.maximum(pool,0)]\n        _zs=lambda A: (A-np.nanmean(A,1,keepdims=True))/(np.nanstd(A,1,keepdims=True)+1e-9)\n        _zb=_zs(np.where(_isN,bl,np.nan)); _zf=_zs(np.where(_isN&np.isfinite(_F[:,:_P]),_F[:,:_P],np.nan))\n        for _b in [float(x) for x in os.environ['NFB'].split(',')]:\n            _sc=_zb+_b*np.nan_to_num(_zf,nan=-50.0); _sc=np.where(_isN&np.isfinite(_sc),_sc,-np.inf); _cand=np.take_along_axis(pool,np.argsort(-_sc,1,kind='stable')[:,:10],1)\n            _out=np.zeros_like(_fin)\n            for _r in range(len(_fin)):\n                _tr=[int(x) for x in _fin[_r] if known[x]]; _nw=[int(x) for x in _cand[_r] if x not in _tr][:10-len(_tr)]; _out[_r]=_tr+_nw\n            assert all(len(set(r))==10 for r in _out) and all(set(x for x in a if known[x])==set(x for x in b if known[x]) for a,b in zip(_out,_fin)), 'train items changed'\n            print(f'NEWFILL b={_b:g}: rows with a different top-10 set {sum(set(a)!=set(b) for a,b in zip(_out,_fin))} | new items swapped {sum(len(set(a)-set(b)) for a,b in zip(_out,_fin))} | top10 train share {known[_out].mean():.4f}',flush=True)\n            with open(S+OUTNAME.replace('.csv',f'_cap{_mm}_nf{_b:g}.csv'),'w',newline='',encoding='utf-8') as f:\n                w=csv.writer(f); w.writerow(['query_id']+[f'item_id_{k}' for k in range(1,11)])\n                for qid,r in zip(_qid,_out): w.writerow([qid]+[f'I{x:05d}' for x in r])"
 for X in RUNS:
     W = T + f's_{X}/'; os.makedirs(W)
-    for d in (A, B):
+    for d in (A, B, J):
         for f in os.listdir(d):
             if not (f.endswith('.py') or f.startswith('meta_lin8k') or f.startswith('q8')) and not os.path.exists(W + f): os.symlink(d + f, W + f)
     for f, z, r in (('dev_dump.npz', DD, raw_dev), ('parent_deep.npz', PD, raw_test)):
@@ -221,7 +218,7 @@ for X in RUNS:
 # linear fusion as META blend, KPF rescaled; the deployed post-processing runs on test+dev; dev hits = labelled N-side recall
 # after post-processing, reweighted to the test N tier mix (20/35/190 -> 0.7/0.2/0.1). Unseen-only dev cannot see train intrusion.
 import re as _re, collections as _cl
-_t = json.load(open(A + 'train_gold.json', encoding='utf-8')); _nl = _cl.Counter(r['category_path'] for r in _t)
+_t = json.load(open(J + 'train_gold.json', encoding='utf-8')); _nl = _cl.Counter(r['category_path'] for r in _t)
 for X in RUNS:
     W = T + f's_{X}/'; qd = ','.join('x_' + e for e in RUNS[X]); print(f'===== SIM-N {X}', flush=True)
     run([sys.executable, 'lin_dev6.py'], W, {'KS': '1', 'QDIRS': qd})
@@ -242,8 +239,8 @@ for X in RUNS:
     q = np.load(W + 'q_dummy.npz'); np.savez(P + 'q_dummy.npz', **{k: (cat_(q[k], np.full((ND,) + q[k].shape[1:], np.nan if q[k].dtype.kind == 'f' else 0)) if q[k].ndim and len(q[k]) == NT else q[k]) for k in q.files})
     known = np.zeros(50000, bool); known[[int(r['item_id'][1:]) for r in _t]] = True; known[gold] = False
     gl = np.load(W + 'goldlike_p2.npy').copy(); _rng = np.random.default_rng(0); gl[gold] = _rng.choice(gl[~known & ~np.isin(np.arange(50000), gold)], ND); np.save(P + 'goldlike_p2.npy', gl)
-    shutil.copy(A + 'train_gold.json', R + 'project_release/project_release/')
-    tq = json.load(open(A + 'test_queries.json', encoding='utf-8')) + [{**{k: v for k, v in _t[i].items() if k not in ('item_id', 'category_path')}, 'query_id': f'DEV{j:04d}'} for j, i in enumerate(rows)]
+    shutil.copy(J + 'train_gold.json', R + 'project_release/project_release/')
+    tq = json.load(open(J + 'test_queries.json', encoding='utf-8')) + [{**{k: v for k, v in _t[i].items() if k not in ('item_id', 'category_path')}, 'query_id': f'DEV{j:04d}'} for j, i in enumerate(rows)]
     json.dump(tq, open(R + 'project_release/project_release/test_queries.json', 'w', encoding='utf-8'))
     kp = open(T + 'fp/global_catalog_known_prior_v1.py', encoding='utf-8').read(); assert kp.count('need(count in (16000,20000),3)') == 1
     open(R + 'fp/global_catalog_known_prior_v1.py', 'w', encoding='utf-8').write(kp.replace('need(count in (16000,20000),3)', 'pass'))
